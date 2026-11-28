@@ -134,6 +134,7 @@ class CambioEscalera {
     required this.de,
     required this.a,
     required this.estado,
+    this.motivo = MotivoSugerencia.cumplimiento,
   });
 
   factory CambioEscalera.fromJson(Map<String, dynamic> json) => _$CambioEscaleraFromJson(json);
@@ -144,6 +145,10 @@ class CambioEscalera {
   final double de;
   final double a;
   final EstadoSugerencia estado;
+
+  /// Por qué se propuso (contrato §6.4).
+  @JsonKey(defaultValue: MotivoSugerencia.cumplimiento, unknownEnumValue: MotivoSugerencia.cumplimiento)
+  final MotivoSugerencia motivo;
 
   Map<String, dynamic> toJson() => _$CambioEscaleraToJson(this);
 }

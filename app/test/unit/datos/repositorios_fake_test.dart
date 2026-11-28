@@ -418,7 +418,13 @@ void main() {
       final e = (await d.habitos.escalera(s.habitoId)).valorONulo!;
       expect(e.nivelActual, 4);
       expect(e.niveles.last.meta, 11);
-      expect(e.historial.single.estado, EstadoSugerencia.aceptada);
+      // Los dos cambios de nivel sembrados (7 → 8.5 → 10) y la subida que se acaba de aceptar.
+      expect([for (final c in e.historial) (c.de, c.a, c.estado)], [
+        (7.0, 8.5, EstadoSugerencia.aceptada),
+        (8.5, 10.0, EstadoSugerencia.aceptada),
+        (10.0, 11.0, EstadoSugerencia.aceptada),
+      ]);
+      expect(e.historial.last.motivo, MotivoSugerencia.cumplimientoAlto);
       expect(tipo(await d.escalera.responder('no-existe', aceptar: true)), TipoError.noEncontrado);
     });
 

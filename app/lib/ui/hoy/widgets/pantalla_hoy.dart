@@ -17,6 +17,7 @@ import '../../../routing/rutas.dart';
 import '../../../utils/fechas.dart';
 import '../../../utils/reloj.dart';
 import '../../core/adaptativo/breakpoints.dart';
+import '../../core/adaptativo/menu_movil.dart';
 import '../../core/adaptativo/plataforma.dart';
 import '../../core/adaptativo/recarga_al_volver.dart';
 import '../../core/formatos.dart';
@@ -231,6 +232,8 @@ class _PantallaHoyState extends State<PantallaHoy> with RecargaAlVolver {
       children: [
         Row(
           children: [
+            // El menú lateral (☰) con lo que no cabe en la barra inferior (27-nov).
+            const BotonMenu(),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

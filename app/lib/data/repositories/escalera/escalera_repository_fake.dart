@@ -37,6 +37,8 @@ class EscaleraRepositoryFake implements EscaleraRepository {
       metaActual: s.metaActual,
       metaPropuesta: s.metaPropuesta,
       cumplimiento14d: s.cumplimiento14d,
+      motivo: s.motivo,
+      cita: s.cita,
       estado: estado,
       creadaEn: s.creadaEn,
       resueltaEn: _datos.ahora,

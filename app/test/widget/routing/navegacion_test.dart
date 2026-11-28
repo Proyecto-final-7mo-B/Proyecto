@@ -103,7 +103,7 @@ void main() {
       final casos = {
         Rutas.habitos: 'Hábitos',
         Rutas.nuevoHabito: 'Nuevo hábito',
-        Rutas.escaleraHabito('7'): 'Escalera del hábito',
+        Rutas.escaleraHabito('7'): 'Escalera Kaizen',
         Rutas.progreso: 'Progreso',
         Rutas.miSemana: 'Mi semana',
         Rutas.escalera: 'Escalera Kaizen',

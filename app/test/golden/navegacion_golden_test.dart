@@ -24,6 +24,13 @@ void main() {
     });
   }
 
+  testWidgets('menu_movil: el menú lateral abierto (27-nov)', (tester) async {
+    await montarApp(tester, plataforma: Plataforma.movil, tamano: const Size(390, 844), ubicacion: Rutas.hoy);
+    await tester.tap(find.byKey(const ValueKey('boton-menu')));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/menu_movil.png'));
+  });
+
   for (final (nombre, tamano, plataforma) in const [
     ('entrar_movil', Size(390, 844), Plataforma.movil),
     ('entrar_escritorio', Size(1440, 900), Plataforma.web),
