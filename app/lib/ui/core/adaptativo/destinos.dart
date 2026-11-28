@@ -25,12 +25,12 @@ class Destino {
 
 /// Destinos de la navegación según la plataforma y el rol.
 ///
-/// - **Barra inferior** (pantallas compactas): Hoy · Hábitos · Progreso · Lab · Perfil (bosquejos móviles). La
-///   Escalera y las Cápsulas se abren desde Hoy y desde el detalle de un hábito.
+/// - **Barra inferior** (pantallas compactas): Hoy · Hábitos · Progreso · Lab · Perfil (bosquejos móviles). Lo demás
+///   (Escalera, Cápsulas, Logros, Mi semana, Acerca de Kaizen y la cuenta) está en el **menú lateral** ☰
+///   (`menu_movil.dart`, 27-nov).
 /// - **Riel y barra superior** (medianas y amplias): Hoy · Hábitos · Progreso · Escalera · Laboratorio · Cápsulas ·
 ///   Logros (Paso 11) · Acerca de (en qué se basa la app y sus fuentes; 27-nov), y Admin solo con rol admin y fuera
-///   de Android/iOS. El perfil se abre con el avatar. En el teléfono, "Acerca de" se abre desde Nuevo hábito y desde
-///   el detalle del hábito, y "Logros" desde la tarjeta "Último logro" de Hoy y desde Perfil.
+///   de Android/iOS. El perfil se abre con el avatar.
 List<Destino> destinosDe({
   required AppLocalizations t,
   required Plataforma plataforma,

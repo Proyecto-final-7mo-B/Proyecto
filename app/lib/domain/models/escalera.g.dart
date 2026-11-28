@@ -212,6 +212,16 @@ CambioEscalera _$CambioEscaleraFromJson(Map<String, dynamic> json) =>
           'estado',
           (v) => $enumDecode(_$EstadoSugerenciaEnumMap, v),
         ),
+        motivo: $checkedConvert(
+          'motivo',
+          (v) =>
+              $enumDecodeNullable(
+                _$MotivoSugerenciaEnumMap,
+                v,
+                unknownValue: MotivoSugerencia.cumplimiento,
+              ) ??
+              MotivoSugerencia.cumplimiento,
+        ),
       );
       return val;
     });
@@ -223,6 +233,7 @@ Map<String, dynamic> _$CambioEscaleraToJson(CambioEscalera instance) =>
       'de': instance.de,
       'a': instance.a,
       'estado': _$EstadoSugerenciaEnumMap[instance.estado]!,
+      'motivo': _$MotivoSugerenciaEnumMap[instance.motivo]!,
     };
 
 EscaleraHabito _$EscaleraHabitoFromJson(

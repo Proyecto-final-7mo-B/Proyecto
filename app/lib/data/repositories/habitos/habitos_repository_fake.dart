@@ -198,6 +198,21 @@ class HabitosRepositoryFake implements HabitosRepository {
               motivo: pendiente.motivo,
             ),
       historial: [
+        // Los niveles sembrados de la demo: cada cambio de nivel fue una subida aceptada.
+        for (final (i, n) in (_datos.niveles[h.id] ?? const <Nivel>[]).indexed.skip(1))
+          if (!_datos.sugerencias.values.any(
+            (s) => s.habitoId == h.id && s.estado == EstadoSugerencia.aceptada && s.metaPropuesta == n.meta,
+          ))
+            CambioEscalera(
+              fecha: n.desde,
+              tipo: n.meta >= _datos.niveles[h.id]![i - 1].meta ? TipoSugerencia.subir : TipoSugerencia.bajar,
+              de: _datos.niveles[h.id]![i - 1].meta,
+              a: n.meta,
+              estado: EstadoSugerencia.aceptada,
+              motivo: n.meta >= _datos.niveles[h.id]![i - 1].meta
+                  ? MotivoSugerencia.cumplimientoAlto
+                  : MotivoSugerencia.cumplimientoBajo,
+            ),
         for (final s in _datos.sugerencias.values)
           if (s.habitoId == h.id && s.estado != EstadoSugerencia.pendiente)
             CambioEscalera(
@@ -206,6 +221,7 @@ class HabitosRepositoryFake implements HabitosRepository {
               de: s.metaActual,
               a: s.metaPropuesta,
               estado: s.estado,
+              motivo: s.motivo,
             ),
       ],
     );
@@ -217,7 +233,8 @@ class HabitosRepositoryFake implements HabitosRepository {
     _datos.usuarioDeSesion();
     return [
       for (final r in _datos.recomendados)
-        if (!_datos.recomendadosInactivos.contains(r.id) && (_datos.categorias.subcategoria(r.subcategoria.id)?.activa ?? false))
+        if (!_datos.recomendadosInactivos.contains(r.id) &&
+            (_datos.categorias.subcategoria(r.subcategoria.id)?.activa ?? false))
           r,
     ];
   });

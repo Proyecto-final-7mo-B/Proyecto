@@ -13,6 +13,7 @@ import '../ui/habitos/widgets/pantalla_detalle_habito.dart';
 import '../ui/habitos/widgets/pantalla_formulario_habito.dart';
 import '../ui/habitos/widgets/pantalla_habitos.dart';
 import '../ui/habitos/widgets/pantalla_recomendados.dart';
+import '../ui/escalera/widgets/pantalla_escalera.dart';
 import '../ui/hoy/widgets/pantalla_hoy.dart';
 import '../ui/logros/widgets/pantalla_logros.dart';
 import '../ui/notificaciones/widgets/pantalla_notificaciones.dart';
@@ -105,7 +106,10 @@ GoRouter crearRouter({
                   ),
                   GoRoute(
                     path: 'escalera',
-                    pageBuilder: provisional((t) => t.tituloEscaleraHabito, 9, detalle: (e) => e.pathParameters['id']),
+                    pageBuilder: (context, estado) => NoTransitionPage<void>(
+                      key: estado.pageKey,
+                      child: PantallaEscalera(habitoId: estado.pathParameters['id']),
+                    ),
                   ),
                 ],
               ),
@@ -116,7 +120,11 @@ GoRouter crearRouter({
             pageBuilder: provisional((t) => t.tituloProgreso, 12),
             routes: [GoRoute(path: 'semana', pageBuilder: provisional((t) => t.tituloMiSemana, 12))],
           ),
-          GoRoute(path: Rutas.escalera, pageBuilder: provisional((t) => t.tituloEscalera, 9)),
+          GoRoute(
+            path: Rutas.escalera,
+            pageBuilder: (context, estado) =>
+                NoTransitionPage<void>(key: estado.pageKey, child: const PantallaEscalera()),
+          ),
           GoRoute(path: Rutas.laboratorio, pageBuilder: provisional((t) => t.tituloLaboratorio, 10)),
           GoRoute(
             path: Rutas.capsulas,

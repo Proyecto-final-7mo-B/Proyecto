@@ -387,7 +387,8 @@ void main() {
       expect(find.textContaining('Fuente:'), findsOneWidget, reason: 'en el detalle sí va la fuente');
       expect(find.text('Cuándo: Antes de dormir'), findsOneWidget);
       await tocar(tester, find.text('Ver escalera'));
-      expect(find.text('Escalera del hábito'), findsWidgets);
+      expect(find.text('Escalera Kaizen'), findsWidgets);
+      expect(find.text('Leer · nivel 3 de 5'), findsWidgets, reason: 'el mismo "nivel 3 de 5" que el detalle');
     });
 
     testWidgets('en el óptimo: "Ritmo ideal" en lugar del micro-paso; con 66 días, "Hábito formado"', (tester) async {

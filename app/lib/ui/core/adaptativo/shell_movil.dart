@@ -8,14 +8,23 @@ import '../tema/colores.dart';
 import '../tema/medidas.dart';
 import '../widgets/icono_escalera.dart';
 import 'destinos.dart';
+import 'menu_movil.dart';
 import 'plataforma.dart';
 
-/// Pantallas compactas (< 600 px): contenido arriba y barra inferior con 5 destinos (bosquejos móviles).
-class ShellMovil extends StatelessWidget {
+/// Pantallas compactas (< 600 px): contenido arriba y barra inferior con 5 destinos (bosquejos móviles). Lo demás va
+/// en el menú lateral (☰), que se abre desde el encabezado de cada pantalla principal (revisión del 27-nov).
+class ShellMovil extends StatefulWidget {
   const ShellMovil({required this.ubicacion, required this.child, super.key});
 
   final String ubicacion;
   final Widget child;
+
+  @override
+  State<ShellMovil> createState() => _ShellMovilState();
+}
+
+class _ShellMovilState extends State<ShellMovil> {
+  final GlobalKey<ScaffoldState> _andamio = GlobalKey<ScaffoldState>();
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +35,15 @@ class ShellMovil extends StatelessWidget {
       compacto: true,
     );
     return Scaffold(
-      body: SafeArea(bottom: false, child: child),
+      key: _andamio,
+      drawer: MenuLateral(ubicacion: widget.ubicacion),
+      body: SafeArea(
+        bottom: false,
+        child: MenuMovil(abrir: () => _andamio.currentState?.openDrawer(), child: widget.child),
+      ),
       bottomNavigationBar: BarraInferior(
         destinos: destinos,
-        seleccionado: indiceSeleccionado(destinos, ubicacion),
+        seleccionado: indiceSeleccionado(destinos, widget.ubicacion),
         onElegir: (d) => context.go(d.ruta),
       ),
     );

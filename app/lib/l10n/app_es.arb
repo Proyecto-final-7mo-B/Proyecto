@@ -2702,5 +2702,287 @@
   "logrosBoton": "Logros",
   "@logrosBoton": {
     "description": "Logros (Paso 11)"
+  },
+  "subtituloEscalera": "Micro-pasos según tu constancia y lo que recomienda la evidencia",
+  "@subtituloEscalera": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraNivelDe": "{habito} · nivel {nivel} de {total}",
+  "@escaleraNivelDe": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "habito": {
+        "type": "String"
+      },
+      "nivel": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "escaleraNivel": "Nivel {nivel}",
+  "@escaleraNivel": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "nivel": {
+        "type": "int"
+      }
+    }
+  },
+  "escaleraAquiVas": "Aquí vas",
+  "@escaleraAquiVas": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraProyeccion": "Proyección",
+  "@escaleraProyeccion": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraRecomendado": "Recomendado",
+  "@escaleraRecomendado": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraLeyenda": "Las barras claras con borde punteado son proyecciones: aún no son metas.",
+  "@escaleraLeyenda": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraMotivoAlto": "Cumpliste {pct} % en 14 días: estás listo para un paso más.",
+  "@escaleraMotivoAlto": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "escaleraMotivoBajo": "Cumpliste {pct} % en 14 días: un paso más pequeño te ayuda a retomar.",
+  "@escaleraMotivoBajo": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "escaleraMotivoCumplimiento": "Cumpliste {pct} % en 14 días.",
+  "@escaleraMotivoCumplimiento": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "escaleraMotivoExceso": "Tu meta pasa de lo que recomienda la evidencia: más no siempre es mejor.",
+  "@escaleraMotivoExceso": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraRitmoIdeal": "Ritmo ideal según la evidencia",
+  "@escaleraRitmoIdeal": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraRitmoIdealDetalle": "Tu meta ya está en lo recomendado: la Escalera no sube más. Mantenerla es el logro.",
+  "@escaleraRitmoIdealDetalle": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraArriba": "Arriba de lo recomendado: la Escalera no sube.",
+  "@escaleraArriba": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraExcesiva": "Tu meta pasa del máximo recomendado: la Escalera propone bajarla.",
+  "@escaleraExcesiva": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraReduciendo": "Es un límite: la Escalera lo baja poco a poco hacia lo recomendado.",
+  "@escaleraReduciendo": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraSinReferencia": "Sin rango científico: la Escalera sube 10 % por nivel con tu constancia.",
+  "@escaleraSinReferencia": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraSinSugerencia": "Sin micro-paso por ahora: la Escalera lo propone con 14 días de constancia.",
+  "@escaleraSinSugerencia": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraEncender": "Para encenderla, edita el hábito.",
+  "@escaleraEncender": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraEditar": "Editar hábito",
+  "@escaleraEditar": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraComoSeDecide": "Cómo se decide",
+  "@escaleraComoSeDecide": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraRegla1": "≥ 85 % en 14 días: propone subir un 10 %, sin pasar de lo recomendado",
+  "@escaleraRegla1": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraRegla2": "< 50 % en 14 días: propone bajar un 15 %",
+  "@escaleraRegla2": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraRegla3": "Si tu meta pasa del máximo recomendado, propone bajarla de inmediato",
+  "@escaleraRegla3": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraRegla4": "Si eliges Mantener, no vuelve a proponer en 7 días",
+  "@escaleraRegla4": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraTuDecides": "Tú siempre decides.",
+  "@escaleraTuDecides": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraHistorial": "Historial de ajustes",
+  "@escaleraHistorial": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraCambio": "{fecha} · {de} → {a} {unidad}",
+  "@escaleraCambio": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      },
+      "de": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      },
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "escaleraCreado": "{fecha} · Hábito creado en nivel 1",
+  "@escaleraCreado": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "escaleraPorConstancia": "por tu constancia",
+  "@escaleraPorConstancia": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraParaRetomar": "para retomar",
+  "@escaleraParaRetomar": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraPorExceso": "por exceso",
+  "@escaleraPorExceso": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraAceptado": "Aceptado",
+  "@escaleraAceptado": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraMantenido": "Mantenido",
+  "@escaleraMantenido": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraExpirado": "Expiró",
+  "@escaleraExpirado": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraSinHistorial": "Aún no hay ajustes.",
+  "@escaleraSinHistorial": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraElegirHabito": "Elige un hábito",
+  "@escaleraElegirHabito": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraConMicroPaso": "Micro-paso",
+  "@escaleraConMicroPaso": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraSinHabitos": "Aún no tienes hábitos activos. Crea uno para empezar tu Escalera.",
+  "@escaleraSinHabitos": {
+    "description": "Escalera (Paso 12)"
+  },
+  "escaleraMetaBajada": "Ajustaste tu meta a {meta} {unidad} (nivel {nivel}).",
+  "@escaleraMetaBajada": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "nivel": {
+        "type": "int"
+      },
+      "meta": {
+        "type": "String"
+      },
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "escaleraBandaBajo": "Lo recomendado es {desde}–{hasta} {unidad}: la Escalera te acerca poco a poco.",
+  "@escaleraBandaBajo": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "desde": {
+        "type": "String"
+      },
+      "hasta": {
+        "type": "String"
+      },
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "escaleraBandaOptimo": "Estás dentro de lo recomendado ({desde}–{hasta} {unidad}).",
+  "@escaleraBandaOptimo": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "desde": {
+        "type": "String"
+      },
+      "hasta": {
+        "type": "String"
+      },
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "escaleraBandaArriba": "Lo recomendado es {desde}–{hasta} {unidad}: tu meta está arriba.",
+  "@escaleraBandaArriba": {
+    "description": "Escalera (Paso 12)",
+    "placeholders": {
+      "desde": {
+        "type": "String"
+      },
+      "hasta": {
+        "type": "String"
+      },
+      "unidad": {
+        "type": "String"
+      }
+    }
+  },
+  "menuAbrir": "Abrir menú",
+  "@menuAbrir": {
+    "description": "Menú lateral del teléfono (27-nov)"
+  },
+  "menuCerrar": "Cerrar menú",
+  "@menuCerrar": {
+    "description": "Menú lateral del teléfono (27-nov)"
+  },
+  "menuSecciones": "Secciones",
+  "@menuSecciones": {
+    "description": "Menú lateral del teléfono (27-nov)"
+  },
+  "menuCuenta": "Tu cuenta",
+  "@menuCuenta": {
+    "description": "Menú lateral del teléfono (27-nov)"
   }
 }
