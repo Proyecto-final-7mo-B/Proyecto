@@ -14,6 +14,7 @@ import 'package:kaizen/ui/core/widgets/indicador_racha.dart';
 import 'package:kaizen/ui/habitos/widgets/pantalla_detalle_habito.dart';
 import 'package:kaizen/ui/hoy/widgets/panel_hoy.dart';
 import 'package:kaizen/ui/hoy/widgets/pantalla_hoy.dart';
+import 'package:kaizen/ui/laboratorio/widgets/pantalla_laboratorio.dart';
 import 'package:kaizen/ui/hoy/widgets/tarjetas_hoy.dart';
 
 import '../../helpers/app.dart';
@@ -141,7 +142,7 @@ void main() {
       await montarApp(tester);
       await tocar(tester, find.byType(TarjetaSenal));
       expect(find.byType(PantallaHoy), findsNothing);
-      expect(find.text('Laboratorio'), findsWidgets);
+      expect(find.byType(PantallaLaboratorio), findsOneWidget, reason: 'Paso 13');
     });
 
     testWidgets('sin hábitos: estado vacío que invita a crear el primero', (tester) async {

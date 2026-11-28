@@ -327,6 +327,33 @@ void main() {
       expect(Senal.fromJson({'fecha': '2026-11-23', 'animo': 4, 'energia': 3}).toJson()['fecha'], '2026-11-23');
     });
 
+    test('Perspectivas v1.6: rango_evidencia y habito_formado (ida y vuelta)', () {
+      final p = Perspectivas.fromJson(
+        json('''{"semana": "2026-W47", "datos_suficientes": true,
+           "perspectivas": [{"tipo": "rango_evidencia", "categoria": "Ejercicio", "subcategoria": "Aeróbico moderado",
+                             "zona": "bajo", "volumen": 120, "optimo_desde": 150, "optimo_hasta": 300,
+                             "cita": "Llevas 120 min de actividad esta semana; la OMS recomienda 150–300",
+                             "habitos": [{"id": "1c9e", "nombre": "Caminar"}], "texto": "…"},
+                            {"tipo": "habito_formado", "dias": 66, "texto": "…"},
+                            {"tipo": "rango_evidencia", "zona": "zona_nueva", "texto": "…"}]}'''),
+      );
+      final r = p.perspectivas[0];
+      expect(r.tipo, TipoPerspectiva.rangoEvidencia);
+      expect(
+        (r.subcategoria, r.zona, r.volumen, r.optimoDesde, r.optimoHasta),
+        ('Aeróbico moderado', ZonaEvidencia.bajo, 120, 150, 300),
+      );
+      expect(r.cita, startsWith('Llevas 120 min'));
+      expect(p.perspectivas[1].tipo, TipoPerspectiva.habitoFormado);
+      expect(p.perspectivas[1].dias, 66);
+      expect(p.perspectivas[2].zona, ZonaEvidencia.sinReferencia, reason: 'una zona nueva no truena');
+      final ida = r.toJson();
+      expect(ida['zona'], 'bajo');
+      expect(ida['optimo_desde'], 150);
+      expect(ida.containsKey('dias'), isFalse);
+      expect(Perspectiva.fromJson(ida).cita, r.cita);
+    });
+
     test('Cápsula abierta y nueva (toString sin el mensaje)', () {
       expect(
         CapsulaAbierta.fromJson({'id': 'c1', 'mensaje': 'hola', 'abierta_en': '2026-11-23T10:00:00Z'}).mensaje,

@@ -1,6 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'conversores.dart';
+import 'evidencia.dart';
 
 part 'laboratorio.g.dart';
 
@@ -20,7 +21,19 @@ class Senal {
 }
 
 @JsonEnum(fieldRename: FieldRename.snake)
-enum TipoPerspectiva { asociacion, franjaHoraria, riesgoAbandono, capsulaCercana, desconocido }
+enum TipoPerspectiva {
+  asociacion,
+  franjaHoraria,
+  riesgoAbandono,
+  capsulaCercana,
+
+  /// v1.6: lo que llevas contra lo que recomienda la evidencia (`subcategoria`, `zona`, `volumen`, óptimo y `cita`).
+  rangoEvidencia,
+
+  /// v1.6: el hábito llegó a 66 días (la mediana científica, doc. 01).
+  habitoFormado,
+  desconocido,
+}
 
 @JsonSerializable()
 class HabitoReferido {
@@ -34,8 +47,8 @@ class HabitoReferido {
   Map<String, dynamic> toJson() => _$HabitoReferidoToJson(this);
 }
 
-/// Una perspectiva del Laboratorio (contrato v1.4: trae `categoria` y `habitos`). Los campos que no aplican a un
-/// tipo no vienen.
+/// Una perspectiva del Laboratorio (contrato v1.4: trae `categoria` y `habitos`; v1.6: `rango_evidencia` y
+/// `habito_formado`). Los campos que no aplican a un tipo no vienen.
 @JsonSerializable(includeIfNull: false)
 class Perspectiva {
   const Perspectiva({
@@ -52,6 +65,13 @@ class Perspectiva {
     this.pendiente14d,
     this.rachaObjetivo,
     this.diasRestantes,
+    this.subcategoria,
+    this.zona,
+    this.volumen,
+    this.optimoDesde,
+    this.optimoHasta,
+    this.cita,
+    this.dias,
   });
 
   factory Perspectiva.fromJson(Map<String, dynamic> json) => _$PerspectivaFromJson(json);
@@ -76,6 +96,22 @@ class Perspectiva {
   final double? pendiente14d;
   final int? rachaObjetivo;
   final int? diasRestantes;
+
+  /// Nombre de la subcategoría (tipo `rango_evidencia`).
+  final String? subcategoria;
+  @JsonKey(unknownEnumValue: ZonaEvidencia.sinReferencia)
+  final ZonaEvidencia? zona;
+
+  /// Lo que lleva el usuario en el periodo de la referencia (p. ej., 120 min en la semana).
+  final double? volumen;
+  final double? optimoDesde;
+  final double? optimoHasta;
+
+  /// La frase de la evidencia ("Llevas 120 min de actividad esta semana; la OMS recomienda 150–300").
+  final String? cita;
+
+  /// Días a los que llegó (tipo `habito_formado`).
+  final int? dias;
 
   Map<String, dynamic> toJson() => _$PerspectivaToJson(this);
 }

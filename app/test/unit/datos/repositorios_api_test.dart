@@ -344,6 +344,7 @@ void main() {
     expect(ultima().queryParameters, isEmpty);
     await lab.perspectivas(semana: '2026-W47');
     expect(ultima().queryParameters, {'semana': '2026-W47'});
+    expect(await lab.guardadas(), isNull, reason: 'la copia la guarda la capa local');
   });
 
   test('cápsulas: crear, listar con filtro y abrir', () async {

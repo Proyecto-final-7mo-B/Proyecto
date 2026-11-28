@@ -32,6 +32,7 @@ import '../data/repositories/habitos/habitos_repository_fake.dart';
 import '../data/repositories/laboratorio/laboratorio_repository.dart';
 import '../data/repositories/laboratorio/laboratorio_repository_api.dart';
 import '../data/repositories/laboratorio/laboratorio_repository_fake.dart';
+import '../data/repositories/laboratorio/laboratorio_repository_local.dart';
 import '../data/repositories/progreso/progreso_repository.dart';
 import '../data/repositories/progreso/progreso_repository_api.dart';
 import '../data/repositories/progreso/progreso_repository_fake.dart';
@@ -41,6 +42,7 @@ import '../data/repositories/registros/registros_repository_fake.dart';
 import '../data/repositories/senales/senales_repository.dart';
 import '../data/repositories/senales/senales_repository_api.dart';
 import '../data/repositories/senales/senales_repository_fake.dart';
+import '../data/repositories/senales/senales_repository_local.dart';
 import '../data/services/almacen_seguro.dart';
 import '../data/services/api/cliente_api.dart';
 import '../data/services/api/interceptor_zona_horaria.dart';
@@ -231,8 +233,9 @@ class Dependencias {
       ),
       escalera: escalera,
       progreso: progreso,
-      senales: senales,
-      laboratorio: laboratorio,
+      // Laboratorio (Paso 13): señales y perspectivas con copia local; la del 503 se muestra como "lo último guardado".
+      senales: SenalesRepositoryLocal(remoto: senales, almacen: almacenLocal, reportar: reportar),
+      laboratorio: LaboratorioRepositoryLocal(remoto: laboratorio, almacen: almacenLocal, reportar: reportar),
       capsulas: capsulas,
       logros: LogrosRepositoryLocal(remoto: logros, almacen: almacenLocal, reportar: reportar),
       novedadesLogros: NovedadesLogros(almacenLocal),

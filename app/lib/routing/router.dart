@@ -14,6 +14,7 @@ import '../ui/habitos/widgets/pantalla_formulario_habito.dart';
 import '../ui/habitos/widgets/pantalla_habitos.dart';
 import '../ui/habitos/widgets/pantalla_recomendados.dart';
 import '../ui/escalera/widgets/pantalla_escalera.dart';
+import '../ui/laboratorio/widgets/pantalla_laboratorio.dart';
 import '../ui/hoy/widgets/pantalla_hoy.dart';
 import '../ui/logros/widgets/pantalla_logros.dart';
 import '../ui/notificaciones/widgets/pantalla_notificaciones.dart';
@@ -125,7 +126,11 @@ GoRouter crearRouter({
             pageBuilder: (context, estado) =>
                 NoTransitionPage<void>(key: estado.pageKey, child: const PantallaEscalera()),
           ),
-          GoRoute(path: Rutas.laboratorio, pageBuilder: provisional((t) => t.tituloLaboratorio, 10)),
+          GoRoute(
+            path: Rutas.laboratorio,
+            pageBuilder: (context, estado) =>
+                NoTransitionPage<void>(key: estado.pageKey, child: const PantallaLaboratorio()),
+          ),
           GoRoute(
             path: Rutas.capsulas,
             pageBuilder: provisional((t) => t.tituloCapsulas, 11),

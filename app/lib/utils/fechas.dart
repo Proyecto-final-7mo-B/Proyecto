@@ -58,4 +58,19 @@ abstract final class Fechas {
     final semana = 1 + jueves.difference(DateTime.utc(anio)).inDays ~/ 7;
     return '$anio-W${semana.toString().padLeft(2, '0')}';
   }
+
+  /// Lunes de la semana ISO `2026-W47` (la inversa de [semanaIso]); `null` si el texto no tiene esa forma.
+  static DateTime? lunesDeSemanaIso(String semana) {
+    final m = RegExp(r'^(\d{4})-W(\d{2})$').firstMatch(semana);
+    if (m == null) {
+      return null;
+    }
+    final anio = int.parse(m.group(1)!);
+    final numero = int.parse(m.group(2)!);
+    // La semana 1 es la que tiene el 4 de enero.
+    final cuatroDeEnero = DateTime.utc(anio, 1, 4);
+    final lunes1 = cuatroDeEnero.subtract(Duration(days: cuatroDeEnero.weekday - 1));
+    final lunes = lunes1.add(Duration(days: 7 * (numero - 1)));
+    return numero < 1 || semanaIso(lunes) != semana ? null : lunes;
+  }
 }
