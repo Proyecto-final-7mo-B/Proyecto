@@ -81,6 +81,26 @@ Perspectiva _$PerspectivaFromJson(Map<String, dynamic> json) => $checkedCreate(
         'dias_restantes',
         (v) => (v as num?)?.toInt(),
       ),
+      subcategoria: $checkedConvert('subcategoria', (v) => v as String?),
+      zona: $checkedConvert(
+        'zona',
+        (v) => $enumDecodeNullable(
+          _$ZonaEvidenciaEnumMap,
+          v,
+          unknownValue: ZonaEvidencia.sinReferencia,
+        ),
+      ),
+      volumen: $checkedConvert('volumen', (v) => (v as num?)?.toDouble()),
+      optimoDesde: $checkedConvert(
+        'optimo_desde',
+        (v) => (v as num?)?.toDouble(),
+      ),
+      optimoHasta: $checkedConvert(
+        'optimo_hasta',
+        (v) => (v as num?)?.toDouble(),
+      ),
+      cita: $checkedConvert('cita', (v) => v as String?),
+      dias: $checkedConvert('dias', (v) => (v as num?)?.toInt()),
     );
     return val;
   },
@@ -91,6 +111,8 @@ Perspectiva _$PerspectivaFromJson(Map<String, dynamic> json) => $checkedCreate(
     'pendiente14d': 'pendiente_14d',
     'rachaObjetivo': 'racha_objetivo',
     'diasRestantes': 'dias_restantes',
+    'optimoDesde': 'optimo_desde',
+    'optimoHasta': 'optimo_hasta',
   },
 );
 
@@ -109,6 +131,13 @@ Map<String, dynamic> _$PerspectivaToJson(Perspectiva instance) =>
       'pendiente_14d': ?instance.pendiente14d,
       'racha_objetivo': ?instance.rachaObjetivo,
       'dias_restantes': ?instance.diasRestantes,
+      'subcategoria': ?instance.subcategoria,
+      'zona': ?_$ZonaEvidenciaEnumMap[instance.zona],
+      'volumen': ?instance.volumen,
+      'optimo_desde': ?instance.optimoDesde,
+      'optimo_hasta': ?instance.optimoHasta,
+      'cita': ?instance.cita,
+      'dias': ?instance.dias,
     };
 
 const _$TipoPerspectivaEnumMap = {
@@ -116,7 +145,17 @@ const _$TipoPerspectivaEnumMap = {
   TipoPerspectiva.franjaHoraria: 'franja_horaria',
   TipoPerspectiva.riesgoAbandono: 'riesgo_abandono',
   TipoPerspectiva.capsulaCercana: 'capsula_cercana',
+  TipoPerspectiva.rangoEvidencia: 'rango_evidencia',
+  TipoPerspectiva.habitoFormado: 'habito_formado',
   TipoPerspectiva.desconocido: 'desconocido',
+};
+
+const _$ZonaEvidenciaEnumMap = {
+  ZonaEvidencia.bajo: 'bajo',
+  ZonaEvidencia.optimo: 'optimo',
+  ZonaEvidencia.alto: 'alto',
+  ZonaEvidencia.excesivo: 'excesivo',
+  ZonaEvidencia.sinReferencia: 'sin_referencia',
 };
 
 Perspectivas _$PerspectivasFromJson(Map<String, dynamic> json) =>

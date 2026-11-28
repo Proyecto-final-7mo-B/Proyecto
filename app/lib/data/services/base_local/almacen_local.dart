@@ -4,7 +4,9 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 
 import '../../../domain/models/categoria.dart';
+import '../../../domain/models/conversores.dart';
 import '../../../domain/models/habito.dart';
+import '../../../domain/models/laboratorio.dart';
 import '../../../domain/models/registro.dart';
 import '../../../utils/fechas.dart';
 import 'base_local.dart';
@@ -16,6 +18,7 @@ class AlmacenLocal {
   final BaseLocal base;
 
   static const String _marcaHabitos = 'habitos_guardados';
+  static const String _marcaSenales = 'senales_guardadas';
 
   // ───────────────────────── Categorías ─────────────────────────
 
@@ -341,6 +344,38 @@ class AlmacenLocal {
   Future<Map<String, ({int hora, int minuto})>> recordatorios() async => {
     for (final f in await base.select(base.recordatorios).get()) f.habitoId: (hora: f.hora, minuto: f.minuto),
   };
+
+  // ───────────────────────── Señales (Paso 13) ─────────────────────────
+
+  /// Guarda las señales de `GET /senales` (o la recién enviada). Una por día: la nueva reemplaza a la anterior.
+  Future<void> guardarSenales(List<Senal> lista) => base.transaction(() async {
+    for (final s in lista) {
+      await base
+          .into(base.senales)
+          .insertOnConflictUpdate(
+            SenalesCompanion.insert(fecha: Fechas.iso(s.fecha), animo: s.animo, energia: s.energia),
+          );
+    }
+    await base
+        .into(base.marcas)
+        .insertOnConflictUpdate(MarcasCompanion.insert(clave: _marcaSenales, valor: DateTime.now().toIso8601String()));
+  });
+
+  /// `true` si ya se guardaron señales alguna vez (sin conexión distingue "nunca se cargaron" de "no hay").
+  Future<bool> haySenalesGuardadas() async =>
+      await (base.select(base.marcas)..where((m) => m.clave.equals(_marcaSenales))).getSingleOrNull() != null;
+
+  /// Las señales guardadas de [desde] a [hasta] (incluidos), de la más vieja a la más nueva.
+  Future<List<Senal>> senales({required DateTime desde, required DateTime hasta}) async {
+    final filas =
+        await (base.select(base.senales)
+              ..where((s) => s.fecha.isBetweenValues(Fechas.iso(desde), Fechas.iso(hasta)))
+              ..orderBy([(s) => OrderingTerm.asc(s.fecha)]))
+            .get();
+    return [
+      for (final f in filas) Senal(fecha: FechaConverter.desdeTexto(f.fecha), animo: f.animo, energia: f.energia),
+    ];
+  }
 
   // ───────────────────────── Sesión ─────────────────────────
 

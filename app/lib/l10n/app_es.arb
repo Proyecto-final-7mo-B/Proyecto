@@ -2984,5 +2984,290 @@
   "menuCuenta": "Tu cuenta",
   "@menuCuenta": {
     "description": "Menú lateral del teléfono (27-nov)"
+  },
+  "subtituloLaboratorio": "Lo que tus datos dicen sobre ti",
+  "@subtituloLaboratorio": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSenalHoy": "Señal de hoy",
+  "@labSenalHoy": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labAnimo": "Ánimo",
+  "@labAnimo": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labEnergia": "Energía",
+  "@labEnergia": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labEscala": "1 = muy bajo · 5 = muy alto",
+  "@labEscala": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labValor": "{variable} {valor} de 5",
+  "@labValor": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "variable": {
+        "type": "String"
+      },
+      "valor": {
+        "type": "int"
+      }
+    }
+  },
+  "labGuardarSenal": "Guardar señal",
+  "@labGuardarSenal": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSenalGuardada": "Guardada hoy",
+  "@labSenalGuardada": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSenalGuardadaAviso": "Tu señal de hoy quedó guardada",
+  "@labSenalGuardadaAviso": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSenalApagada": "Tu señal del día está apagada",
+  "@labSenalApagada": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSenalApagadaDetalle": "Si la activas, registras tu ánimo y tu energía una vez al día y Kaizen busca qué hábitos los acompañan.",
+  "@labSenalApagadaDetalle": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labActivar": "Activar señal del día",
+  "@labActivar": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labConsentimientoTitulo": "¿Activar tu señal del día?",
+  "@labConsentimientoTitulo": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labConsentimientoMensaje": "Guardaremos tu ánimo y tu energía (de 1 a 5) una vez al día para buscar asociaciones con tus hábitos. Es opcional: puedes retirarlo cuando quieras en Privacidad, y al retirarlo se borran tus señales.",
+  "@labConsentimientoMensaje": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labConsentimientoActivar": "Activar",
+  "@labConsentimientoActivar": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labConsentimientoActivado": "Señal del día activada",
+  "@labConsentimientoActivado": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labTendencia": "Tu ánimo y energía · últimos 30 días",
+  "@labTendencia": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labTendenciaVacia": "Registra tu señal unos días para ver tu tendencia.",
+  "@labTendenciaVacia": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labPromedios": "Promedio: ánimo {animo} · energía {energia} · {dias} días con señal",
+  "@labPromedios": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "animo": {
+        "type": "String"
+      },
+      "energia": {
+        "type": "String"
+      },
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "labTendenciaDescripcion": "Gráfica de ánimo y energía de los últimos 30 días. Promedio de ánimo {animo} y de energía {energia}.",
+  "@labTendenciaDescripcion": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "animo": {
+        "type": "String"
+      },
+      "energia": {
+        "type": "String"
+      }
+    }
+  },
+  "labEstaSemana": "Esta semana notamos",
+  "@labEstaSemana": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSemanaDe": "Semana del {desde} al {hasta}",
+  "@labSemanaDe": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "desde": {
+        "type": "String"
+      },
+      "hasta": {
+        "type": "String"
+      }
+    }
+  },
+  "labSemanaAnterior": "Semana anterior",
+  "@labSemanaAnterior": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSemanaSiguiente": "Semana siguiente",
+  "@labSemanaSiguiente": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labGeneradoEn": "Calculado el {fecha}",
+  "@labGeneradoEn": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "labDatosInsuficientes": "Aún no hay suficientes datos",
+  "@labDatosInsuficientes": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labDatosInsuficientesDetalle": "Kaizen necesita al menos 14 días de datos para encontrar patrones. Sigue registrando tus hábitos y tu señal del día.",
+  "@labDatosInsuficientesDetalle": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSinPerspectivas": "Esta semana no encontramos patrones nuevos",
+  "@labSinPerspectivas": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labSinPerspectivasDetalle": "Sigue registrando: con más días, las asociaciones son más claras.",
+  "@labSinPerspectivasDetalle": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labCopiaGuardada": "La analítica no está disponible por ahora. Te mostramos lo último guardado.",
+  "@labCopiaGuardada": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labLeyenda": "Muestra asociaciones, no causas. No sustituye orientación médica.",
+  "@labLeyenda": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labAsociacionTitulo": "{categoria} y {variable}",
+  "@labAsociacionTitulo": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "categoria": {
+        "type": "String"
+      },
+      "variable": {
+        "type": "String"
+      }
+    }
+  },
+  "labAnimoMinuscula": "ánimo",
+  "@labAnimoMinuscula": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labEnergiaMinuscula": "energía",
+  "@labEnergiaMinuscula": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labDiasDeDatos": "{dias} días de datos",
+  "@labDiasDeDatos": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "labFranjaTitulo": "Tu mejor franja",
+  "@labFranjaTitulo": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labFranjaManana": "Mañana",
+  "@labFranjaManana": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labFranjaTarde": "Tarde",
+  "@labFranjaTarde": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labFranjaNoche": "Noche",
+  "@labFranjaNoche": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labRiesgoTitulo": "Riesgo de abandono",
+  "@labRiesgoTitulo": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labRiesgoPie": "Constancia de los últimos 7 días",
+  "@labRiesgoPie": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labVerEscalera": "Ver escalera",
+  "@labVerEscalera": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labCapsulaTitulo": "Cápsula cercana",
+  "@labCapsulaTitulo": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labCapsulaPie": "Racha objetivo: {racha} días",
+  "@labCapsulaPie": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "racha": {
+        "type": "int"
+      }
+    }
+  },
+  "labDias": "{dias} d",
+  "@labDias": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "labRangoTitulo": "{subcategoria} según la evidencia",
+  "@labRangoTitulo": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "subcategoria": {
+        "type": "String"
+      }
+    }
+  },
+  "labRangoPie": "Recomendado: {desde}–{hasta}",
+  "@labRangoPie": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "desde": {
+        "type": "String"
+      },
+      "hasta": {
+        "type": "String"
+      }
+    }
+  },
+  "labFormadoTitulo": "Hábito formado",
+  "@labFormadoTitulo": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labFormadoPie": "66 días es la mediana científica: a cada quien le toma distinto",
+  "@labFormadoPie": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labOtraTitulo": "Perspectiva",
+  "@labOtraTitulo": {
+    "description": "Laboratorio (Paso 13)"
+  },
+  "labVerHabito": "Abrir {habito}",
+  "@labVerHabito": {
+    "description": "Laboratorio (Paso 13)",
+    "placeholders": {
+      "habito": {
+        "type": "String"
+      }
+    }
   }
 }

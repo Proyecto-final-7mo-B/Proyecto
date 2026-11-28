@@ -11,6 +11,7 @@ import 'package:kaizen/domain/models/escalera.dart';
 import 'package:kaizen/domain/models/evidencia.dart';
 import 'package:kaizen/domain/models/frecuencia.dart';
 import 'package:kaizen/domain/models/habito.dart';
+import 'package:kaizen/data/repositories/laboratorio/laboratorio_repository_fake.dart';
 import 'package:kaizen/domain/models/laboratorio.dart';
 import 'package:kaizen/domain/models/progreso.dart';
 import 'package:kaizen/domain/models/registro.dart';
@@ -658,6 +659,24 @@ void main() {
       final n = (await d.laboratorio.perspectivas(semana: '2026-W46')).valorONulo!;
       expect(n.datosSuficientes, isFalse);
       expect(n.perspectivas, isEmpty);
+    });
+
+    test('laboratorio (Paso 13): datos suficientes según la semana, perspectivas de los hábitos propios', () async {
+      await entrar('demo@kaizen.test');
+      // Señales del 24-oct al 22-nov (30 días antes del lunes 23): la W44 (26-oct al 1-nov) llega a 9 días.
+      expect((await d.laboratorio.perspectivas(semana: '2026-W44')).valorONulo!.datosSuficientes, isFalse);
+      expect((await d.laboratorio.perspectivas(semana: '2026-W45')).valorONulo!.datosSuficientes, isTrue);
+      final p = (await d.laboratorio.perspectivas()).valorONulo!;
+      expect(p.perspectivas, hasLength(7));
+      expect(p.perspectivas.map((x) => x.categoria).toSet(), {'Ejercicio', 'Salud', 'Educación'});
+      final formado = p.perspectivas.firstWhere((x) => x.tipo == TipoPerspectiva.habitoFormado);
+      expect((formado.dias, formado.habitos.single.nombre), (66, 'Tomar agua'));
+      expect(tipo(await d.laboratorio.perspectivas(semana: '2026-47')), TipoError.validacion);
+      expect(await LaboratorioRepositoryFake(datos).guardadas(), isNull, reason: 'el fake solo no guarda copia');
+
+      await entrar('latam@kaizen.test');
+      final l = (await d.laboratorio.perspectivas()).valorONulo!;
+      expect(l.perspectivas.map((x) => x.tipo), [TipoPerspectiva.franjaHoraria, TipoPerspectiva.habitoFormado]);
     });
   });
 

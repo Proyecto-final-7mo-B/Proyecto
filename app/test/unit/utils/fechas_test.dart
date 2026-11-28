@@ -34,4 +34,16 @@ void main() {
   test('día y mes', () {
     expect(Fechas.diaYMes(8, 11), '8 de noviembre');
   });
+
+  test('lunes de una semana ISO (la inversa de semanaIso), con los cambios de año', () {
+    expect(Fechas.lunesDeSemanaIso('2026-W47'), DateTime.utc(2026, 11, 16));
+    expect(Fechas.lunesDeSemanaIso('2026-W01'), DateTime.utc(2025, 12, 29));
+    expect(Fechas.lunesDeSemanaIso('2026-W53'), DateTime.utc(2026, 12, 28));
+    expect(Fechas.lunesDeSemanaIso('2027-W53'), isNull, reason: '2027 tiene 52 semanas');
+    expect(Fechas.lunesDeSemanaIso('2026-W00'), isNull);
+    expect(Fechas.lunesDeSemanaIso('2026-47'), isNull);
+    for (var d = DateTime.utc(2025, 12, 1); d.isBefore(DateTime.utc(2027, 2, 1)); d = d.add(const Duration(days: 1))) {
+      expect(Fechas.lunesDeSemanaIso(Fechas.semanaIso(d)), Fechas.inicioSemana(d), reason: '$d');
+    }
+  });
 }

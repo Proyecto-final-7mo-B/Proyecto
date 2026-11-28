@@ -26,7 +26,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.byType(PaletaBusqueda), findsNothing);
-    expect(find.text('Esta pantalla llega en el paso 10 del plan.'), findsOneWidget);
+    expect(find.text('Lo que tus datos dicen sobre ti'), findsOneWidget, reason: 'el Laboratorio (Paso 13)');
   });
 
   testWidgets('⌘K también abre (Mac) y Ctrl+K con la paleta abierta no abre otra', (tester) async {

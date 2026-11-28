@@ -14,4 +14,7 @@ class LaboratorioRepositoryApi implements LaboratorioRepository {
     (d) => Perspectivas.fromJson(d as Map<String, dynamic>),
     parametros: {'semana': ?semana},
   );
+
+  @override
+  Future<Perspectivas?> guardadas({String? semana}) async => null;
 }
