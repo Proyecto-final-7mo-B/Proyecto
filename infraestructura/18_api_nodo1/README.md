@@ -99,6 +99,12 @@ sudo systemctl start kaizen-tarea@escalera.service      # correr una tarea ya
 journalctl -u kaizen-tarea@escalera -n 20               # su resultado (una línea JSON)
 ```
 
+Comprobado el 28-nov-2026 (commit `baba9ac` desplegado con `instalar.sh`; la API siguió en "ok"): las 5 tareas
+corrieron una vez a mano con `systemctl start` y terminaron en `success` como `kaizen_tareas`: limpieza 0/0,
+escalera 59 sugerencias creadas, logros 0 (ya otorgados), verificar-rachas **0 corregidas** y particiones
+2026-12 y 2027-01. Los 5 temporizadores quedaron habilitados. Copia previa de la configuración:
+`/etc/kaizen/tareas.env.antes-tareas-20261128`.
+
 ## Pendiente
 
 - **AIDE:** regenerar su base después de este despliegue (`sudo aideinit -y -f`), para que la revisión diaria no lo
