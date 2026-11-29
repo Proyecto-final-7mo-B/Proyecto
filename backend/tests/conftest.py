@@ -26,6 +26,7 @@ from kaizen.aplicacion.puertos import (
 )
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
+from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.dominio.excepciones import (
     FechaFueraDeRango,
@@ -36,6 +37,7 @@ from kaizen.dominio.excepciones import (
     RecomendacionNoDisponible,
     ValidacionError,
 )
+from kaizen.dominio.reglas.progreso import DatosProgreso
 from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
 from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens, ParTokens
@@ -452,6 +454,18 @@ class RepoRegistrosFalso:
         )
 
 
+class RepoProgresoFalso:
+    """Implementa RepositorioProgreso: regresa los datos que la prueba le ponga."""
+
+    def __init__(self) -> None:
+        self.datos_falsos = DatosProgreso(habitos=[], registros=[], oms=None)
+        self.pedidos: list[tuple[date, date]] = []  # los rangos que pidió el servicio
+
+    def datos(self, usuario: UsuarioActual, zona: str, desde: date, hasta: date) -> DatosProgreso:
+        self.pedidos.append((desde, hasta))
+        return self.datos_falsos
+
+
 class Reloj:
     """Reloj controlable para probar el bloqueo de 15 minutos sin esperar."""
 
@@ -503,14 +517,30 @@ def servicio_registros(repo_registros: RepoRegistrosFalso) -> ServicioRegistros:
 
 
 @pytest.fixture
+def repo_progreso() -> RepoProgresoFalso:
+    return RepoProgresoFalso()
+
+
+@pytest.fixture
+def servicio_progreso(repo_progreso: RepoProgresoFalso) -> ServicioProgreso:
+    return ServicioProgreso(repo_progreso)
+
+
+@pytest.fixture
 def cliente(
     servicio: ServicioAutenticacion,
     servicio_habitos: ServicioHabitos,
     servicio_registros: ServicioRegistros,
+    servicio_progreso: ServicioProgreso,
     emisor: EmisorTokens,
 ) -> TestClient:
     app = construir_app(
-        servicio, servicio_habitos, servicio_registros, emisor, revisar_base=lambda: True
+        servicio,
+        servicio_habitos,
+        servicio_registros,
+        servicio_progreso,
+        emisor,
+        revisar_base=lambda: True,
     )
     return TestClient(app)
 

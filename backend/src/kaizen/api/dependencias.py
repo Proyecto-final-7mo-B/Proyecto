@@ -11,6 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from kaizen.aplicacion.puertos import UsuarioActual
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
+from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.dominio.excepciones import TokenInvalido, ValidacionError
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens
@@ -52,6 +53,11 @@ def servicio_habitos(request: Request) -> ServicioHabitos:
 
 def servicio_registros(request: Request) -> ServicioRegistros:
     servicio: ServicioRegistros = request.app.state.servicio_registros
+    return servicio
+
+
+def servicio_progreso(request: Request) -> ServicioProgreso:
+    servicio: ServicioProgreso = request.app.state.servicio_progreso
     return servicio
 
 

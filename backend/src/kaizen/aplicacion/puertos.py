@@ -11,6 +11,7 @@ from typing import Any, Protocol
 from uuid import UUID
 
 from kaizen.dominio.excepciones import KaizenError
+from kaizen.dominio.reglas.progreso import DatosProgreso
 from kaizen.infraestructura.seguridad.tokens import ParTokens
 
 
@@ -230,3 +231,12 @@ class RepositorioRegistros(Protocol):
     def historial(
         self, usuario: UsuarioActual, zona: str, habito_id: UUID, desde: date, hasta: date
     ) -> list[Objeto] | None: ...
+
+
+# ---------------------------------------------------------------- progreso (§6.7)
+
+
+class RepositorioProgreso(Protocol):
+    def datos(
+        self, usuario: UsuarioActual, zona: str, desde: date, hasta: date
+    ) -> DatosProgreso: ...
