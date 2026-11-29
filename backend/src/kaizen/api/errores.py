@@ -25,6 +25,7 @@ from kaizen.dominio.excepciones import (
     RolInsuficiente,
     SubcategoriaInactiva,
     TokenInvalido,
+    TokenReutilizado,
     UnidadNoPermitida,
     ValidacionError,
 )
@@ -37,6 +38,7 @@ TABLA: dict[type[KaizenError], tuple[str, int, str]] = {
     ValidacionError: ("validacion", 422, "Datos inválidos"),
     CredencialesInvalidas: ("credenciales-invalidas", 401, "Correo o contraseña incorrectos"),
     TokenInvalido: ("token-invalido", 401, "Sesión inválida o vencida"),
+    TokenReutilizado: ("token-reutilizado", 401, "La sesión se cerró por seguridad"),
     CuentaSuspendida: (
         "cuenta-suspendida",
         403,

@@ -1,4 +1,4 @@
-"""Esquemas de /auth (contrato v1.4, §5 y §6.1)."""
+"""Esquemas de /auth (contrato v1.9, §5 y §6.1)."""
 
 from typing import Literal
 from uuid import UUID
@@ -20,6 +20,12 @@ class SolicitudLogin(Estricto):
 
     email: str = Field(max_length=254, pattern=PATRON_CORREO, examples=["demo@kaizen.test"])
     contrasena: str = Field(min_length=1, max_length=128)
+
+
+class SolicitudRenovacion(Estricto):
+    """Cuerpo de /auth/renovar y /auth/salir."""
+
+    token_renovacion: str = Field(min_length=20, max_length=2048)
 
 
 class UsuarioResumen(Estricto):

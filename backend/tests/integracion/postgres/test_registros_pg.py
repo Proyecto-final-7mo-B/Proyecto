@@ -20,7 +20,6 @@ pytestmark = pytest.mark.skipif(
 
 DEMO = os.environ.get("KAIZEN_DEMO_PASSWORD", "KaizenDemo2026!")
 ZONA = {"X-Zona-Horaria": "America/Mexico_City"}
-CAMINAR_RAPIDO = "e34965d9-e9ee-9413-31db-81d7be7fef64"
 
 
 @pytest.fixture(scope="module")
@@ -44,8 +43,17 @@ def demo(cliente: TestClient) -> dict[str, str]:
 
 @pytest.fixture
 def habito(cliente: TestClient, demo: dict[str, str]) -> Iterator[dict[str, Any]]:
-    """Un hábito diario nuevo (desde una recomendación), creado hoy."""
-    r = cliente.post("/api/v1/habitos", json={"recomendacion_id": CAMINAR_RAPIDO}, headers=demo)
+    """Un hábito DIARIO nuevo, creado hoy (diario para que hoy siempre esté programado)."""
+    arbol = cliente.get("/api/v1/categorias", headers=demo).json()
+    sub = next(s for c in arbol for s in c["subcategorias"] if s["clave"] == "aerobico_moderado")
+    cuerpo = {
+        "nombre": "Prueba check-ins",
+        "subcategoria_id": sub["id"],
+        "frecuencia": {"tipo": "diaria"},
+        "meta": 30,
+        "unidad": "min",
+    }
+    r = cliente.post("/api/v1/habitos", json=cuerpo, headers=demo)
     assert r.status_code == 201, r.text
     yield r.json()
     cliente.patch(f"/api/v1/habitos/{r.json()['id']}", json={"activo": False}, headers=demo)

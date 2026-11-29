@@ -1,11 +1,18 @@
-"""Caso de uso: iniciar sesión (contrato v1.4, §6.1 POST /auth/login y §2.2 bloqueo)."""
+"""Casos de uso de la sesión: login, renovar y salir (contrato v1.9, §2.1, §2.2 y §6.1)."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from uuid import UUID
 
 from kaizen.aplicacion.puertos import CuentaLogin, RepositorioAuth
-from kaizen.dominio.excepciones import CredencialesInvalidas, CuentaBloqueada, CuentaSuspendida
+from kaizen.dominio.excepciones import (
+    CredencialesInvalidas,
+    CuentaBloqueada,
+    CuentaSuspendida,
+    TokenInvalido,
+    TokenReutilizado,
+)
 from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
 from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens, ParTokens
@@ -18,6 +25,15 @@ TIEMPO_BLOQUEO = timedelta(minutes=15)
 class SesionIniciada:
     par: ParTokens
     cuenta: CuentaLogin
+
+
+@dataclass(frozen=True, slots=True)
+class SesionRenovada:
+    par: ParTokens
+    usuario_id: UUID
+    region: str
+    nombre: str
+    rol: str
 
 
 class ServicioAutenticacion:
@@ -70,3 +86,51 @@ class ServicioAutenticacion:
         )
         self._repo.registrar_exito(cuenta, par, nuevo_hash, ip)
         return SesionIniciada(par=par, cuenta=cuenta)
+
+    # ------------------------------------------------------------- renovar y salir (§2.1)
+
+    def _claims_renovacion(self, token: str) -> tuple[UUID, str, UUID, UUID]:
+        """Verifica el token de renovación y regresa (usuario, región, jti, familia)."""
+        claims = self._emisor.verificar(token, "renovacion")
+        try:
+            return (
+                UUID(claims["sub"]),
+                claims["region"],
+                UUID(claims["jti"]),
+                UUID(claims["fam"]),
+            )
+        except (KeyError, ValueError) as error:
+            raise TokenInvalido("Token sin los datos de la sesión") from error
+
+    def renovar(self, token_renovacion: str, ip: str | None) -> SesionRenovada:
+        """Rota el token: revoca el usado y entrega un par nuevo de la misma familia.
+
+        Si el token ya se había rotado, alguien lo copió: se cierra toda la familia (§2.1).
+        """
+        usuario_id, region, jti, familia = self._claims_renovacion(token_renovacion)
+        sesion = self._repo.buscar_sesion(region, usuario_id, jti)
+        if sesion is None:
+            raise TokenInvalido("La sesión no existe")
+        if sesion.reemplazada:
+            self._repo.revocar_familia(region, usuario_id, familia, "auth.reutilizado", ip)
+            raise TokenReutilizado("El token de renovación ya se había usado")
+        if sesion.revocada:  # se cerró con /auth/salir o al cambiar la contraseña
+            raise TokenInvalido("La sesión ya se cerró")
+        if sesion.suspendida:
+            self._repo.auditar(usuario_id, region, "auth.renovar", "denegado", ip)
+            raise CuentaSuspendida("La cuenta está suspendida")
+        par = self._emisor.emitir_par(
+            usuario_id, region, sesion.rol, familia=familia, ahora=self._reloj()
+        )
+        if not self._repo.rotar_sesion(region, usuario_id, jti, par, ip):
+            # otra petición la rotó al mismo tiempo: se trata como reutilización
+            self._repo.revocar_familia(region, usuario_id, familia, "auth.reutilizado", ip)
+            raise TokenReutilizado("El token de renovación ya se había usado")
+        return SesionRenovada(par, usuario_id, region, sesion.nombre, sesion.rol)
+
+    def cerrar_sesion(self, usuario_id: UUID, token_renovacion: str, ip: str | None) -> None:
+        """Revoca la sesión (toda su familia). Repetirlo no falla."""
+        dueno, region, _jti, familia = self._claims_renovacion(token_renovacion)
+        if dueno != usuario_id:  # el token de renovación es de otra persona
+            raise TokenInvalido("El token no es de este usuario")
+        self._repo.revocar_familia(region, usuario_id, familia, "auth.salir", ip)

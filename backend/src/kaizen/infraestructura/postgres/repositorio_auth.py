@@ -6,7 +6,7 @@ Siempre parámetros %s: nunca SQL armado con texto (evita inyección SQL).
 from datetime import datetime
 from uuid import UUID
 
-from kaizen.aplicacion.puertos import CuentaLogin
+from kaizen.aplicacion.puertos import CuentaLogin, SesionGuardada
 from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo
 from kaizen.infraestructura.seguridad.tokens import ParTokens
 
@@ -14,6 +14,16 @@ SQL_AUDITAR = (
     "INSERT INTO bitacora_auditoria (usuario_id, region, accion, resultado, ip)"
     " VALUES (%s, %s, %s, %s, %s)"
 )
+
+
+# La sesión y su usuario. La RLS deja leerla solo con el usuario de la transacción.
+SQL_SESION = """
+SELECT s.revocada_en IS NOT NULL, s.reemplazada_por IS NOT NULL,
+       u.nombre, u.rol, u.suspendido_en IS NOT NULL
+  FROM sesion s
+  JOIN usuario u ON u.region = s.region AND u.id = s.usuario_id
+ WHERE s.region = %s AND s.jti = %s
+"""
 
 
 class RepositorioAuthPg:
@@ -87,4 +97,50 @@ class RepositorioAuthPg:
         ip: str | None,
     ) -> None:
         with self._uow.transaccion(usuario_id) as conn:
+            conn.execute(SQL_AUDITAR, (usuario_id, region, accion, resultado, ip))
+
+    # ------------------------------------------------------------- renovar y salir
+
+    def buscar_sesion(self, region: str, usuario_id: UUID, jti: UUID) -> SesionGuardada | None:
+        with self._uow.transaccion(usuario_id) as conn:
+            fila = conn.execute(SQL_SESION, (region, jti)).fetchone()
+        if fila is None:
+            return None
+        revocada, reemplazada, nombre, rol, suspendida = fila
+        return SesionGuardada(revocada, reemplazada, nombre, rol, suspendida)
+
+    def rotar_sesion(
+        self, region: str, usuario_id: UUID, jti_viejo: UUID, par: ParTokens, ip: str | None
+    ) -> bool:
+        """Revoca la sesión vieja y guarda la nueva, en una sola transacción.
+
+        El UPDATE solo pasa si la vieja seguía activa: si dos peticiones la rotan a la vez,
+        la segunda no actualiza nada y regresa False.
+        """
+        with self._uow.transaccion(usuario_id) as conn:
+            cursor = conn.execute(
+                "UPDATE sesion SET revocada_en = now(), reemplazada_por = %s"
+                " WHERE region = %s AND jti = %s AND revocada_en IS NULL",
+                (par.jti_sesion, region, jti_viejo),
+            )
+            if cursor.rowcount != 1:
+                return False
+            conn.execute(
+                "INSERT INTO sesion (jti, region, usuario_id, familia, expira_en)"
+                " VALUES (%s, %s, %s, %s, %s)",
+                (par.jti_sesion, region, usuario_id, par.familia, par.expira_renovacion),
+            )
+            conn.execute(SQL_AUDITAR, (usuario_id, region, "auth.renovar", "exito", ip))
+        return True
+
+    def revocar_familia(
+        self, region: str, usuario_id: UUID, familia: UUID, accion: str, ip: str | None
+    ) -> None:
+        resultado = "exito" if accion == "auth.salir" else "denegado"
+        with self._uow.transaccion(usuario_id) as conn:
+            conn.execute(
+                "UPDATE sesion SET revocada_en = now()"
+                " WHERE region = %s AND familia = %s AND revocada_en IS NULL",
+                (region, familia),
+            )
             conn.execute(SQL_AUDITAR, (usuario_id, region, accion, resultado, ip))
