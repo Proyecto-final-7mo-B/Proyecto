@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from kaizen.dominio.excepciones import (
     AnaliticaNoDisponible,
+    CapsulaSellada,
     CategoriaInactiva,
     ConsentimientoRequerido,
     CredencialesInvalidas,
@@ -68,6 +69,7 @@ TABLA: dict[type[KaizenError], tuple[str, int, str]] = {
     OperacionNoPermitida: ("operacion-no-permitida", 409, "Operación no permitida"),
     HabitoArchivado: ("habito-archivado", 409, "El hábito está archivado"),
     SugerenciaResuelta: ("sugerencia-resuelta", 409, "Esa sugerencia ya se resolvió"),
+    CapsulaSellada: ("capsula-sellada", 409, "La cápsula aún está sellada"),
     HabitoRecomendado: (
         "habito-recomendado",
         409,
@@ -132,6 +134,8 @@ def respuesta_de(error: KaizenError) -> JSONResponse:
                 extra["errores"] = [{"campo": error.campo, "detalle": str(error)}]
             if isinstance(error, CON_DETALLE):
                 extra["detail"] = str(error)
+            if isinstance(error, CapsulaSellada):  # la app muestra "Racha 9 de 21"
+                extra |= {"detail": str(error), "racha": error.racha, "objetivo": error.objetivo}
             return problema(tipo, status, titulo, headers, **extra)
     return error_interno(error)
 

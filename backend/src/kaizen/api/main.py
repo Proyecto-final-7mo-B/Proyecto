@@ -14,6 +14,7 @@ from kaizen.api.errores import registrar_manejadores
 from kaizen.api.rutas import (
     admin,
     auth,
+    capsulas,
     categorias,
     escalera,
     fuentes,
@@ -26,6 +27,7 @@ from kaizen.api.rutas import (
 )
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
+from kaizen.aplicacion.servicios.capsulas import ServicioCapsulas
 from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
@@ -49,6 +51,7 @@ class Servicios:
     analitica: ServicioAnalitica
     escalera: ServicioEscalera
     senales: ServicioSenales
+    capsulas: ServicioCapsulas
 
 
 def construir_app(
@@ -58,7 +61,7 @@ def construir_app(
     zona_defecto: str = "America/Mexico_City",
 ) -> FastAPI:
     """Crea la app con las piezas que se le pasen (las pruebas pasan piezas falsas)."""
-    app = FastAPI(title="Kaizen API", version="1.11.0")
+    app = FastAPI(title="Kaizen API", version="1.12.0")
     for campo in fields(servicios):  # app.state.servicio_auth, app.state.servicio_habitos, …
         setattr(app.state, f"servicio_{campo.name}", getattr(servicios, campo.name))
     app.state.emisor = emisor  # verifica los tokens de acceso de cada petición
@@ -74,6 +77,7 @@ def construir_app(
         registros,
         progreso,
         senales,
+        capsulas,
         laboratorio,
         fuentes,
         admin,
@@ -94,12 +98,14 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
     )
     from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo, crear_pool
     from kaizen.infraestructura.postgres.repositorio_auth import RepositorioAuthPg
+    from kaizen.infraestructura.postgres.repositorio_capsulas import RepositorioCapsulasPg
     from kaizen.infraestructura.postgres.repositorio_escalera import RepositorioEscaleraPg
     from kaizen.infraestructura.postgres.repositorio_habitos import RepositorioHabitosPg
     from kaizen.infraestructura.postgres.repositorio_laboratorio import RepositorioLaboratorioPg
     from kaizen.infraestructura.postgres.repositorio_progreso import RepositorioProgresoPg
     from kaizen.infraestructura.postgres.repositorio_registros import RepositorioRegistrosPg
     from kaizen.infraestructura.postgres.repositorio_senales import RepositorioSenalesPg
+    from kaizen.infraestructura.seguridad.cifrado import CifradorCapsulas
     from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
     from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
 
@@ -139,6 +145,10 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         analitica=ServicioAnalitica(fuente, RepositorioLaboratorioPg(uow), seudonimos),
         escalera=ServicioEscalera(RepositorioEscaleraPg(uow)),
         senales=ServicioSenales(RepositorioSenalesPg(uow)),
+        capsulas=ServicioCapsulas(
+            RepositorioCapsulasPg(uow),
+            CifradorCapsulas.desde_hex(cfg.capsula_key_v1.get_secret_value()),
+        ),
     )
     app = construir_app(
         servicios,

@@ -323,3 +323,49 @@ class RepositorioSenales(Protocol):
     def consultar(
         self, usuario: UsuarioActual, zona: str, desde: date, hasta: date
     ) -> list[Objeto]: ...
+
+
+# ---------------------------------------------------------------- Cápsulas (§6.9)
+
+
+@dataclass(frozen=True, slots=True)
+class NuevaCapsula:
+    """Una cápsula lista para guardar: el mensaje ya va cifrado (la base nunca ve el texto)."""
+
+    id: UUID
+    habito_id: UUID
+    mensaje_cifrado: bytes
+    llave_version: int
+    racha_objetivo: int
+    tiene_foto: bool
+
+
+@dataclass(frozen=True, slots=True)
+class CapsulaAbierta:
+    """Lo que devuelve sp_abrir_capsula: el mensaje cifrado y con qué versión de llave."""
+
+    mensaje_cifrado: bytes
+    llave_version: int
+    abierta_en: datetime
+
+
+class RepositorioCapsulas(Protocol):
+    def crear(self, usuario: UsuarioActual, zona: str, capsula: NuevaCapsula) -> Objeto:
+        """Hábito ajeno o inexistente -> NoEncontrado; archivado -> HabitoArchivado."""
+        ...
+
+    def listar(self, usuario: UsuarioActual, zona: str, estado: str | None) -> list[Objeto]: ...
+
+    def abrir(self, usuario: UsuarioActual, zona: str, capsula_id: UUID) -> CapsulaAbierta:
+        """KZ004 -> NoEncontrado; racha insuficiente -> CapsulaSellada(racha, objetivo)."""
+        ...
+
+
+class Cifrador(Protocol):
+    """AES-256-GCM con AAD = id de la cápsula (infraestructura/seguridad/cifrado.py)."""
+
+    version: int
+
+    def cifrar(self, mensaje: str, capsula_id: UUID) -> bytes: ...
+
+    def descifrar(self, blob: bytes, capsula_id: UUID) -> str: ...

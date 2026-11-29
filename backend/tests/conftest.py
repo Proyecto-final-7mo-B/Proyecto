@@ -13,10 +13,12 @@ from fastapi.testclient import TestClient
 
 from kaizen.api.main import Servicios, construir_app
 from kaizen.aplicacion.puertos import (
+    CapsulaAbierta,
     ConsultaEvaluacion,
     CuentaLogin,
     DeshacerRegistro,
     HabitoDesdeRecomendacion,
+    NuevaCapsula,
     NuevaCuenta,
     NuevoHabito,
     NuevoRegistro,
@@ -28,6 +30,7 @@ from kaizen.aplicacion.puertos import (
 )
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
+from kaizen.aplicacion.servicios.capsulas import ServicioCapsulas
 from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
@@ -35,6 +38,7 @@ from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.aplicacion.servicios.senales import ServicioSenales
 from kaizen.dominio.excepciones import (
     AnaliticaNoDisponible,
+    CapsulaSellada,
     ConsentimientoRequerido,
     EnlaceInvalido,
     FechaFueraDeRango,
@@ -50,6 +54,7 @@ from kaizen.dominio.excepciones import (
 )
 from kaizen.dominio.reglas.laboratorio import HabitoLaboratorio
 from kaizen.dominio.reglas.progreso import DatosProgreso
+from kaizen.infraestructura.seguridad.cifrado import CifradorCapsulas
 from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
 from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens, ParTokens
@@ -673,6 +678,65 @@ class RepoSenalesFalso:
         ]
 
 
+class RepoCapsulasFalso:
+    """Implementa RepositorioCapsulas en memoria, con las reglas de sp_abrir_capsula y T7."""
+
+    def __init__(self) -> None:
+        self.habitos: dict[UUID, tuple[UUID, str, bool]] = {}  # id -> (dueño, nombre, activo)
+        self.capsulas: dict[UUID, dict[str, Any]] = {}
+        self.cifrados: dict[UUID, bytes] = {}  # lo que guarda la columna mensaje_cifrado
+        self.rachas: dict[UUID, int] = {}  # hábito -> racha máxima desde que se selló
+
+    def habito(self, usuario_id: UUID, nombre: str = "Tomar agua", activo: bool = True) -> UUID:
+        habito_id = uuid.uuid4()
+        self.habitos[habito_id] = (usuario_id, nombre, activo)
+        return habito_id
+
+    def _vista(self, c: dict[str, Any]) -> Objeto:
+        progreso = self.rachas.get(c["habito_id"], 0)
+        abierta = c["estado"] == "abierta"
+        return {k: v for k, v in c.items() if k != "usuario_id"} | {
+            "progreso": progreso,
+            "se_puede_abrir": abierta or progreso >= c["racha_objetivo"],
+        }
+
+    def crear(self, usuario: UsuarioActual, zona: str, capsula: NuevaCapsula) -> Objeto:
+        habito = self.habitos.get(capsula.habito_id)
+        if habito is None or habito[0] != usuario.id:
+            raise NoEncontrado("Hábito no encontrado")
+        if not habito[2]:
+            raise HabitoArchivado("El hábito está archivado")
+        self.cifrados[capsula.id] = capsula.mensaje_cifrado
+        self.capsulas[capsula.id] = {
+            "id": capsula.id,
+            "usuario_id": usuario.id,
+            "habito_id": capsula.habito_id,
+            "habito_nombre": habito[1],
+            "racha_objetivo": capsula.racha_objetivo,
+            "estado": "sellada",
+            "tiene_foto": capsula.tiene_foto,
+            "creada_en": datetime.now(UTC),
+            "abierta_en": None,
+        }
+        return self._vista(self.capsulas[capsula.id])
+
+    def listar(self, usuario: UsuarioActual, zona: str, estado: str | None) -> list[Objeto]:
+        suyas = [c for c in self.capsulas.values() if c["usuario_id"] == usuario.id]
+        suyas.sort(key=lambda c: c["creada_en"], reverse=True)
+        return [self._vista(c) for c in suyas if estado is None or c["estado"] == estado]
+
+    def abrir(self, usuario: UsuarioActual, zona: str, capsula_id: UUID) -> CapsulaAbierta:
+        c = self.capsulas.get(capsula_id)
+        if c is None or c["usuario_id"] != usuario.id:
+            raise NoEncontrado("Cápsula no encontrada")  # KZ004
+        if c["estado"] == "sellada":
+            racha = self.rachas.get(c["habito_id"], 0)
+            if racha < c["racha_objetivo"]:
+                raise CapsulaSellada(racha, c["racha_objetivo"])  # KZ005 de T7
+            c["estado"], c["abierta_en"] = "abierta", datetime.now(UTC)
+        return CapsulaAbierta(self.cifrados[capsula_id], 1, c["abierta_en"])
+
+
 class Reloj:
     """Reloj controlable para probar el bloqueo de 15 minutos sin esperar."""
 
@@ -776,6 +840,11 @@ def repo_senales() -> RepoSenalesFalso:
 
 
 @pytest.fixture
+def repo_capsulas() -> RepoCapsulasFalso:
+    return RepoCapsulasFalso()
+
+
+@pytest.fixture
 def servicios(
     servicio: ServicioAutenticacion,
     servicio_habitos: ServicioHabitos,
@@ -784,6 +853,7 @@ def servicios(
     servicio_analitica: ServicioAnalitica,
     repo_escalera: RepoEscaleraFalso,
     repo_senales: RepoSenalesFalso,
+    repo_capsulas: RepoCapsulasFalso,
     reloj: Reloj,
 ) -> Servicios:
     return Servicios(
@@ -794,6 +864,7 @@ def servicios(
         analitica=servicio_analitica,
         escalera=ServicioEscalera(repo_escalera),
         senales=ServicioSenales(repo_senales, reloj),
+        capsulas=ServicioCapsulas(repo_capsulas, CifradorCapsulas(bytes(range(32)))),
     )
 
 
