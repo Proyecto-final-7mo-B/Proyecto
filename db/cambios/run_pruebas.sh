@@ -4,6 +4,8 @@
 #   2. cambios del 23-nov          → pruebas_ajustes.sql (40 pruebas)
 #   3. cambios del 27-nov          → pruebas_evidencia.sql (respaldo científico)
 #   4. recomendaciones del 27-nov  → pruebas_recomendaciones.sql (hábitos recomendados, fuentes, días protegidos)
+#   5. cambios del 28-nov          → pruebas_deshacer_eliminar_editar.sql (deshacer check-in, eliminar hábito, editar)
+#   6. cambios del 29-nov          → pruebas_fuentes_laboratorio.sql (F54–F58 y el tema laboratorio)
 # Cada archivo de pruebas corre en una transacción que se revierte: no deja datos.
 # Uso: PGHOST=... PGPORT=... ./run_pruebas.sh
 # IA: asistido (Claude). Revisión: Jael Contreras.
@@ -19,3 +21,7 @@ for f in 2026-11-27_evidencia_cientifica.sql; do aplicar "$f"; done
 probar pruebas_evidencia.sql
 aplicar 2026-11-27_recomendaciones.sql
 probar pruebas_recomendaciones.sql
+aplicar 2026-11-28_deshacer_eliminar_editar.sql
+probar pruebas_deshacer_eliminar_editar.sql
+aplicar 2026-11-29_fuentes_laboratorio.sql
+probar pruebas_fuentes_laboratorio.sql
