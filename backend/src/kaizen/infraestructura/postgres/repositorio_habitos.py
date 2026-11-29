@@ -13,7 +13,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from psycopg import sql
+from psycopg import Error, sql
 from psycopg.rows import dict_row
 
 from kaizen.aplicacion.puertos import (
@@ -26,6 +26,7 @@ from kaizen.aplicacion.puertos import (
 )
 from kaizen.dominio.excepciones import SubcategoriaInactiva, UnidadNoPermitida, ValidacionError
 from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo
+from kaizen.infraestructura.postgres.errores import traducir
 
 SQL_CATALOGO = """
 SELECT c.id AS c_id, c.clave AS c_clave, c.nombre AS c_nombre, c.color, c.icono AS c_icono,
@@ -116,6 +117,9 @@ SQL_GUARDAR_RECOMENDACION = """
 CALL sp_admin_guardar_recomendacion(%s, %s, %s, %s, %s, %s, %s, %s::smallint, %s::smallint,
                                     %s, %s, %s, %s, %s::smallint, %s::inet, NULL)
 """
+
+SQL_CAMBIAR_META = "CALL sp_cambiar_meta(%s, %s, %s, %s)"
+SQL_ELIMINAR = "CALL sp_eliminar_habito(%s, %s, %s, %s::inet)"  # KZ004 si no es del usuario
 
 # Columnas que PATCH puede tocar (el servicio ya filtró los campos; esto es la segunda barrera)
 COLUMNAS = (
@@ -401,17 +405,50 @@ class RepositorioHabitosPg:
     def actualizar(
         self, usuario: UsuarioActual, zona: str, habito_id: UUID, cambios: dict[str, Any]
     ) -> bool:
-        columnas = [c for c in COLUMNAS if c in cambios]
-        asignaciones = sql.SQL(", ").join(
-            sql.SQL("{} = {}").format(sql.Identifier(c), sql.Placeholder()) for c in columnas
-        )
-        consulta = sql.SQL("UPDATE habito SET {} WHERE region = %s AND id = %s").format(
-            asignaciones
-        )
-        valores = [cambios[c] for c in columnas] + [usuario.region, habito_id]
+        """Una sola transacción: primero el UPDATE (campos simples y frecuencia), luego la meta.
+
+        La meta no se cambia con UPDATE (la base lo rechaza): sp_cambiar_meta abre un nivel nuevo.
+        """
+        valores_por_columna = {c: cambios[c] for c in COLUMNAS if c in cambios}
+        if "frecuencia" in cambios:  # las tres columnas juntas, por el CHECK de coherencia
+            f = cambios["frecuencia"]
+            valores_por_columna |= {
+                "frecuencia_tipo": f["tipo"],
+                "dias_semana": f.get("dias_semana"),
+                "veces_semana": f.get("veces_semana"),
+            }
         with self._uow.transaccion(usuario.id, zona) as conn:
-            cursor = conn.execute(consulta, valores)
-        return cursor.rowcount == 1
+            if valores_por_columna:
+                asignaciones = sql.SQL(", ").join(
+                    sql.SQL("{} = {}").format(sql.Identifier(c), sql.Placeholder())
+                    for c in valores_por_columna
+                )
+                consulta = sql.SQL("UPDATE habito SET {} WHERE region = %s AND id = %s").format(
+                    asignaciones
+                )
+                valores = [*valores_por_columna.values(), usuario.region, habito_id]
+                if conn.execute(consulta, valores).rowcount != 1:
+                    return False  # no existe o es de otro usuario (la RLS lo esconde)
+            if "meta" in cambios:
+                self._cambiar_meta(conn, usuario, habito_id, cambios["meta"])
+        return True
+
+    @staticmethod
+    def _cambiar_meta(conn: Any, usuario: UsuarioActual, habito_id: UUID, meta: Decimal) -> None:
+        try:
+            conn.execute(SQL_CAMBIAR_META, (usuario.region, usuario.id, habito_id, meta))
+        except Error as error:  # el error de rango (KZ011) es del campo meta
+            propio = traducir(error)
+            if isinstance(propio, ValidacionError):
+                raise ValidacionError(str(propio), campo="meta") from error
+            if propio is None:  # pragma: no cover - error inesperado de la base
+                raise
+            raise propio from error
+
+    def eliminar(self, usuario: UsuarioActual, zona: str, habito_id: UUID, ip: str | None) -> None:
+        """Borra el hábito y en cascada su historial; la base lo deja en la bitácora."""
+        with self._uow.transaccion(usuario.id, zona) as conn:
+            conn.execute(SQL_ELIMINAR, (usuario.region, usuario.id, habito_id, ip))
 
     # ------------------------------------------------------------- v1.7
 

@@ -36,7 +36,11 @@ def registrar(
     return servicio.registrar(usuario, zona, datos.a_nuevo())
 
 
-@router.post("/registros/lote", response_model=RespuestaLote)
+@router.post(
+    "/registros/lote",
+    response_model=RespuestaLote,
+    response_model_exclude_none=True,  # los aceptados no llevan "error": null (contrato §6.5)
+)
 def registrar_lote(
     datos: SolicitudLote, usuario: Usuario, zona: ZonaHoraria, servicio: Servicio
 ) -> Objeto:
@@ -50,6 +54,14 @@ def registrar_lote(
             for r in resultados
         ]
     }
+
+
+@router.delete("/habitos/{habito_id}/registros/{registro_id}", response_model=RegistroGuardado)
+def deshacer(
+    habito_id: UUID, registro_id: UUID, usuario: Usuario, zona: ZonaHoraria, servicio: Servicio
+) -> Objeto:
+    """Desmarca: borra el check-in (cualquier día) y responde la racha vigente. Idempotente."""
+    return servicio.deshacer(usuario, zona, habito_id, registro_id)
 
 
 @router.get("/habitos/{habito_id}/registros", response_model=list[Registro])

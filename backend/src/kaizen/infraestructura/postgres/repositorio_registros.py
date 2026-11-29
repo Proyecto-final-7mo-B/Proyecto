@@ -13,13 +13,22 @@ from psycopg import Connection, Error
 from psycopg.errors import UniqueViolation
 from psycopg.rows import dict_row
 
-from kaizen.aplicacion.puertos import NuevoRegistro, Objeto, ResultadoRegistro, UsuarioActual
+from kaizen.aplicacion.puertos import (
+    DeshacerRegistro,
+    NuevoRegistro,
+    Objeto,
+    ResultadoRegistro,
+    UsuarioActual,
+)
 from kaizen.dominio.excepciones import KaizenError, ValidacionError
 from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo
 from kaizen.infraestructura.postgres.errores import traducir
 from kaizen.infraestructura.postgres.repositorio_habitos import numero
 
 SQL_CHECKIN = "CALL sp_registrar_checkin(%s, %s, %s, %s, %s, %s, %s, %s, NULL)"
+
+# v1.9: borra el check-in (si existe) y regresa la racha vigente. KZ004 si el hábito es ajeno.
+SQL_DESHACER = "CALL sp_deshacer_checkin(%s, %s, %s, %s, NULL)"
 
 # Un día tiene un solo check-in: si la app mandó otro id para el mismo día, se queda el primero
 SQL_ID_DEL_DIA = "SELECT id FROM registro WHERE region = %s AND habito_id = %s AND fecha = %s"
@@ -81,19 +90,43 @@ class RepositorioRegistrosPg:
         racha = fila[0] if fila else None
         return {"id": guardado[0] if guardado else r.id, "racha_actual": racha or 0}
 
+    @staticmethod
+    def _un_deshacer(conn: Connection, usuario: UsuarioActual, habito_id: UUID, id_: UUID) -> int:
+        try:
+            with conn.transaction():  # su propio SAVEPOINT, igual que un check-in
+                fila = conn.execute(
+                    SQL_DESHACER, (usuario.region, usuario.id, habito_id, id_)
+                ).fetchone()
+        except Error as error:
+            propio = traducir(error)
+            if propio is None:
+                raise
+            raise propio from error
+        racha: int = fila[0] if fila and fila[0] is not None else 0
+        return racha
+
+    def deshacer(
+        self, usuario: UsuarioActual, zona: str, habito_id: UUID, registro_id: UUID
+    ) -> int:
+        with self._uow.transaccion(usuario.id, zona) as conn:
+            return self._un_deshacer(conn, usuario, habito_id, registro_id)
+
     def registrar(self, usuario: UsuarioActual, zona: str, registro: NuevoRegistro) -> Objeto:
         with self._uow.transaccion(usuario.id, zona) as conn:
             return self._un_checkin(conn, usuario, registro)
 
     def registrar_lote(
-        self, usuario: UsuarioActual, zona: str, registros: list[NuevoRegistro]
+        self, usuario: UsuarioActual, zona: str, registros: list[NuevoRegistro | DeshacerRegistro]
     ) -> list[ResultadoRegistro]:
         resultados: list[ResultadoRegistro] = []
         with self._uow.transaccion(usuario.id, zona) as conn:
-            for r in registros:
+            for r in registros:  # en orden: "marcar" y luego "deshacer" del mismo día
                 try:
-                    hecho = self._un_checkin(conn, usuario, r)
-                    resultados.append(ResultadoRegistro(r.id, hecho["racha_actual"]))
+                    if isinstance(r, DeshacerRegistro):
+                        racha = self._un_deshacer(conn, usuario, r.habito_id, r.id)
+                    else:
+                        racha = self._un_checkin(conn, usuario, r)["racha_actual"]
+                    resultados.append(ResultadoRegistro(r.id, racha))
                 except KaizenError as error:  # se rechaza este y se sigue con el siguiente
                     resultados.append(ResultadoRegistro(r.id, error=error))
         return resultados

@@ -171,7 +171,7 @@ class SolicitudRecomendacion(Estricto):
 
 
 class CambiosHabito(BaseModel):
-    """PATCH: cualquiera de estos campos. Los demás (meta, frecuencia, categoria_id…) dan 422."""
+    """PATCH: cualquiera de estos campos (v1.9: también meta y frecuencia). categoria_id da 422."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -182,6 +182,8 @@ class CambiosHabito(BaseModel):
     intencion: str | None = Field(default=None, min_length=1, max_length=120)
     escalera_activa: bool | None = None
     activo: bool | None = None
+    meta: Meta | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
+    frecuencia: Frecuencia | None = None
 
     @model_validator(mode="after")
     def _sin_nulos(self) -> Self:

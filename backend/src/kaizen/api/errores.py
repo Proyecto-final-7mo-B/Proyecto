@@ -16,6 +16,7 @@ from kaizen.dominio.excepciones import (
     CuentaSuspendida,
     FechaFueraDeRango,
     HabitoArchivado,
+    HabitoRecomendado,
     KaizenError,
     NoEncontrado,
     NombreDuplicado,
@@ -60,6 +61,11 @@ TABLA: dict[type[KaizenError], tuple[str, int, str]] = {
     NoEncontrado: ("no-encontrado", 404, "No encontrado"),
     OperacionNoPermitida: ("operacion-no-permitida", 409, "Operación no permitida"),
     HabitoArchivado: ("habito-archivado", 409, "El hábito está archivado"),
+    HabitoRecomendado: (
+        "habito-recomendado",
+        409,
+        "Un hábito recomendado conserva su categoría, subcategoría y unidad",
+    ),
     NombreDuplicado: ("nombre-duplicado", 409, "Ya existe una categoría con ese nombre"),
 }
 
