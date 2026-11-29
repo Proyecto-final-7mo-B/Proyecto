@@ -52,6 +52,15 @@ class UnidadDeTrabajo:
                 raise
             raise propio from error
 
+    def es_primario(self) -> bool:
+        """¿Alcanza la base y es el primario (no una réplica en recuperación)?"""
+        try:
+            with self._pool.connection(timeout=2) as conn:
+                fila = conn.execute("SELECT NOT pg_is_in_recovery()").fetchone()
+            return bool(fila and fila[0])
+        except Exception:
+            return False
+
     def base_disponible(self) -> bool:
         try:
             with self._pool.connection(timeout=2) as conn:

@@ -28,6 +28,7 @@ from kaizen.dominio.excepciones import (
     RegionInvalida,
     RegistroRechazado,
     RolInsuficiente,
+    ServicioNoDisponible,
     SubcategoriaInactiva,
     SugerenciaResuelta,
     TokenInvalido,
@@ -76,6 +77,7 @@ TABLA: dict[type[KaizenError], tuple[str, int, str]] = {
         "Un hábito recomendado conserva su categoría, subcategoría y unidad",
     ),
     NombreDuplicado: ("nombre-duplicado", 409, "Ya existe una categoría con ese nombre"),
+    ServicioNoDisponible: ("servicio-no-disponible", 503, "Servicio no disponible"),
     AnaliticaNoDisponible: (
         "analitica-no-disponible",
         503,

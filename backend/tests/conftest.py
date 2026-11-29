@@ -15,8 +15,10 @@ from kaizen.api.main import Servicios, construir_app
 from kaizen.aplicacion.puertos import (
     CapsulaAbierta,
     ConsultaEvaluacion,
+    Credenciales,
     CuentaLogin,
     DeshacerRegistro,
+    FiltroUsuarios,
     HabitoDesdeRecomendacion,
     NuevaCapsula,
     NuevaCuenta,
@@ -28,11 +30,14 @@ from kaizen.aplicacion.puertos import (
     SesionGuardada,
     UsuarioActual,
 )
+from kaizen.aplicacion.servicios.admin import ServicioAdmin
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.capsulas import ServicioCapsulas
+from kaizen.aplicacion.servicios.cuenta import ServicioCuenta
 from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
+from kaizen.aplicacion.servicios.logros import ServicioLogros
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.aplicacion.servicios.senales import ServicioSenales
@@ -49,6 +54,7 @@ from kaizen.dominio.excepciones import (
     RecomendacionNoDisponible,
     RegionInvalida,
     RegistroRechazado,
+    RolInsuficiente,
     SugerenciaResuelta,
     ValidacionError,
 )
@@ -737,6 +743,179 @@ class RepoCapsulasFalso:
         return CapsulaAbierta(self.cifrados[capsula_id], 1, c["abierta_en"])
 
 
+class RepoLogrosFalso:
+    """Implementa RepositorioLogros: lo que devolvería fn_logros_usuario para cada usuario."""
+
+    def __init__(self) -> None:
+        self.por_usuario: dict[UUID, list[Objeto]] = {}
+
+    def logros(self, usuario: UsuarioActual, zona: str) -> list[Objeto]:
+        return self.por_usuario.get(usuario.id, [])
+
+
+class RepoCuentaFalso:
+    """Implementa RepositorioCuenta en memoria (una cuenta por usuario, como la RLS)."""
+
+    def __init__(self) -> None:
+        self.cuentas: dict[UUID, dict[str, Any]] = {}
+        self.sesiones: dict[
+            UUID, list[dict[str, Any]]
+        ] = {}  # usuario -> [{jti, familia, revocada}]
+        self.senales: dict[UUID, int] = {}
+        self.exportes: dict[UUID, Objeto] = {}
+        self.bitacora: list[tuple[str, str]] = []
+
+    def agregar(self, usuario_id: UUID, **cambios: Any) -> dict[str, Any]:
+        cuenta = {
+            "id": usuario_id,
+            "nombre": "Daniela",
+            "email": "daniela@kaizen.test",
+            "pais": "MX",
+            "region": "MX-NORTE",
+            "rol": "usuario",
+            "fecha_registro": datetime(2026, 11, 1, 12, tzinfo=UTC),
+            "consentimiento_senales_en": None,
+            "password_hash": _hash_demo,
+            "intentos_fallidos": 0,
+            "bloqueado_hasta": None,
+        } | cambios
+        self.cuentas[usuario_id] = cuenta
+        return cuenta
+
+    def cuenta(self, usuario: UsuarioActual, zona: str) -> Objeto | None:
+        c = self.cuentas.get(usuario.id)
+        if c is None:
+            return None
+        visibles = {k: v for k, v in c.items() if k not in ("password_hash", "intentos_fallidos")}
+        return visibles | {"consentimiento_senales": c["consentimiento_senales_en"] is not None}
+
+    def cambiar_nombre(self, usuario: UsuarioActual, zona: str, nombre: str) -> None:
+        self.cuentas[usuario.id]["nombre"] = nombre
+
+    def credenciales(self, usuario: UsuarioActual) -> Credenciales | None:
+        c = self.cuentas.get(usuario.id)
+        if c is None:
+            return None
+        return Credenciales(
+            c["email"], c["password_hash"], c["intentos_fallidos"], c["bloqueado_hasta"]
+        )
+
+    def registrar_fallo(
+        self,
+        usuario: UsuarioActual,
+        intentos: int,
+        bloqueado_hasta: datetime | None,
+        accion: str,
+        ip: str | None,
+    ) -> None:
+        self.cuentas[usuario.id] |= {
+            "intentos_fallidos": intentos,
+            "bloqueado_hasta": bloqueado_hasta,
+        }
+        self.bitacora.append((accion, "fallo"))
+
+    def cambiar_contrasena(self, usuario: UsuarioActual, password_hash: str, ip: str | None) -> int:
+        self.cuentas[usuario.id] |= {
+            "password_hash": password_hash,
+            "intentos_fallidos": 0,
+            "bloqueado_hasta": None,
+        }
+        sesiones = self.sesiones.get(usuario.id, [])
+        actual = next((s["familia"] for s in sesiones if s["jti"] == usuario.sesion), None)
+        otras = [s for s in sesiones if s["familia"] != actual and not s["revocada"]]
+        for s in otras:
+            s["revocada"] = True
+        return len(otras)
+
+    def consentir_senales(self, usuario: UsuarioActual, zona: str) -> None:
+        c = self.cuentas[usuario.id]
+        c["consentimiento_senales_en"] = c["consentimiento_senales_en"] or datetime.now(UTC)
+
+    def retirar_senales(self, usuario: UsuarioActual, zona: str) -> int:
+        self.cuentas[usuario.id]["consentimiento_senales_en"] = None
+        return self.senales.pop(usuario.id, 0)
+
+    def exportar(self, usuario: UsuarioActual, zona: str) -> Objeto:
+        return {"cuenta": self.cuenta(usuario, zona)} | self.exportes.get(usuario.id, {})
+
+    def eliminar(self, usuario: UsuarioActual, ip: str | None) -> None:
+        del self.cuentas[usuario.id]
+
+
+class RepoAdminFalso:
+    """Implementa RepositorioAdmin: filas como las de v_usuario_admin y las reglas del SP."""
+
+    def __init__(self) -> None:
+        self.usuarios_por_id: dict[UUID, dict[str, Any]] = {}
+        self.metricas: list[Objeto] = []
+        self.categorias = 5
+        self.filtros: list[FiltroUsuarios] = []
+        self.correos: dict[str, UUID] = {}  # email_hmac -> usuario (directorio_usuarios)
+
+    def agregar(self, correo: str = "", **cambios: Any) -> dict[str, Any]:
+        u = {
+            "id": uuid.uuid4(),
+            "region": "MX-NORTE",
+            "pais": "MX",
+            "rol": "usuario",
+            "fecha_registro": datetime(2026, 11, 1, 12, tzinfo=UTC)
+            + timedelta(minutes=len(self.usuarios_por_id)),
+            "nombre_mascara": "D******",
+            "email_mascara": "d***@***.test",
+            "bloqueado": False,
+            "consiente_senales": True,
+            "suspendido": False,
+            "suspendido_en": None,
+            "suspension_motivo": None,
+        } | cambios
+        self.usuarios_por_id[u["id"]] = u
+        if correo:
+            self.correos[GeneradorHmac(HMAC_HEX).correo(correo)] = u["id"]
+        return u
+
+    def usuarios(self, admin: UsuarioActual, filtro: FiltroUsuarios) -> tuple[list[Objeto], int]:
+        self.filtros.append(filtro)
+        filas = [
+            u
+            for u in self.usuarios_por_id.values()
+            if (filtro.region is None or u["region"] == filtro.region)
+            and (filtro.rol is None or u["rol"] == filtro.rol)
+            and (filtro.suspendido is None or u["suspendido"] == filtro.suspendido)
+            and (filtro.email_hmac is None or self.correos.get(filtro.email_hmac) == u["id"])
+        ]
+        filas.sort(key=lambda u: u["fecha_registro"], reverse=True)
+        inicio = (filtro.pagina - 1) * filtro.por_pagina
+        return filas[inicio : inicio + filtro.por_pagina], len(filas)
+
+    def usuario(self, admin: UsuarioActual, usuario_id: UUID) -> Objeto | None:
+        return self.usuarios_por_id.get(usuario_id)
+
+    def suspender(
+        self,
+        admin: UsuarioActual,
+        usuario_id: UUID,
+        suspender: bool,
+        motivo: str | None,
+        ip: str | None,
+    ) -> None:
+        u = self.usuarios_por_id.get(usuario_id)
+        if u is None:
+            raise NoEncontrado("Usuario no encontrado")  # KZ004
+        if u["rol"] == "admin":
+            raise RolInsuficiente("A un administrador solo lo suspende el DBA")  # KZ010
+        u |= {
+            "suspendido": suspender,
+            "suspendido_en": datetime.now(UTC) if suspender else None,
+            "suspension_motivo": motivo if suspender else None,
+        }
+
+    def metricas_region(self, admin: UsuarioActual) -> list[Objeto]:
+        return self.metricas
+
+    def categorias_activas(self, admin: UsuarioActual) -> int:
+        return self.categorias
+
+
 class Reloj:
     """Reloj controlable para probar el bloqueo de 15 minutos sin esperar."""
 
@@ -845,6 +1024,21 @@ def repo_capsulas() -> RepoCapsulasFalso:
 
 
 @pytest.fixture
+def repo_logros() -> RepoLogrosFalso:
+    return RepoLogrosFalso()
+
+
+@pytest.fixture
+def repo_cuenta() -> RepoCuentaFalso:
+    return RepoCuentaFalso()
+
+
+@pytest.fixture
+def repo_admin() -> RepoAdminFalso:
+    return RepoAdminFalso()
+
+
+@pytest.fixture
 def servicios(
     servicio: ServicioAutenticacion,
     servicio_habitos: ServicioHabitos,
@@ -854,6 +1048,9 @@ def servicios(
     repo_escalera: RepoEscaleraFalso,
     repo_senales: RepoSenalesFalso,
     repo_capsulas: RepoCapsulasFalso,
+    repo_logros: RepoLogrosFalso,
+    repo_cuenta: RepoCuentaFalso,
+    repo_admin: RepoAdminFalso,
     reloj: Reloj,
 ) -> Servicios:
     return Servicios(
@@ -865,6 +1062,9 @@ def servicios(
         escalera=ServicioEscalera(repo_escalera),
         senales=ServicioSenales(repo_senales, reloj),
         capsulas=ServicioCapsulas(repo_capsulas, CifradorCapsulas(bytes(range(32)))),
+        logros=ServicioLogros(repo_logros),
+        cuenta=ServicioCuenta(repo_cuenta, _hasher, CifradorCapsulas(bytes(range(32))), reloj),
+        admin=ServicioAdmin(repo_admin, GeneradorHmac(HMAC_HEX), servicio_analitica),
     )
 
 

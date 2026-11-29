@@ -9,11 +9,14 @@ from fastapi import Depends, Header, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from kaizen.aplicacion.puertos import UsuarioActual
+from kaizen.aplicacion.servicios.admin import ServicioAdmin
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.capsulas import ServicioCapsulas
+from kaizen.aplicacion.servicios.cuenta import ServicioCuenta
 from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
+from kaizen.aplicacion.servicios.logros import ServicioLogros
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.aplicacion.servicios.senales import ServicioSenales
@@ -85,6 +88,21 @@ def servicio_capsulas(request: Request) -> ServicioCapsulas:
     return servicio
 
 
+def servicio_logros(request: Request) -> ServicioLogros:
+    servicio: ServicioLogros = request.app.state.servicio_logros
+    return servicio
+
+
+def servicio_cuenta(request: Request) -> ServicioCuenta:
+    servicio: ServicioCuenta = request.app.state.servicio_cuenta
+    return servicio
+
+
+def servicio_admin(request: Request) -> ServicioAdmin:
+    servicio: ServicioAdmin = request.app.state.servicio_admin
+    return servicio
+
+
 def usuario_actual(
     request: Request,
     credenciales: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
@@ -95,6 +113,12 @@ def usuario_actual(
     emisor: EmisorTokens = request.app.state.emisor
     claims = emisor.verificar(credenciales.credentials, "acceso")
     try:
-        return UsuarioActual(id=UUID(claims["sub"]), region=claims["region"], rol=claims["rol"])
+        sid = claims.get("sid")
+        return UsuarioActual(
+            id=UUID(claims["sub"]),
+            region=claims["region"],
+            rol=claims["rol"],
+            sesion=UUID(sid) if sid else None,
+        )
     except (KeyError, ValueError) as error:
         raise TokenInvalido("Token sin los datos del usuario") from error
