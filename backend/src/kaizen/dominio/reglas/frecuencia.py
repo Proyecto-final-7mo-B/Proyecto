@@ -66,3 +66,14 @@ class NPorSemana(Frecuencia):
 
     def rompe_si_falta(self) -> bool:
         return False
+
+
+def frecuencia_de(tipo: str, dias_semana: int | None, veces_semana: int | None) -> Frecuencia:
+    """Arma la clase que corresponde a las columnas de la base (frecuencia_tipo, dias_semana, …)."""
+    if tipo == "dias_semana" and dias_semana is not None:
+        return DiasSemana(dias_semana)
+    if tipo == "n_por_semana" and veces_semana is not None:
+        return NPorSemana(veces_semana)
+    if tipo == "diaria":
+        return Diaria()
+    raise ValidacionError(f"Frecuencia incoherente: {tipo}")

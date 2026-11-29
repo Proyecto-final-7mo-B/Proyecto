@@ -30,6 +30,15 @@ from kaizen.dominio.excepciones import (
 MAX_DIAS_RANGO = 366  # contrato §4: desde ≤ hasta, máximo 366 días
 
 
+def validar_fecha_hoy(fecha: date | None, hoy: date) -> date:
+    """El parámetro ?fecha= representa "hoy": solo de hoy-1 a hoy+1 (contrato §1). Sin él, hoy."""
+    if fecha is None:
+        return hoy
+    if abs((fecha - hoy).days) > 1:
+        raise FechaFueraDeRango("La fecha debe estar entre ayer y mañana")
+    return fecha
+
+
 def validar_rango(desde: date, hasta: date) -> None:
     """Rangos desde/hasta (protegidos, historial): en orden y de máximo 366 días."""
     if desde > hasta:
@@ -69,12 +78,7 @@ class ServicioHabitos:
 
     def validar_fecha(self, fecha: date | None, zona: str) -> date:
         """?fecha= solo puede ser de hoy-1 a hoy+1 (contrato §1). Sin fecha: hoy."""
-        hoy = self.hoy(zona)
-        if fecha is None:
-            return hoy
-        if abs((fecha - hoy).days) > 1:
-            raise FechaFueraDeRango("La fecha debe estar entre ayer y mañana")
-        return fecha
+        return validar_fecha_hoy(fecha, self.hoy(zona))
 
     def categorias(self, zona: str) -> list[Objeto]:
         return self._repo.categorias(zona)
