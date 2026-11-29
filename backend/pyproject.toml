@@ -43,6 +43,11 @@ python_version = "3.12"
 mypy_path = "src"
 strict = true
 
+# pandas no trae tipos (pandas-stubs no está en las dependencias): el ETL lo usa como Any
+[[tool.mypy.overrides]]
+module = ["pandas", "pandas.*"]
+ignore_missing_imports = true
+
 # ---------- pytest y cobertura ----------
 [tool.pytest.ini_options]
 testpaths = ["tests"]

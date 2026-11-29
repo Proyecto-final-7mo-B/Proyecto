@@ -1,0 +1,17 @@
+# Kaizen · imagen del ETL (HomeLab): Python 3.12 con las dependencias fijadas del backend y el código del ETL.
+# Construir:  sudo podman build -t localhost/kaizen-etl:0.3 /opt/kaizen-homelab/etl
+# Probado en el CPU del HomeLab (sin AVX): numpy 2.5.5 solo exige X86_V2 (SSE4.2).
+# 0.1 (26-nov): solo la prueba de conexión. 0.2 (28-nov): el ETL. 0.3 (28-nov): + CSV/JSON (entrada y exportes); la prueba de
+# conexión sigue disponible con:  sudo kaizen-etl /app/prueba_conexion.py
+FROM docker.io/library/python:3.12.16-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    HOME=/tmp MPLCONFIGDIR=/tmp/matplotlib MPLBACKEND=Agg
+COPY base.txt /tmp/base.txt
+RUN pip install --no-cache-dir --require-hashes -r /tmp/base.txt && rm /tmp/base.txt
+COPY backend /src
+RUN pip install --no-cache-dir --no-deps /src && rm -rf /src
+COPY prueba_conexion.py /app/prueba_conexion.py
+WORKDIR /app
+USER 41004:41004
+ENTRYPOINT ["python"]
+CMD ["-m", "kaizen.etl"]
