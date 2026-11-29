@@ -1,11 +1,18 @@
-"""Casos de uso de la sesión: login, renovar y salir (contrato v1.9, §2.1, §2.2 y §6.1)."""
+"""Casos de uso de la cuenta y la sesión (contrato v1.9, §2.1, §2.2 y §6.1).
 
+Login, renovar y salir; registro; y recuperar y restablecer la contraseña (B4b).
+"""
+
+import hashlib
+import logging
+import secrets
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from kaizen.aplicacion.puertos import CuentaLogin, RepositorioAuth
+from kaizen.aplicacion.puertos import CuentaLogin, EnviadorCorreo, NuevaCuenta, RepositorioAuth
 from kaizen.dominio.excepciones import (
     CredencialesInvalidas,
     CuentaBloqueada,
@@ -13,12 +20,52 @@ from kaizen.dominio.excepciones import (
     TokenInvalido,
     TokenReutilizado,
 )
+from kaizen.dominio.reglas.contrasena import PoliticaContrasena
 from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
 from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens, ParTokens
 
 MAX_FALLOS = 10
 TIEMPO_BLOQUEO = timedelta(minutes=15)
+URL_RESTABLECER = "http://localhost:8080/restablecer"
+ASUNTO_RECUPERACION = "Restablece tu contraseña de Kaizen"
+TEXTO_RECUPERACION = """Hola, {nombre}:
+
+Pediste restablecer tu contraseña de Kaizen. Abre este enlace para elegir una nueva:
+
+{enlace}
+
+El enlace vale 15 minutos y solo funciona una vez.
+Si no fuiste tú, ignora este correo: tu contraseña no cambia.
+
+Equipo Kaizen
+"""
+
+log = logging.getLogger("kaizen.auth")
+
+
+def sha256_hex(texto: str) -> str:
+    """En la base solo se guarda el hash del token del enlace, nunca el token."""
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class DatosRegistro:
+    nombre: str
+    email: str
+    contrasena: str
+    pais: str
+    estado: str | None
+    consiente_senales: bool
+
+
+@dataclass(frozen=True, slots=True)
+class CorreoRecuperacion:
+    """El correo que falta mandar (se manda en segundo plano, después de responder 202)."""
+
+    para: str
+    nombre: str
+    enlace: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,8 +91,13 @@ class ServicioAutenticacion:
         hmac: GeneradorHmac,
         emisor: EmisorTokens,
         reloj: Callable[[], datetime] = lambda: datetime.now(UTC),
+        enviador: EnviadorCorreo | None = None,
+        url_restablecer: str = URL_RESTABLECER,
     ) -> None:
         self._repo = repo
+        self._enviador = enviador
+        self._url_restablecer = url_restablecer
+        self._politica = PoliticaContrasena()
         self._hasher = hasher
         self._hmac = hmac
         self._emisor = emisor
@@ -134,3 +186,62 @@ class ServicioAutenticacion:
         if dueno != usuario_id:  # el token de renovación es de otra persona
             raise TokenInvalido("El token no es de este usuario")
         self._repo.revocar_familia(region, usuario_id, familia, "auth.salir", ip)
+
+    # ------------------------------------------------------------- registro (§6.1)
+
+    def registrar(self, datos: DatosRegistro, ip: str | None) -> SesionIniciada:
+        """Crea la cuenta y deja la sesión iniciada (201 con tokens, como el login)."""
+        email = datos.email.strip().lower()
+        self._politica.validar(datos.contrasena, email)
+        password_hash = self._hasher.hashear(datos.contrasena)
+        nueva = NuevaCuenta(
+            id=uuid.uuid4(),
+            email_hmac=self._hmac.correo(email),
+            nombre=datos.nombre.strip(),
+            email=email,
+            password_hash=password_hash,
+            pais=datos.pais,
+            estado=datos.estado,
+            consiente_senales=datos.consiente_senales,
+        )
+        ahora = self._reloj()
+
+        def emitir(region: str) -> ParTokens:  # la región la calcula la base con país y estado
+            return self._emisor.emitir_par(nueva.id, region, "usuario", ahora=ahora)
+
+        region, par = self._repo.registrar_cuenta(nueva, emitir, ip)
+        cuenta = CuentaLogin(
+            nueva.id, region, nueva.nombre, "usuario", password_hash, 0, None, False
+        )
+        return SesionIniciada(par=par, cuenta=cuenta)
+
+    # ------------------------------------------------------------- recuperar (B4b)
+
+    def solicitar_recuperacion(self, email: str, ip: str | None) -> CorreoRecuperacion | None:
+        """Guarda un enlace nuevo. Regresa el correo por mandar, o None si no hay que mandarlo.
+
+        La ruta responde 202 igual en los dos casos, para no delatar qué correos existen.
+        """
+        email = email.strip().lower()
+        token = secrets.token_urlsafe(32)  # 32 bytes al azar: el enlace no se puede adivinar
+        nombre = self._repo.solicitar_recuperacion(self._hmac.correo(email), sha256_hex(token), ip)
+        if nombre is None:  # no existe, está suspendida o pidió más de 3 en una hora
+            return None
+        separador = "&" if "?" in self._url_restablecer else "?"
+        return CorreoRecuperacion(email, nombre, f"{self._url_restablecer}{separador}token={token}")
+
+    def enviar_recuperacion(self, correo: CorreoRecuperacion) -> None:
+        """Manda el correo. Corre en segundo plano: si falla, solo queda en la bitácora."""
+        if self._enviador is None:
+            log.warning("No hay servidor de correo configurado: no se mandó la recuperación")
+            return
+        texto = TEXTO_RECUPERACION.format(nombre=correo.nombre, enlace=correo.enlace)
+        try:
+            self._enviador.enviar(correo.para, ASUNTO_RECUPERACION, texto)
+        except Exception as error:  # noqa: BLE001 - nunca debe tirar la tarea en segundo plano
+            log.error("No se pudo mandar el correo de recuperación: %s", type(error).__name__)
+
+    def restablecer(self, token: str, nueva: str, ip: str | None) -> None:
+        """Cambia la contraseña con el enlace. La base desbloquea y cierra todas las sesiones."""
+        self._politica.validar(nueva, "", campo="nueva")
+        self._repo.restablecer(sha256_hex(token), self._hasher.hashear(nueva), ip)

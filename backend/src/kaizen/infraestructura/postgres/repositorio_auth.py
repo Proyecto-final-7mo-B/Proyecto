@@ -3,10 +3,14 @@
 Siempre parámetros %s: nunca SQL armado con texto (evita inyección SQL).
 """
 
+from collections.abc import Callable
 from datetime import datetime
 from uuid import UUID
 
-from kaizen.aplicacion.puertos import CuentaLogin, SesionGuardada
+from psycopg import Error
+
+from kaizen.aplicacion.puertos import CuentaLogin, NuevaCuenta, SesionGuardada
+from kaizen.dominio.excepciones import EnlaceInvalido, RegistroRechazado
 from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo
 from kaizen.infraestructura.seguridad.tokens import ParTokens
 
@@ -14,6 +18,15 @@ SQL_AUDITAR = (
     "INSERT INTO bitacora_auditoria (usuario_id, region, accion, resultado, ip)"
     " VALUES (%s, %s, %s, %s, %s)"
 )
+
+SQL_SESION_NUEVA = (
+    "INSERT INTO sesion (jti, region, usuario_id, familia, expira_en) VALUES (%s, %s, %s, %s, %s)"
+)
+SQL_REGISTRAR = (
+    "CALL sp_registrar_usuario(%s::uuid, %s, %s, %s, %s, %s::char(2), %s, %s, %s::inet, NULL)"
+)
+SQL_RECUPERAR = "CALL sp_solicitar_recuperacion(%s, %s, %s::inet, NULL, NULL)"
+SQL_RESTABLECER = "CALL sp_restablecer_contrasena(%s, %s, %s::inet)"
 
 
 # La sesión y su usuario. La RLS deja leerla solo con el usuario de la transacción.
@@ -82,8 +95,7 @@ class RepositorioAuthPg:
                 (nuevo_hash, cuenta.region, cuenta.id),
             )
             conn.execute(
-                "INSERT INTO sesion (jti, region, usuario_id, familia, expira_en)"
-                " VALUES (%s, %s, %s, %s, %s)",
+                SQL_SESION_NUEVA,
                 (par.jti_sesion, cuenta.region, cuenta.id, par.familia, par.expira_renovacion),
             )
             conn.execute(SQL_AUDITAR, (cuenta.id, cuenta.region, "auth.login", "exito", ip))
@@ -126,8 +138,7 @@ class RepositorioAuthPg:
             if cursor.rowcount != 1:
                 return False
             conn.execute(
-                "INSERT INTO sesion (jti, region, usuario_id, familia, expira_en)"
-                " VALUES (%s, %s, %s, %s, %s)",
+                SQL_SESION_NUEVA,
                 (par.jti_sesion, region, usuario_id, par.familia, par.expira_renovacion),
             )
             conn.execute(SQL_AUDITAR, (usuario_id, region, "auth.renovar", "exito", ip))
@@ -144,3 +155,54 @@ class RepositorioAuthPg:
                 (region, familia),
             )
             conn.execute(SQL_AUDITAR, (usuario_id, region, accion, resultado, ip))
+
+    # ------------------------------------------------------------- registro y recuperación
+
+    def registrar_cuenta(
+        self, cuenta: NuevaCuenta, emitir: Callable[[str], ParTokens], ip: str | None
+    ) -> tuple[str, ParTokens]:
+        """Usuario, directorio y primera sesión en UNA transacción: o se guarda todo o nada."""
+        try:
+            with self._uow.transaccion(cuenta.id) as conn:
+                fila = conn.execute(
+                    SQL_REGISTRAR,
+                    (
+                        cuenta.id,
+                        cuenta.email_hmac,
+                        cuenta.nombre,
+                        cuenta.email,
+                        cuenta.password_hash,
+                        cuenta.pais,
+                        cuenta.estado,
+                        cuenta.consiente_senales,
+                        ip,
+                    ),
+                ).fetchone()
+                region: str = fila[0]  # type: ignore[index]  # el INOUT p_region
+                par = emitir(region)
+                conn.execute(
+                    SQL_SESION_NUEVA,
+                    (par.jti_sesion, region, cuenta.id, par.familia, par.expira_renovacion),
+                )
+        except Error as error:
+            if error.sqlstate == "KZ001":  # el correo ya existe (mensaje genérico a propósito)
+                raise RegistroRechazado("No fue posible completar el registro") from error
+            raise
+        return region, par
+
+    def solicitar_recuperacion(
+        self, email_hmac: str, token_hash: str, ip: str | None
+    ) -> str | None:
+        with self._uow.transaccion() as conn:
+            fila = conn.execute(SQL_RECUPERAR, (email_hmac, token_hash, ip)).fetchone()
+        enviar, nombre = fila if fila else (False, None)
+        return nombre if enviar else None
+
+    def restablecer(self, token_hash: str, password_hash: str, ip: str | None) -> None:
+        try:
+            with self._uow.transaccion() as conn:
+                conn.execute(SQL_RESTABLECER, (token_hash, password_hash, ip))
+        except Error as error:
+            if error.sqlstate == "KZ015":
+                raise EnlaceInvalido("El enlace no es válido o ya venció") from error
+            raise

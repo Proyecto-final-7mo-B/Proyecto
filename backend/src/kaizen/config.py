@@ -5,6 +5,8 @@ En producción las mismas variables vienen de /etc/kaizen/api.env en nodo1.
 El .env nunca se sube a Git (.gitignore).
 """
 
+from typing import Literal
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -27,6 +29,14 @@ class Configuracion(BaseSettings):
     jwt_llave_privada: SecretStr
     jwt_kid: str
     zona_horaria_defecto: str = "America/Mexico_City"
+    # Correo de "recuperar contraseña" (en local, Mailpit). Sin servidor, solo no se manda.
+    smtp_host: str = "localhost"
+    smtp_puerto: int = 1025
+    smtp_usuario: str = ""
+    smtp_contrasena: SecretStr = SecretStr("")
+    smtp_tls: Literal["starttls", "ssl", "ninguno"] = "ninguno"
+    smtp_remitente: str = "Kaizen <no-responder@kaizen.test>"
+    url_restablecer: str = "http://localhost:8080/restablecer"  # la página que abre el enlace
     # MongoDB del HomeLab (analítica, solo lectura). Si falta la contraseña o la llave,
     # la API arranca igual y /admin/analitica y /laboratorio/perspectivas responden 503.
     mongo_url: str = "mongodb://localhost:27017/"

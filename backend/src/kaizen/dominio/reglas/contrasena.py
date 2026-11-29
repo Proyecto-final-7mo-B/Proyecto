@@ -29,13 +29,17 @@ class PoliticaContrasena:
     def __init__(self, comunes: frozenset[str] = COMUNES) -> None:
         self._comunes = frozenset(c.lower() for c in comunes)
 
-    def validar(self, contrasena: str, correo: str) -> None:
-        """Lanza ValidacionError si la contraseña no cumple. Si cumple, no regresa nada."""
+    def validar(self, contrasena: str, correo: str, campo: str = "contrasena") -> None:
+        """Lanza ValidacionError si la contraseña no cumple. Si cumple, no regresa nada.
+
+        `campo` es el nombre del campo en el JSON: "contrasena" al registrarse, "nueva" al
+        restablecer (ahí no se sabe el correo y se pasa "").
+        """
         if not MINIMO <= len(contrasena) <= MAXIMO:
             raise ValidacionError(
-                f"La contraseña debe tener entre {MINIMO} y {MAXIMO} caracteres", "contrasena"
+                f"La contraseña debe tener entre {MINIMO} y {MAXIMO} caracteres", campo
             )
-        if contrasena.strip().lower() == correo.strip().lower():
-            raise ValidacionError("La contraseña no puede ser igual al correo", "contrasena")
+        if correo and contrasena.strip().lower() == correo.strip().lower():
+            raise ValidacionError("La contraseña no puede ser igual al correo", campo)
         if contrasena.lower() in self._comunes:
-            raise ValidacionError("La contraseña es demasiado común", "contrasena")
+            raise ValidacionError("La contraseña es demasiado común", campo)
