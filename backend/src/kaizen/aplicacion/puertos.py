@@ -28,6 +28,17 @@ class CuentaLogin:
     suspendida: bool
 
 
+@dataclass(frozen=True, slots=True)
+class SesionGuardada:
+    """Lo que renovar necesita saber de una fila de sesion y de su usuario."""
+
+    revocada: bool
+    reemplazada: bool  # revocada porque ya se rotó: presentarla otra vez es robo de token
+    nombre: str
+    rol: str
+    suspendida: bool
+
+
 class RepositorioAuth(Protocol):
     def buscar_cuenta(self, email_hmac: str) -> CuentaLogin | None: ...
 
@@ -46,6 +57,16 @@ class RepositorioAuth(Protocol):
         accion: str,
         resultado: str,
         ip: str | None,
+    ) -> None: ...
+
+    def buscar_sesion(self, region: str, usuario_id: UUID, jti: UUID) -> SesionGuardada | None: ...
+
+    def rotar_sesion(
+        self, region: str, usuario_id: UUID, jti_viejo: UUID, par: ParTokens, ip: str | None
+    ) -> bool: ...
+
+    def revocar_familia(
+        self, region: str, usuario_id: UUID, familia: UUID, accion: str, ip: str | None
     ) -> None: ...
 
 

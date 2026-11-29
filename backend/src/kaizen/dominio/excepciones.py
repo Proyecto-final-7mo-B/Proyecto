@@ -33,6 +33,10 @@ class TokenInvalido(ErrorSeguridad):
     """El JWT no es válido: firma, tipo, emisor o vencimiento (HTTP 401)."""
 
 
+class TokenReutilizado(ErrorSeguridad):
+    """Alguien presentó un token de renovación ya rotado: se cierra toda la familia (HTTP 401)."""
+
+
 class CredencialesInvalidas(ErrorSeguridad):
     """Correo o contraseña incorrectos; el mismo error exista o no la cuenta (HTTP 401)."""
 

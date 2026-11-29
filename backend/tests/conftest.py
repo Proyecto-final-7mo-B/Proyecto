@@ -20,6 +20,7 @@ from kaizen.aplicacion.puertos import (
     Objeto,
     Recomendacion,
     ResultadoRegistro,
+    SesionGuardada,
     UsuarioActual,
 )
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
@@ -50,6 +51,8 @@ class RepoFalso:
     def __init__(self) -> None:
         self.cuentas: dict[str, CuentaLogin] = {}
         self.sesiones: list[ParTokens] = []
+        self.filas_sesion: dict[UUID, dict[str, Any]] = {}  # jti -> fila de la tabla sesion
+        self.perder_carrera = False  # simula que otra petición rotó la sesión al mismo tiempo
         self.bitacora: list[tuple[UUID | None, str, str]] = []
 
     def agregar(self, correo: str, **cambios: object) -> CuentaLogin:
@@ -93,7 +96,49 @@ class RepoFalso:
             )
         )
         self.sesiones.append(par)
+        self.filas_sesion[par.jti_sesion] = {
+            "usuario": cuenta.id,
+            "familia": par.familia,
+            "revocada": False,
+            "reemplazada": False,
+        }
         self.bitacora.append((cuenta.id, "auth.login", "exito"))
+
+    def _cuenta(self, usuario_id: UUID) -> CuentaLogin:
+        return next(c for c in self.cuentas.values() if c.id == usuario_id)
+
+    def buscar_sesion(self, region: str, usuario_id: UUID, jti: UUID) -> SesionGuardada | None:
+        fila = self.filas_sesion.get(jti)
+        if fila is None or fila["usuario"] != usuario_id:  # la RLS solo deja ver las propias
+            return None
+        c = self._cuenta(usuario_id)
+        return SesionGuardada(fila["revocada"], fila["reemplazada"], c.nombre, c.rol, c.suspendida)
+
+    def rotar_sesion(
+        self, region: str, usuario_id: UUID, jti_viejo: UUID, par: ParTokens, ip: str | None
+    ) -> bool:
+        vieja = self.filas_sesion[jti_viejo]
+        if vieja["revocada"] or self.perder_carrera:
+            return False
+        vieja.update(revocada=True, reemplazada=True)
+        self.filas_sesion[par.jti_sesion] = {
+            "usuario": usuario_id,
+            "familia": par.familia,
+            "revocada": False,
+            "reemplazada": False,
+        }
+        self.bitacora.append((usuario_id, "auth.renovar", "exito"))
+        return True
+
+    def revocar_familia(
+        self, region: str, usuario_id: UUID, familia: UUID, accion: str, ip: str | None
+    ) -> None:
+        for fila in self.filas_sesion.values():
+            if fila["familia"] == familia:
+                fila["revocada"] = True
+        self.bitacora.append(
+            (usuario_id, accion, "exito" if accion == "auth.salir" else "denegado")
+        )
 
     def auditar(
         self,
