@@ -6,6 +6,7 @@ Arranque local (desde backend/, con .env):  uvicorn kaizen.api.main:crear_app --
 import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from dataclasses import dataclass, fields
 
 from fastapi import FastAPI
 
@@ -14,6 +15,7 @@ from kaizen.api.rutas import (
     admin,
     auth,
     categorias,
+    escalera,
     fuentes,
     habitos,
     laboratorio,
@@ -23,6 +25,7 @@ from kaizen.api.rutas import (
 )
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
+from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
@@ -33,23 +36,28 @@ PREFIJO = "/api/v1"
 log = logging.getLogger("kaizen.api")
 
 
+@dataclass(frozen=True, slots=True)
+class Servicios:
+    """Todos los casos de uso de la API. Para agregar uno: un campo aquí y su dependencia."""
+
+    auth: ServicioAutenticacion
+    habitos: ServicioHabitos
+    registros: ServicioRegistros
+    progreso: ServicioProgreso
+    analitica: ServicioAnalitica
+    escalera: ServicioEscalera
+
+
 def construir_app(
-    servicio_auth: ServicioAutenticacion,
-    servicio_habitos: ServicioHabitos,
-    servicio_registros: ServicioRegistros,
-    servicio_progreso: ServicioProgreso,
-    servicio_analitica: ServicioAnalitica,
+    servicios: Servicios,
     emisor: EmisorTokens,
     revisar_base: Callable[[], bool],
     zona_defecto: str = "America/Mexico_City",
 ) -> FastAPI:
     """Crea la app con las piezas que se le pasen (las pruebas pasan piezas falsas)."""
-    app = FastAPI(title="Kaizen API", version="1.9.2")
-    app.state.servicio_auth = servicio_auth
-    app.state.servicio_habitos = servicio_habitos
-    app.state.servicio_registros = servicio_registros
-    app.state.servicio_progreso = servicio_progreso
-    app.state.servicio_analitica = servicio_analitica
+    app = FastAPI(title="Kaizen API", version="1.10.0")
+    for campo in fields(servicios):  # app.state.servicio_auth, app.state.servicio_habitos, …
+        setattr(app.state, f"servicio_{campo.name}", getattr(servicios, campo.name))
     app.state.emisor = emisor  # verifica los tokens de acceso de cada petición
     app.state.revisar_base = revisar_base
     app.state.zona_defecto = zona_defecto
@@ -59,6 +67,7 @@ def construir_app(
         auth,
         categorias,
         habitos,
+        escalera,
         registros,
         progreso,
         laboratorio,
@@ -81,6 +90,7 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
     )
     from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo, crear_pool
     from kaizen.infraestructura.postgres.repositorio_auth import RepositorioAuthPg
+    from kaizen.infraestructura.postgres.repositorio_escalera import RepositorioEscaleraPg
     from kaizen.infraestructura.postgres.repositorio_habitos import RepositorioHabitosPg
     from kaizen.infraestructura.postgres.repositorio_laboratorio import RepositorioLaboratorioPg
     from kaizen.infraestructura.postgres.repositorio_progreso import RepositorioProgresoPg
@@ -116,12 +126,16 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         cliente_mongo = crear_cliente(cfg.mongo_url, cfg.mongo_api_password.get_secret_value())
         fuente = FuenteAnaliticaMongo(cliente_mongo[BASE])
         seudonimos = GeneradorHmac(cfg.analitica_hmac_key.get_secret_value())
+    servicios = Servicios(
+        auth=servicio,
+        habitos=ServicioHabitos(RepositorioHabitosPg(uow)),
+        registros=ServicioRegistros(RepositorioRegistrosPg(uow)),
+        progreso=ServicioProgreso(RepositorioProgresoPg(uow)),
+        analitica=ServicioAnalitica(fuente, RepositorioLaboratorioPg(uow), seudonimos),
+        escalera=ServicioEscalera(RepositorioEscaleraPg(uow)),
+    )
     app = construir_app(
-        servicio,
-        ServicioHabitos(RepositorioHabitosPg(uow)),
-        ServicioRegistros(RepositorioRegistrosPg(uow)),
-        ServicioProgreso(RepositorioProgresoPg(uow)),
-        ServicioAnalitica(fuente, RepositorioLaboratorioPg(uow), seudonimos),
+        servicios,
         emisor,
         uow.base_disponible,
         cfg.zona_horaria_defecto,

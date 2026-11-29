@@ -293,3 +293,18 @@ class RepositorioLaboratorio(Protocol):
 
 class Seudonimizador(Protocol):
     def usuario(self, usuario_id: UUID) -> str: ...
+
+
+# ---------------------------------------------------------------- Escalera (§6.6)
+
+
+class RepositorioEscalera(Protocol):
+    def sugerencias(self, usuario: UsuarioActual, zona: str) -> list[Objeto]: ...
+
+    def responder(
+        self, usuario: UsuarioActual, zona: str, sugerencia_id: UUID, aceptar: bool
+    ) -> Objeto:
+        """{"estado", "nivel", "meta_nueva"}. KZ004 -> NoEncontrado; KZ005 -> SugerenciaResuelta."""
+        ...
+
+    def escalera(self, usuario: UsuarioActual, zona: str, habito_id: UUID) -> Objeto | None: ...

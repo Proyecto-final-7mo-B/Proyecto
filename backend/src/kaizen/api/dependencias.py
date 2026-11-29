@@ -11,6 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from kaizen.aplicacion.puertos import UsuarioActual
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
+from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
@@ -64,6 +65,11 @@ def servicio_progreso(request: Request) -> ServicioProgreso:
 
 def servicio_analitica(request: Request) -> ServicioAnalitica:
     servicio: ServicioAnalitica = request.app.state.servicio_analitica
+    return servicio
+
+
+def servicio_escalera(request: Request) -> ServicioEscalera:
+    servicio: ServicioEscalera = request.app.state.servicio_escalera
     return servicio
 
 
