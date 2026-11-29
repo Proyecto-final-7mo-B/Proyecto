@@ -1,0 +1,11 @@
+# Kaizen · tarea escalera (diario 08:00, UTC). Persistent=true: si nodo1 estaba apagado a esa hora, corre al encender.
+[Unit]
+Description=Kaizen · tarea escalera (diario 08:00)
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 UTC
+Persistent=true
+Unit=kaizen-tarea@escalera.service
+
+[Install]
+WantedBy=timers.target

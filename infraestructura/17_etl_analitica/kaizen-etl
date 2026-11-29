@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Kaizen · corre el contenedor del ETL una vez y termina. Lo llama kaizen-etl.service (temporizador: al encender y cada 3 horas).
+# A mano:  sudo kaizen-etl                → el ETL (python -m kaizen.etl)
+#          sudo kaizen-etl /app/prueba_conexion.py  → solo la prueba de conexión
+# IA: asistido (Claude). Revisión: Jael Contreras.
+set -euo pipefail
+IMAGEN=localhost/kaizen-etl:0.3
+exec /usr/bin/podman run --rm --name kaizen-etl --log-driver none \
+    --network host --user 41004:41004 \
+    --security-opt no-new-privileges --cap-drop ALL --read-only --tmpfs /tmp:rw,size=256m \
+    --memory 768m --pids-limit 256 \
+    --env-file /opt/kaizen-homelab/etl/etl.env \
+    -v /etc/kaizen-homelab/secretos/etl:/run/secretos:ro,Z \
+    -v /etc/kaizen-homelab/tls/etl:/etc/kaizen-tls:ro,Z \
+    -v /var/lib/kaizen-homelab/etl:/var/lib/kaizen-etl:Z \
+    "$IMAGEN" "$@"

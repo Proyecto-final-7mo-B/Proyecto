@@ -1,0 +1,11 @@
+# Kaizen · tarea verificar-rachas (domingos 09:00, UTC). Persistent=true: si nodo1 estaba apagado a esa hora, corre al encender.
+[Unit]
+Description=Kaizen · tarea verificar-rachas (domingos 09:00)
+
+[Timer]
+OnCalendar=Sun *-*-* 09:00:00 UTC
+Persistent=true
+Unit=kaizen-tarea@verificar-rachas.service
+
+[Install]
+WantedBy=timers.target

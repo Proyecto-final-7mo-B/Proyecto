@@ -1,0 +1,14 @@
+# Kaizen · ETL de analítica: réplica de PostgreSQL → MongoDB (contenedor kaizen-etl). Lo lanza kaizen-etl.timer (al encender y cada 3 horas).
+[Unit]
+Description=Kaizen · ETL de analítica (réplica de PostgreSQL -> MongoDB)
+Documentation=file:///opt/kaizen-homelab/etl/LEEME.md
+Wants=network-online.target kaizen-homelab.service
+After=network-online.target wg-quick@wg-kaizen.service kaizen-homelab.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kaizen-etl
+TimeoutStartSec=1h
+Nice=10
+IOSchedulingClass=idle
+SyslogIdentifier=kaizen-etl
