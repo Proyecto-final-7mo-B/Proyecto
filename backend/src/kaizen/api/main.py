@@ -44,7 +44,7 @@ def construir_app(
     zona_defecto: str = "America/Mexico_City",
 ) -> FastAPI:
     """Crea la app con las piezas que se le pasen (las pruebas pasan piezas falsas)."""
-    app = FastAPI(title="Kaizen API", version="1.9.1")
+    app = FastAPI(title="Kaizen API", version="1.9.2")
     app.state.servicio_auth = servicio_auth
     app.state.servicio_habitos = servicio_habitos
     app.state.servicio_registros = servicio_registros
@@ -72,6 +72,7 @@ def construir_app(
 def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con la base real
     """Fábrica para uvicorn: conecta PostgreSQL, MongoDB y la criptografía."""
     from kaizen.aplicacion.puertos import FuenteAnalitica
+    from kaizen.infraestructura.correo.smtp import EnviadorSmtp
     from kaizen.infraestructura.mongo.analitica import (
         BASE,
         FuenteAnaliticaMongo,
@@ -96,6 +97,15 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         HasherContrasenas(),
         GeneradorHmac(cfg.email_hmac_key.get_secret_value()),
         emisor,
+        enviador=EnviadorSmtp(
+            cfg.smtp_host,
+            cfg.smtp_puerto,
+            cfg.smtp_remitente,
+            cfg.smtp_tls,
+            cfg.smtp_usuario,
+            cfg.smtp_contrasena.get_secret_value(),
+        ),
+        url_restablecer=cfg.url_restablecer,
     )
     cliente_mongo = None
     fuente: FuenteAnalitica = FuenteApagada()

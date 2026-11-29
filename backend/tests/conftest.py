@@ -2,6 +2,7 @@
 
 import base64
 import uuid
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -16,6 +17,7 @@ from kaizen.aplicacion.puertos import (
     CuentaLogin,
     DeshacerRegistro,
     HabitoDesdeRecomendacion,
+    NuevaCuenta,
     NuevoHabito,
     NuevoRegistro,
     Objeto,
@@ -31,12 +33,15 @@ from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.dominio.excepciones import (
     AnaliticaNoDisponible,
+    EnlaceInvalido,
     FechaFueraDeRango,
     HabitoArchivado,
     HabitoRecomendado,
     KaizenError,
     NoEncontrado,
     RecomendacionNoDisponible,
+    RegionInvalida,
+    RegistroRechazado,
     ValidacionError,
 )
 from kaizen.dominio.reglas.laboratorio import HabitoLaboratorio
@@ -61,6 +66,8 @@ class RepoFalso:
         self.filas_sesion: dict[UUID, dict[str, Any]] = {}  # jti -> fila de la tabla sesion
         self.perder_carrera = False  # simula que otra petición rotó la sesión al mismo tiempo
         self.bitacora: list[tuple[UUID | None, str, str]] = []
+        self.correos: dict[UUID, str] = {}  # usuario -> correo en claro (solo para las pruebas)
+        self.enlaces: dict[str, dict[str, Any]] = {}  # hash del token -> fila de recuperación
 
     def agregar(self, correo: str, **cambios: object) -> CuentaLogin:
         cuenta = CuentaLogin(
@@ -156,6 +163,82 @@ class RepoFalso:
         ip: str | None,
     ) -> None:
         self.bitacora.append((usuario_id, accion, resultado))
+
+    # ---- registro y recuperación (mismas reglas que los procedimientos de la base)
+
+    @staticmethod
+    def _region(pais: str, estado: str | None) -> str:
+        if pais == "MX":
+            regiones = {"JAL": "MX-NORTE", "NLE": "MX-NORTE", "CMX": "MX-CENTRO-SUR"}
+            if estado in regiones:
+                return regiones[estado]
+        elif pais in {"AR", "CO", "PE", "CL"}:
+            return "LATAM"
+        raise RegionInvalida("País o estado fuera del servicio")  # KZ002
+
+    def registrar_cuenta(
+        self, cuenta: NuevaCuenta, emitir: Callable[[str], ParTokens], ip: str | None
+    ) -> tuple[str, ParTokens]:
+        region = self._region(cuenta.pais, cuenta.estado)
+        if cuenta.email_hmac in self.cuentas:
+            raise RegistroRechazado("No fue posible completar el registro")  # KZ001
+        self.cuentas[cuenta.email_hmac] = CuentaLogin(
+            cuenta.id, region, cuenta.nombre, "usuario", cuenta.password_hash, 0, None, False
+        )
+        self.correos[cuenta.id] = cuenta.email
+        par = emitir(region)
+        self.filas_sesion[par.jti_sesion] = {
+            "usuario": cuenta.id,
+            "familia": par.familia,
+            "revocada": False,
+            "reemplazada": False,
+        }
+        self.bitacora.append((cuenta.id, "usuario.registro", "exito"))
+        return region, par
+
+    def solicitar_recuperacion(
+        self, email_hmac: str, token_hash: str, ip: str | None
+    ) -> str | None:
+        cuenta = self.cuentas.get(email_hmac)
+        if cuenta is None or cuenta.suspendida:
+            self.bitacora.append((None, "auth.recuperar", "fallo"))
+            return None
+        suyos = [e for e in self.enlaces.values() if e["usuario"] == cuenta.id]
+        if len(suyos) >= 3:  # máximo 3 por hora
+            self.bitacora.append((cuenta.id, "auth.recuperar", "denegado"))
+            return None
+        for e in suyos:  # solo vale el más reciente
+            e["usado"] = True
+        self.enlaces[token_hash] = {"usuario": cuenta.id, "usado": False, "vencido": False}
+        self.bitacora.append((cuenta.id, "auth.recuperar", "exito"))
+        return cuenta.nombre
+
+    def restablecer(self, token_hash: str, password_hash: str, ip: str | None) -> None:
+        e = self.enlaces.get(token_hash)
+        if e is None or e["usado"] or e["vencido"] or self._cuenta(e["usuario"]).suspendida:
+            raise EnlaceInvalido("El enlace no es válido o ya venció")  # KZ015
+        c = self._cuenta(e["usuario"])
+        self._guardar(
+            replace(c, password_hash=password_hash, intentos_fallidos=0, bloqueado_hasta=None)
+        )
+        e["usado"] = True
+        for fila in self.filas_sesion.values():  # cierra todas las sesiones
+            if fila["usuario"] == c.id:
+                fila["revocada"] = True
+        self.bitacora.append((c.id, "auth.restablecer", "exito"))
+
+
+class EnviadorFalso:
+    """Implementa EnviadorCorreo: guarda los correos en vez de mandarlos (como Mailpit)."""
+
+    def __init__(self) -> None:
+        self.enviados: list[tuple[str, str, str]] = []  # (para, asunto, texto)
+        self.falla = False
+
+    def enviar(self, para: str, asunto: str, texto: str) -> None:
+        if self.falla:
+            raise ConnectionRefusedError("SMTP apagado")
+        self.enviados.append((para, asunto, texto))
 
 
 CATEGORIA = {
@@ -528,8 +611,23 @@ def emisor() -> EmisorTokens:
 
 
 @pytest.fixture
-def servicio(repo: RepoFalso, reloj: Reloj, emisor: EmisorTokens) -> ServicioAutenticacion:
-    return ServicioAutenticacion(repo, _hasher, GeneradorHmac(HMAC_HEX), emisor, reloj)
+def correos() -> EnviadorFalso:
+    return EnviadorFalso()
+
+
+@pytest.fixture
+def servicio(
+    repo: RepoFalso, reloj: Reloj, emisor: EmisorTokens, correos: EnviadorFalso
+) -> ServicioAutenticacion:
+    return ServicioAutenticacion(
+        repo,
+        _hasher,
+        GeneradorHmac(HMAC_HEX),
+        emisor,
+        reloj,
+        enviador=correos,
+        url_restablecer="https://kaizen.test/restablecer",
+    )
 
 
 @pytest.fixture

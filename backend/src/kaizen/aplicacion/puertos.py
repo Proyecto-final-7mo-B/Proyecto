@@ -4,6 +4,7 @@ El servicio de autenticación depende de estas interfaces, no de PostgreSQL. As�
 un repositorio falso en memoria y en producción se usa el de PostgreSQL (inversión de dependencias).
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -41,6 +42,20 @@ class SesionGuardada:
     suspendida: bool
 
 
+@dataclass(frozen=True, slots=True)
+class NuevaCuenta:
+    """Lo que se guarda al registrarse. El correo va en claro y también como HMAC (directorio)."""
+
+    id: UUID
+    email_hmac: str
+    nombre: str
+    email: str
+    password_hash: str
+    pais: str
+    estado: str | None
+    consiente_senales: bool
+
+
 class RepositorioAuth(Protocol):
     def buscar_cuenta(self, email_hmac: str) -> CuentaLogin | None: ...
 
@@ -70,6 +85,24 @@ class RepositorioAuth(Protocol):
     def revocar_familia(
         self, region: str, usuario_id: UUID, familia: UUID, accion: str, ip: str | None
     ) -> None: ...
+
+    def registrar_cuenta(
+        self, cuenta: NuevaCuenta, emitir: Callable[[str], ParTokens], ip: str | None
+    ) -> tuple[str, ParTokens]:
+        """Crea la cuenta y su primera sesión en una transacción. `emitir(region)` da los tokens."""
+        ...
+
+    def solicitar_recuperacion(
+        self, email_hmac: str, token_hash: str, ip: str | None
+    ) -> str | None:
+        """Guarda el enlace. Regresa el nombre si hay que mandar el correo, o None si no."""
+        ...
+
+    def restablecer(self, token_hash: str, password_hash: str, ip: str | None) -> None: ...
+
+
+class EnviadorCorreo(Protocol):
+    def enviar(self, para: str, asunto: str, texto: str) -> None: ...
 
 
 # ---------------------------------------------------------------------------------------------

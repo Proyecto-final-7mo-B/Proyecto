@@ -45,6 +45,10 @@ class CuentaSuspendida(ErrorSeguridad):
     """El administrador suspendió la cuenta (HTTP 403, KZ012)."""
 
 
+class EnlaceInvalido(ErrorSeguridad):
+    """El enlace de recuperación no existe, ya se usó o venció (HTTP 400, KZ015)."""
+
+
 class CuentaBloqueada(ErrorSeguridad):
     """Demasiados intentos fallidos: bloqueada por un tiempo (HTTP 429)."""
 
@@ -58,6 +62,10 @@ class CuentaBloqueada(ErrorSeguridad):
 
 class NoEncontrado(ErrorDominio):
     """No existe o es de otro usuario: la misma respuesta en los dos casos (anti-IDOR, KZ004)."""
+
+
+class RegistroRechazado(ErrorDominio):
+    """No se pudo registrar (el correo ya existe); el mensaje es genérico (HTTP 409, KZ001)."""
 
 
 class FechaFueraDeRango(ErrorDominio):
