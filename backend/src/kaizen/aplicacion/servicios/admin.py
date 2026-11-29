@@ -1,4 +1,6 @@
-"""Casos de uso del panel de administración: usuarios, métricas y clúster (contrato v1.9, §6.10).
+"""Casos de uso del panel de administración (contrato v1.9, §6.10).
+
+Usuarios, métricas y clúster; y el catálogo: categorías, subcategorías y referencias científicas.
 
 Dos barreras: el rol del token (aquí, 403) y los procedimientos de la base, que vuelven a
 comprobar que quien llama es admin activo (KZ010) y dejan todo en la bitácora. El admin nunca
@@ -87,6 +89,59 @@ class ServicioAdmin:
             | {"categorias_activas": self._repo.categorias_activas(admin)},
             "por_region": self._repo.metricas_region(admin),
         }
+
+    # ------------------------------------------------------------- catálogo
+
+    def catalogo(self, admin: UsuarioActual) -> list[Objeto]:
+        exigir_admin(admin)
+        return self._repo.catalogo(admin)
+
+    def crear_categoria(self, admin: UsuarioActual, nombre: str, ip: str | None) -> Objeto:
+        exigir_admin(admin)
+        return self._repo.crear_categoria(admin, nombre, ip)
+
+    def actualizar_categoria(
+        self,
+        admin: UsuarioActual,
+        categoria_id: UUID,
+        nombre: str | None,
+        activa: bool | None,
+        ip: str | None,
+    ) -> Objeto:
+        """Desactivar una categoría la esconde de /categorias; los hábitos que ya la usan siguen."""
+        exigir_admin(admin)
+        return self._repo.actualizar_categoria(admin, categoria_id, nombre, activa, ip)
+
+    def crear_subcategoria(
+        self,
+        admin: UsuarioActual,
+        categoria_id: UUID,
+        nombre: str,
+        sentido: str,
+        unidades: list[str],
+        ip: str | None,
+    ) -> Objeto:
+        """Nace sin referencia científica y con unidades sin conversión (factor_a_base null)."""
+        exigir_admin(admin)
+        return self._repo.crear_subcategoria(admin, categoria_id, nombre, sentido, unidades, ip)
+
+    def actualizar_subcategoria(
+        self,
+        admin: UsuarioActual,
+        subcategoria_id: UUID,
+        nombre: str | None,
+        activa: bool | None,
+        ip: str | None,
+    ) -> Objeto:
+        exigir_admin(admin)
+        return self._repo.actualizar_subcategoria(admin, subcategoria_id, nombre, activa, ip)
+
+    def guardar_referencia(
+        self, admin: UsuarioActual, subcategoria_id: UUID, referencia: Objeto, ip: str | None
+    ) -> Objeto:
+        """El rango científico de la subcategoría. La base revisa la unidad base (factor 1)."""
+        exigir_admin(admin)
+        return self._repo.guardar_referencia(admin, subcategoria_id, referencia, ip)
 
     def cluster(self, admin: UsuarioActual) -> Objeto:
         """B7, pendiente: falta el certificado de cliente para consultar Patroni."""

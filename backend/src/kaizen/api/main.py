@@ -70,7 +70,7 @@ def construir_app(
     revisar_primario: Callable[[], bool] | None = None,
 ) -> FastAPI:
     """Crea la app con las piezas que se le pasen (las pruebas pasan piezas falsas)."""
-    app = FastAPI(title="Kaizen API", version="1.15.0")
+    app = FastAPI(title="Kaizen API", version="1.16.0")
     for campo in fields(servicios):  # app.state.servicio_auth, app.state.servicio_habitos, …
         setattr(app.state, f"servicio_{campo.name}", getattr(servicios, campo.name))
     app.state.emisor = emisor  # verifica los tokens de acceso de cada petición

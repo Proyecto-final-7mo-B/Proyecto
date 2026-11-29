@@ -51,6 +51,7 @@ from kaizen.dominio.excepciones import (
     HabitoRecomendado,
     KaizenError,
     NoEncontrado,
+    NombreDuplicado,
     RecomendacionNoDisponible,
     RegionInvalida,
     RegistroRechazado,
@@ -851,6 +852,7 @@ class RepoAdminFalso:
         self.categorias = 5
         self.filtros: list[FiltroUsuarios] = []
         self.correos: dict[str, UUID] = {}  # email_hmac -> usuario (directorio_usuarios)
+        self.arbol: list[dict[str, Any]] = []  # el catálogo, con inactivas
 
     def agregar(self, correo: str = "", **cambios: Any) -> dict[str, Any]:
         u = {
@@ -914,6 +916,117 @@ class RepoAdminFalso:
 
     def categorias_activas(self, admin: UsuarioActual) -> int:
         return self.categorias
+
+    # ---- catálogo (las reglas de los sp_admin_*)
+
+    def _categoria_de(self, categoria_id: UUID) -> dict[str, Any]:
+        cat = next((c for c in self.arbol if c["id"] == categoria_id), None)
+        if cat is None:
+            raise NoEncontrado("Categoría no encontrada")  # KZ004
+        return cat
+
+    def _subcategoria_de(self, subcategoria_id: UUID) -> dict[str, Any]:
+        for cat in self.arbol:
+            for sub in cat["subcategorias"]:
+                if sub["id"] == subcategoria_id:
+                    return dict(sub)
+        raise NoEncontrado("Subcategoría no encontrada")
+
+    def _sin_repetir(self, nombre: str, nombres: list[str]) -> None:
+        if nombre.lower() in (n.lower() for n in nombres):
+            raise NombreDuplicado("Ya existe con ese nombre")  # KZ013
+
+    def catalogo(self, admin: UsuarioActual) -> list[Objeto]:
+        return self.arbol
+
+    def crear_categoria(self, admin: UsuarioActual, nombre: str, ip: str | None) -> Objeto:
+        self._sin_repetir(nombre, [c["nombre"] for c in self.arbol])
+        cat = {
+            "id": uuid.uuid4(),
+            "clave": nombre.lower(),
+            "nombre": nombre,
+            "color": "#495057",
+            "icono": "category",
+            "activa": True,
+            "subcategorias": [],
+        }
+        self.arbol.append(cat)
+        return {"id": cat["id"], "nombre": nombre, "activa": True}
+
+    def actualizar_categoria(
+        self,
+        admin: UsuarioActual,
+        categoria_id: UUID,
+        nombre: str | None,
+        activa: bool | None,
+        ip: str | None,
+    ) -> Objeto:
+        cat = self._categoria_de(categoria_id)
+        if nombre is not None:
+            self._sin_repetir(nombre, [c["nombre"] for c in self.arbol if c is not cat])
+            cat["nombre"] = nombre
+        if activa is not None:
+            cat["activa"] = activa
+        return {"id": cat["id"], "nombre": cat["nombre"], "activa": cat["activa"]}
+
+    def crear_subcategoria(
+        self,
+        admin: UsuarioActual,
+        categoria_id: UUID,
+        nombre: str,
+        sentido: str,
+        unidades: list[str],
+        ip: str | None,
+    ) -> Objeto:
+        cat = self._categoria_de(categoria_id)
+        self._sin_repetir(nombre, [s["nombre"] for s in cat["subcategorias"]])
+        sub = {
+            "id": uuid.uuid4(),
+            "clave": nombre.lower(),
+            "nombre": nombre,
+            "icono": "category",
+            "sentido": sentido,
+            "activa": True,
+            "unidades": [
+                {"unidad": u, "factor_a_base": None, "paso": 1, "minimo": 1, "maximo": 1000000}
+                for u in unidades
+            ],
+            "referencia": None,
+        }
+        cat["subcategorias"].append(sub)
+        return sub
+
+    def actualizar_subcategoria(
+        self,
+        admin: UsuarioActual,
+        subcategoria_id: UUID,
+        nombre: str | None,
+        activa: bool | None,
+        ip: str | None,
+    ) -> Objeto:
+        self._subcategoria_de(subcategoria_id)
+        for cat in self.arbol:
+            for sub in cat["subcategorias"]:
+                if sub["id"] == subcategoria_id:
+                    if nombre is not None:
+                        sub["nombre"] = nombre
+                    if activa is not None:
+                        sub["activa"] = activa
+                    return sub
+        raise NoEncontrado("Subcategoría no encontrada")  # pragma: no cover
+
+    def guardar_referencia(
+        self, admin: UsuarioActual, subcategoria_id: UUID, referencia: Objeto, ip: str | None
+    ) -> Objeto:
+        sub = self._subcategoria_de(subcategoria_id)
+        base = [u for u in sub["unidades"] if u["factor_a_base"] == 1]
+        if referencia["unidad_base"] not in [u["unidad"] for u in base]:
+            raise ValidacionError("La unidad base debe ser una unidad con factor 1")  # KZ011
+        for cat in self.arbol:
+            for s in cat["subcategorias"]:
+                if s["id"] == subcategoria_id:
+                    s["referencia"] = referencia
+        return referencia
 
 
 class Reloj:

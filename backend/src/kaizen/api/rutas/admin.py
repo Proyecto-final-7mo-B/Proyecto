@@ -7,7 +7,7 @@ comprobar que quien llama es admin activo (KZ010) y deja todo en la bitácora.
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, status
 
 from kaizen.api.dependencias import (
     ip_cliente,
@@ -18,15 +18,22 @@ from kaizen.api.dependencias import (
     zona_horaria,
 )
 from kaizen.api.esquemas.admin import (
+    CambioCatalogo,
+    CategoriaAdmin,
+    CategoriaArbolAdmin,
     Metricas,
     PaginaUsuarios,
     Region,
     Rol,
+    SolicitudCategoria,
+    SolicitudReferencia,
+    SolicitudSubcategoria,
     SolicitudSuspension,
+    SubcategoriaAdmin,
     UsuarioAdmin,
 )
 from kaizen.api.esquemas.analitica import PanelAnalitica
-from kaizen.api.esquemas.habitos import RecomendacionAdmin, SolicitudRecomendacion
+from kaizen.api.esquemas.habitos import RecomendacionAdmin, Referencia, SolicitudRecomendacion
 from kaizen.aplicacion.puertos import Objeto, UsuarioActual
 from kaizen.aplicacion.servicios.admin import ServicioAdmin
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
@@ -69,6 +76,56 @@ def suspender(
 def metricas(usuario: Usuario, servicio: Admin) -> Objeto:
     """Resumen general y, por región y categoría, solo grupos de 5 usuarios o más."""
     return servicio.metricas(usuario)
+
+
+@router.get("/categorias", response_model=list[CategoriaArbolAdmin])
+def catalogo(usuario: Usuario, servicio: Admin) -> list[Objeto]:
+    """El árbol de /categorias con `activa`, también las categorías y subcategorías inactivas."""
+    return servicio.catalogo(usuario)
+
+
+@router.post("/categorias", response_model=CategoriaAdmin, status_code=status.HTTP_201_CREATED)
+def crear_categoria(datos: SolicitudCategoria, usuario: Usuario, servicio: Admin, ip: Ip) -> Objeto:
+    return servicio.crear_categoria(usuario, datos.nombre, ip)
+
+
+@router.patch("/categorias/{categoria_id}", response_model=CategoriaAdmin)
+def actualizar_categoria(
+    categoria_id: UUID, datos: CambioCatalogo, usuario: Usuario, servicio: Admin, ip: Ip
+) -> Objeto:
+    """Cambiar el nombre o desactivarla (activa=false la esconde de /categorias)."""
+    return servicio.actualizar_categoria(usuario, categoria_id, datos.nombre, datos.activa, ip)
+
+
+@router.post(
+    "/categorias/{categoria_id}/subcategorias",
+    response_model=SubcategoriaAdmin,
+    status_code=status.HTTP_201_CREATED,
+)
+def crear_subcategoria(
+    categoria_id: UUID, datos: SolicitudSubcategoria, usuario: Usuario, servicio: Admin, ip: Ip
+) -> Objeto:
+    """Nace sin referencia científica y con unidades sin conversión."""
+    return servicio.crear_subcategoria(
+        usuario, categoria_id, datos.nombre, datos.sentido, datos.unidades, ip
+    )
+
+
+@router.patch("/subcategorias/{subcategoria_id}", response_model=SubcategoriaAdmin)
+def actualizar_subcategoria(
+    subcategoria_id: UUID, datos: CambioCatalogo, usuario: Usuario, servicio: Admin, ip: Ip
+) -> Objeto:
+    return servicio.actualizar_subcategoria(
+        usuario, subcategoria_id, datos.nombre, datos.activa, ip
+    )
+
+
+@router.put("/subcategorias/{subcategoria_id}/referencia", response_model=Referencia)
+def guardar_referencia(
+    subcategoria_id: UUID, datos: SolicitudReferencia, usuario: Usuario, servicio: Admin, ip: Ip
+) -> Objeto:
+    """Alta o cambio del rango científico. La cita obliga a capturar la fuente (F##)."""
+    return servicio.guardar_referencia(usuario, subcategoria_id, datos.model_dump(), ip)
 
 
 @router.get("/cluster")
