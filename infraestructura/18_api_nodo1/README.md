@@ -24,6 +24,7 @@ App ──HTTPS 443──▶ Nginx (nodo1, límites por zona) ──▶ uvicorn 
 | Instalador | Se copia a `/tmp` y se corre con sudo | [`instalar.sh`](instalar.sh) |
 | Configuración y secretos | `/etc/kaizen/api.env` (root 600; lo lee systemd, no el proceso) | — (nunca) |
 | CA interna | `/etc/kaizen/ca.crt` (644; la carpeta `/etc/kaizen` es `root:kaizen 750`) | — |
+| Certificado de cliente de Patroni (29-nov) | `/etc/kaizen/patroni-cliente.crt` (644) y `patroni-cliente.key` (`root:kaizen 640`; generada en nodo1). `CN=kaizen-api-patroni`, solo `clientAuth`, vence el 19-feb-2027 | — (ver [`03_pki_certificados`](../03_pki_certificados/)) |
 | Usuario | `kaizen` (de sistema, sin login, sin carpeta personal real) | — |
 | Proxy | `/etc/nginx/sites-available/kaizen` (ya existía: `/api/` → `127.0.0.1:8000`) | [`08_nginx_https`](../08_nginx_https/) |
 
@@ -159,7 +160,29 @@ escalera 59 sugerencias creadas, logros 0 (ya otorgados), verificar-rachas **0 c
 2026-12 y 2027-01. Los 5 temporizadores quedaron habilitados. Copia previa de la configuración:
 `/etc/kaizen/tareas.env.antes-tareas-20261128`.
 
+## Estado del clúster para el panel (`GET /admin/cluster`)
+
+La API REST de Patroni (8008) exige un certificado de cliente de la CA interna (mTLS). El 29-nov se le emitió uno a la
+API para que `GET /admin/cluster` pueda leer `GET /cluster` de cualquier nodo:
+
+| Pieza | Valor |
+|---|---|
+| Variables en `api.env` | `KAIZEN_PATRONI_URLS` (los 3 nodos, `https://10.10.0.N:8008`), `KAIZEN_PATRONI_CA`, `KAIZEN_PATRONI_CERT`, `KAIZEN_PATRONI_KEY`. La versión desplegada las ignora (`extra="ignore"`); las usará el endpoint cuando Angel lo programe |
+| Qué permite | **Solo leer.** Lo que cambia algo en Patroni (switchover, failover, restart, `PATCH /config`) pide además usuario y contraseña (`PATRONI_RESTAPI_*`), que la API no tiene |
+| Copia previa | `/etc/kaizen/api.env.antes-patroni-20261129` |
+
+Comprobado el 29-nov como el usuario `kaizen`: los 3 nodos responden con la vista completa (nodo2 *leader*, nodo1
+*sync_standby*, nodo3 *replica*, timeline 11); sin certificado, Patroni rechaza la conexión.
+
+```bash
+sudo -u kaizen curl -s --cacert /etc/kaizen/ca.crt --cert /etc/kaizen/patroni-cliente.crt \
+  --key /etc/kaizen/patroni-cliente.key https://10.10.0.2:8008/cluster
+```
+
 ## Pendiente
+
+- **`GET /admin/cluster`:** programarlo (Angel; instrucciones en `Para_Angel_2026-11-29_admin_cluster.md`, contrato
+  v1.10 §6.10). El certificado ya está.
 
 - ~~AIDE~~: base regenerada el 29-nov después de los despliegues del 28 y 29-nov (`sudo aideinit -y -f`); la
   verificación posterior solo muestra el movimiento normal del sistema.
