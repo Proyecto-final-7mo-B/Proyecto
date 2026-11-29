@@ -27,3 +27,8 @@ class Configuracion(BaseSettings):
     jwt_llave_privada: SecretStr
     jwt_kid: str
     zona_horaria_defecto: str = "America/Mexico_City"
+    # MongoDB del HomeLab (analítica, solo lectura). Si falta la contraseña o la llave,
+    # la API arranca igual y /admin/analitica y /laboratorio/perspectivas responden 503.
+    mongo_url: str = "mongodb://localhost:27017/"
+    mongo_api_password: SecretStr | None = None
+    analitica_hmac_key: SecretStr | None = None  # la misma del ETL: si cambia, no se encuentra nada

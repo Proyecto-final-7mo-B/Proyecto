@@ -15,7 +15,7 @@ def test_salud_ok(cliente: TestClient) -> None:
 
 
 def test_salud_sin_base_da_503(
-    servicio, servicio_habitos, servicio_registros, servicio_progreso, emisor
+    servicio, servicio_habitos, servicio_registros, servicio_progreso, servicio_analitica, emisor
 ) -> None:  # type: ignore[no-untyped-def]
     r = TestClient(
         construir_app(
@@ -23,6 +23,7 @@ def test_salud_sin_base_da_503(
             servicio_habitos,
             servicio_registros,
             servicio_progreso,
+            servicio_analitica,
             emisor,
             revisar_base=lambda: False,
         )
@@ -91,7 +92,7 @@ def test_zona_horaria_invalida_da_422(cliente: TestClient) -> None:
 
 
 def test_error_inesperado_da_500_sin_traza(
-    servicio, servicio_habitos, servicio_registros, servicio_progreso, emisor
+    servicio, servicio_habitos, servicio_registros, servicio_progreso, servicio_analitica, emisor
 ) -> None:  # type: ignore[no-untyped-def]
     def explota() -> bool:
         raise RuntimeError("detalle interno secreto")
@@ -102,6 +103,7 @@ def test_error_inesperado_da_500_sin_traza(
             servicio_habitos,
             servicio_registros,
             servicio_progreso,
+            servicio_analitica,
             emisor,
             revisar_base=explota,
         ),

@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from kaizen.dominio.excepciones import (
+    AnaliticaNoDisponible,
     CategoriaInactiva,
     ConsentimientoRequerido,
     CredencialesInvalidas,
@@ -67,6 +68,11 @@ TABLA: dict[type[KaizenError], tuple[str, int, str]] = {
         "Un hábito recomendado conserva su categoría, subcategoría y unidad",
     ),
     NombreDuplicado: ("nombre-duplicado", 409, "Ya existe una categoría con ese nombre"),
+    AnaliticaNoDisponible: (
+        "analitica-no-disponible",
+        503,
+        "La analítica no está disponible por ahora. Intenta más tarde",
+    ),
 }
 
 # Para estos tipos el texto del error (de la regla o de la base) sí ayuda al usuario

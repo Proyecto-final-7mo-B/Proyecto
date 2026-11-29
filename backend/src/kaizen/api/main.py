@@ -3,6 +3,7 @@
 Arranque local (desde backend/, con .env):  uvicorn kaizen.api.main:crear_app --factory --reload
 """
 
+import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
@@ -15,10 +16,12 @@ from kaizen.api.rutas import (
     categorias,
     fuentes,
     habitos,
+    laboratorio,
     progreso,
     registros,
     salud,
 )
+from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
@@ -27,6 +30,7 @@ from kaizen.config import Configuracion
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens
 
 PREFIJO = "/api/v1"
+log = logging.getLogger("kaizen.api")
 
 
 def construir_app(
@@ -34,30 +38,50 @@ def construir_app(
     servicio_habitos: ServicioHabitos,
     servicio_registros: ServicioRegistros,
     servicio_progreso: ServicioProgreso,
+    servicio_analitica: ServicioAnalitica,
     emisor: EmisorTokens,
     revisar_base: Callable[[], bool],
     zona_defecto: str = "America/Mexico_City",
 ) -> FastAPI:
     """Crea la app con las piezas que se le pasen (las pruebas pasan piezas falsas)."""
-    app = FastAPI(title="Kaizen API", version="1.9.0")
+    app = FastAPI(title="Kaizen API", version="1.9.1")
     app.state.servicio_auth = servicio_auth
     app.state.servicio_habitos = servicio_habitos
     app.state.servicio_registros = servicio_registros
     app.state.servicio_progreso = servicio_progreso
+    app.state.servicio_analitica = servicio_analitica
     app.state.emisor = emisor  # verifica los tokens de acceso de cada petición
     app.state.revisar_base = revisar_base
     app.state.zona_defecto = zona_defecto
     registrar_manejadores(app)
-    for modulo in (salud, auth, categorias, habitos, registros, progreso, fuentes, admin):
+    for modulo in (
+        salud,
+        auth,
+        categorias,
+        habitos,
+        registros,
+        progreso,
+        laboratorio,
+        fuentes,
+        admin,
+    ):
         app.include_router(modulo.router, prefix=PREFIJO)
     return app
 
 
 def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con la base real
-    """Fábrica para uvicorn: lee la configuración y conecta PostgreSQL y la criptografía."""
+    """Fábrica para uvicorn: conecta PostgreSQL, MongoDB y la criptografía."""
+    from kaizen.aplicacion.puertos import FuenteAnalitica
+    from kaizen.infraestructura.mongo.analitica import (
+        BASE,
+        FuenteAnaliticaMongo,
+        FuenteApagada,
+        crear_cliente,
+    )
     from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo, crear_pool
     from kaizen.infraestructura.postgres.repositorio_auth import RepositorioAuthPg
     from kaizen.infraestructura.postgres.repositorio_habitos import RepositorioHabitosPg
+    from kaizen.infraestructura.postgres.repositorio_laboratorio import RepositorioLaboratorioPg
     from kaizen.infraestructura.postgres.repositorio_progreso import RepositorioProgresoPg
     from kaizen.infraestructura.postgres.repositorio_registros import RepositorioRegistrosPg
     from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
@@ -73,11 +97,21 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         GeneradorHmac(cfg.email_hmac_key.get_secret_value()),
         emisor,
     )
+    cliente_mongo = None
+    fuente: FuenteAnalitica = FuenteApagada()
+    seudonimos = GeneradorHmac("00" * 32)  # no se usa: con FuenteApagada todo responde 503
+    if cfg.mongo_api_password is None or cfg.analitica_hmac_key is None:
+        log.warning("Falta KAIZEN_MONGO_API_PASSWORD o KAIZEN_ANALITICA_HMAC_KEY: analítica en 503")
+    else:
+        cliente_mongo = crear_cliente(cfg.mongo_url, cfg.mongo_api_password.get_secret_value())
+        fuente = FuenteAnaliticaMongo(cliente_mongo[BASE])
+        seudonimos = GeneradorHmac(cfg.analitica_hmac_key.get_secret_value())
     app = construir_app(
         servicio,
         ServicioHabitos(RepositorioHabitosPg(uow)),
         ServicioRegistros(RepositorioRegistrosPg(uow)),
         ServicioProgreso(RepositorioProgresoPg(uow)),
+        ServicioAnalitica(fuente, RepositorioLaboratorioPg(uow), seudonimos),
         emisor,
         uow.base_disponible,
         cfg.zona_horaria_defecto,
@@ -87,6 +121,8 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
     async def ciclo(_: FastAPI) -> AsyncIterator[None]:
         yield
         pool.close()
+        if cliente_mongo is not None:
+            cliente_mongo.close()
 
     app.router.lifespan_context = ciclo
     return app

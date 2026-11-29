@@ -24,11 +24,13 @@ from kaizen.aplicacion.puertos import (
     SesionGuardada,
     UsuarioActual,
 )
+from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.dominio.excepciones import (
+    AnaliticaNoDisponible,
     FechaFueraDeRango,
     HabitoArchivado,
     HabitoRecomendado,
@@ -37,6 +39,7 @@ from kaizen.dominio.excepciones import (
     RecomendacionNoDisponible,
     ValidacionError,
 )
+from kaizen.dominio.reglas.laboratorio import HabitoLaboratorio
 from kaizen.dominio.reglas.progreso import DatosProgreso
 from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
 from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
@@ -466,6 +469,39 @@ class RepoProgresoFalso:
         return self.datos_falsos
 
 
+class FuenteAnaliticaFalsa:
+    """FuenteAnalitica en memoria; con `apagada` simula el HomeLab caído."""
+
+    def __init__(self) -> None:
+        self.panel_admin: Objeto | None = None
+        self.semanales: dict[tuple[str, str], Objeto] = {}  # (usuario_sdn, semana) -> documento
+        self.apagada = False
+        self.consultas: list[tuple[str, str]] = []  # los filtros que llegaron a "MongoDB"
+
+    def _revisar(self) -> None:
+        if self.apagada:
+            raise AnaliticaNoDisponible("MongoDB no responde")
+
+    def panel(self) -> Objeto | None:
+        self._revisar()
+        return self.panel_admin
+
+    def perspectivas(self, usuario_sdn: str, semana: str) -> Objeto | None:
+        self._revisar()
+        self.consultas.append((usuario_sdn, semana))
+        return self.semanales.get((usuario_sdn, semana))
+
+
+class RepoLaboratorioFalso:
+    """Implementa RepositorioLaboratorio: los hábitos activos de cada usuario (como la RLS)."""
+
+    def __init__(self) -> None:
+        self.habitos: dict[UUID, list[HabitoLaboratorio]] = {}
+
+    def habitos_activos(self, usuario: UsuarioActual, zona: str) -> list[HabitoLaboratorio]:
+        return self.habitos.get(usuario.id, [])
+
+
 class Reloj:
     """Reloj controlable para probar el bloqueo de 15 minutos sin esperar."""
 
@@ -527,11 +563,29 @@ def servicio_progreso(repo_progreso: RepoProgresoFalso) -> ServicioProgreso:
 
 
 @pytest.fixture
+def fuente_analitica() -> FuenteAnaliticaFalsa:
+    return FuenteAnaliticaFalsa()
+
+
+@pytest.fixture
+def repo_laboratorio() -> RepoLaboratorioFalso:
+    return RepoLaboratorioFalso()
+
+
+@pytest.fixture
+def servicio_analitica(
+    fuente_analitica: FuenteAnaliticaFalsa, repo_laboratorio: RepoLaboratorioFalso, reloj: Reloj
+) -> ServicioAnalitica:
+    return ServicioAnalitica(fuente_analitica, repo_laboratorio, GeneradorHmac(HMAC_HEX), reloj)
+
+
+@pytest.fixture
 def cliente(
     servicio: ServicioAutenticacion,
     servicio_habitos: ServicioHabitos,
     servicio_registros: ServicioRegistros,
     servicio_progreso: ServicioProgreso,
+    servicio_analitica: ServicioAnalitica,
     emisor: EmisorTokens,
 ) -> TestClient:
     app = construir_app(
@@ -539,6 +593,7 @@ def cliente(
         servicio_habitos,
         servicio_registros,
         servicio_progreso,
+        servicio_analitica,
         emisor,
         revisar_base=lambda: True,
     )
