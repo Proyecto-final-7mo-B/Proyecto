@@ -1,0 +1,14 @@
+# Kaizen · ETL de analítica: 5 minutos después de encender el HomeLab y luego cada 3 horas (28-nov-2026).
+# Antes (26-nov): diario a las 09:00 UTC. Jael pidió que la analítica se actualice al prender y cada 3 horas.
+# El ETL reintenta 5 minutos mientras MongoDB y el túnel terminan de levantar; una vez al día recalcula todo el
+# historial y las demás corridas solo los últimos días (los indicadores siempre completos).
+[Unit]
+Description=Kaizen · ETL de analítica (al encender y cada 3 horas)
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=3h
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
