@@ -56,9 +56,9 @@ el archivado de WAL esperan en el primario y se ponen al día solos al encenderl
 | [13_mongodb](13_mongodb/) | Base analítica |
 | [14_monitoreo](14_monitoreo/) | Prometheus, Grafana, Blackbox y exportadores |
 | [15_plan_b](15_plan_b/) | Réplica en caliente fuera de la nube |
-| [16_cuentas_y_secretos](16_cuentas_y_secretos/) | Qué cuenta usa cada servicio y dónde vive su secreto |
 | [17_etl_analitica](17_etl_analitica/) | ETL de analítica en el HomeLab: al encender y cada 3 horas, PostgreSQL → MongoDB, Laboratorio, indicadores y gráficas |
 | [18_api_nodo1](18_api_nodo1/) | La API (FastAPI) en nodo1 detrás de Nginx: usuario `kaizen`, systemd endurecido, despliegue por commit |
+| [19_web_nodo1](19_web_nodo1/) | La app web (Flutter) en la raíz del dominio: CSP propia, COOP/COEP, direcciones sin `#`, versiones con enlace `actual` |
 
 ## Acceso rápido
 

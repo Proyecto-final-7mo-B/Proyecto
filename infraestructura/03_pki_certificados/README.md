@@ -27,12 +27,14 @@ interna se cifra con TLS **y** cada lado comprueba que el otro es quien dice ser
 | nodo1-3 `/etc/patroni/pki/` | `patroni-nodoN` | Cliente: Patroni → etcd y → otros nodos; replicación | 19-feb-2027 |
 | HomeLab `/etc/kaizen-homelab/pki/` | `homelab` | Servidor: MongoDB y Grafana | 19-feb-2027 |
 | HomeLab `/etc/kaizen-homelab/pki/` | `homelab-cliente` | Cliente: Prometheus/Blackbox → etcd y Patroni; plan B → primario | 19-feb-2027 |
-| nodo1 `/etc/kaizen/ca.crt` | (CA) | La API verifica PostgreSQL (`verify-full`) y MongoDB | — |
+| nodo1 `/etc/kaizen/patroni-cliente.crt` | `kaizen-api-patroni` | Cliente (solo `clientAuth`): la API lee `GET /cluster` de Patroni para el panel. Emitido el 29-nov; la llave se generó en nodo1 (`root:kaizen 640`) | 19-feb-2027 |
+| nodo1 `/etc/kaizen/ca.crt` | (CA) | La API verifica PostgreSQL (`verify-full`), MongoDB y Patroni | — |
 
 El certificado **público** de Internet (Let's Encrypt) es aparte: ver [08_nginx_https](../08_nginx_https/).
 
 ## Renovación
-- Prometheus vigila el vencimiento de cada certificado y alerta cuando faltan 21 días.
+- Prometheus vigila el vencimiento de cada certificado de servidor y alerta cuando faltan 21 días. Los de cliente
+  (como `kaizen-api-patroni`) no se pueden sondear: se renuevan junto con los de Patroni, en la misma fecha.
 - Antes del 16-feb-2027 (etcd) y del 19-feb-2027 (Patroni y HomeLab) hay que emitirlos de nuevo con el mismo
   procedimiento y recargar el servicio (`sudo kpatronictl reload kaizen nodoN`, `systemctl restart etcd`).
 - Antes del 18-nov-2027 hay que crear una CA nueva.

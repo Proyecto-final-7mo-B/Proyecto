@@ -25,7 +25,7 @@ límites de peticiones, y pasa `/api/` a la API, que escucha solo en `127.0.0.1:
 | `/api/v1/auth/login`, `/registro`, `/recuperar`, `/restablecer` | API | 5 por minuto (ráfaga 5) — zona `kaizen_auth` |
 | `/api/v1/auth/renovar`, `/api/v1/auth/salir` | API | 30 por minuto (ráfaga 10) — zona `kaizen_sesion`, para que varios usuarios detrás de un mismo NAT no reciban 429 |
 | `/api/` (resto) | API | 10 por segundo (ráfaga 20) — zona `kaizen_api` |
-| `/` | 404 en JSON (aquí se publicará la app web) | — |
+| `/` | **La app web** (desde el 29-nov-2026), con su propia CSP; ver [19_web_nodo1](../19_web_nodo1/) | — |
 
 **Errores en el formato de la API:** los 429 y los 502/503/504 generados por Nginx salen como
 `application/problem+json` (`demasiadas-peticiones`, `servicio-no-disponible`). Mientras la API no esté desplegada,
@@ -38,6 +38,7 @@ límites de peticiones, y pasa `/api/` a la API, que escucha solo en `127.0.0.1:
 | `/etc/nginx/conf.d/00-kaizen-global.conf` | `server_tokens off`, zonas de límite (`kaizen_auth`, `kaizen_sesion`, `kaizen_api`), formato de bitácora |
 | `/etc/nginx/sites-available/kaizen` (enlazado en `sites-enabled`) | Los dos `server` (80 y 443), cabeceras, rutas y páginas de error |
 | `/etc/nginx/kaizen-proxy.conf` | Cabeceras hacia la API (`X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`) y tiempos de espera |
+| `/etc/nginx/kaizen-web.conf` y `kaizen-web-cabeceras.conf` | La app web en `/` (29-nov): archivos, CSP de la app, caché y gzip; ver [19_web_nodo1](../19_web_nodo1/) |
 
 Fail2ban vigila la bitácora de errores de Nginx (bots y exceso de límites); ver [10_endurecimiento](../10_endurecimiento/).
 
