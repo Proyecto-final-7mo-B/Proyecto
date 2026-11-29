@@ -106,3 +106,10 @@ class HabitoRecomendado(ErrorDominio):
 
 class RecomendacionNoDisponible(ErrorDominio):
     """La recomendación no existe, está inactiva o su subcategoría se desactivó (KZ018)."""
+
+
+# ---- Servicios externos ----
+
+
+class AnaliticaNoDisponible(KaizenError):
+    """MongoDB del HomeLab no responde en 2 s o el ETL todavía no ha corrido (HTTP 503)."""

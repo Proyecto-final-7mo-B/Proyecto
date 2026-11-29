@@ -11,6 +11,7 @@ from typing import Any, Protocol
 from uuid import UUID
 
 from kaizen.dominio.excepciones import KaizenError
+from kaizen.dominio.reglas.laboratorio import HabitoLaboratorio
 from kaizen.dominio.reglas.progreso import DatosProgreso
 from kaizen.infraestructura.seguridad.tokens import ParTokens
 
@@ -240,3 +241,22 @@ class RepositorioProgreso(Protocol):
     def datos(
         self, usuario: UsuarioActual, zona: str, desde: date, hasta: date
     ) -> DatosProgreso: ...
+
+
+# ---------------------------------------------------------------- analítica (§6.8 y §6.10)
+
+
+class FuenteAnalitica(Protocol):
+    """Lo que la API lee de MongoDB (solo lectura). Si no responde: AnaliticaNoDisponible."""
+
+    def panel(self) -> Objeto | None: ...
+
+    def perspectivas(self, usuario_sdn: str, semana: str) -> Objeto | None: ...
+
+
+class RepositorioLaboratorio(Protocol):
+    def habitos_activos(self, usuario: UsuarioActual, zona: str) -> list[HabitoLaboratorio]: ...
+
+
+class Seudonimizador(Protocol):
+    def usuario(self, usuario_id: UUID) -> str: ...
