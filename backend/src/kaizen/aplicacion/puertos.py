@@ -117,6 +117,7 @@ class UsuarioActual:
     id: UUID
     region: str
     rol: str
+    sesion: UUID | None = None  # claim sid: la fila de `sesion` del par de tokens actual
 
 
 @dataclass(frozen=True, slots=True)
@@ -369,3 +370,58 @@ class Cifrador(Protocol):
     def cifrar(self, mensaje: str, capsula_id: UUID) -> bytes: ...
 
     def descifrar(self, blob: bytes, capsula_id: UUID) -> str: ...
+
+
+# ---------------------------------------------------------------- Logros (§6.13)
+
+
+class RepositorioLogros(Protocol):
+    def logros(self, usuario: UsuarioActual, zona: str) -> list[Objeto]:
+        """Los 10 logros del catálogo en su orden, obtenidos o no, con su progreso."""
+        ...
+
+
+# ---------------------------------------------------------------- Cuenta (§6.2, ARCO)
+
+
+@dataclass(frozen=True, slots=True)
+class Credenciales:
+    """Lo necesario para confirmar la contraseña actual (y contar el intento para el bloqueo)."""
+
+    email: str
+    password_hash: str
+    intentos_fallidos: int
+    bloqueado_hasta: datetime | None
+
+
+class RepositorioCuenta(Protocol):
+    def cuenta(self, usuario: UsuarioActual, zona: str) -> Objeto | None: ...
+
+    def cambiar_nombre(self, usuario: UsuarioActual, zona: str, nombre: str) -> None: ...
+
+    def credenciales(self, usuario: UsuarioActual) -> Credenciales | None: ...
+
+    def registrar_fallo(
+        self,
+        usuario: UsuarioActual,
+        intentos: int,
+        bloqueado_hasta: datetime | None,
+        accion: str,
+        ip: str | None,
+    ) -> None: ...
+
+    def cambiar_contrasena(self, usuario: UsuarioActual, password_hash: str, ip: str | None) -> int:
+        """Guarda el hash y revoca las sesiones de las DEMÁS familias. Regresa cuántas revocó."""
+        ...
+
+    def consentir_senales(self, usuario: UsuarioActual, zona: str) -> None: ...
+
+    def retirar_senales(self, usuario: UsuarioActual, zona: str) -> int:
+        """CALL sp_retirar_consentimiento_senales: borra las señales y regresa cuántas."""
+        ...
+
+    def exportar(self, usuario: UsuarioActual, zona: str) -> Objeto:
+        """Todos los datos del usuario. Las cápsulas abiertas traen `mensaje_cifrado`."""
+        ...
+
+    def eliminar(self, usuario: UsuarioActual, ip: str | None) -> None: ...

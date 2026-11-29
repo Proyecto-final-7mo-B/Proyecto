@@ -16,10 +16,12 @@ from kaizen.api.rutas import (
     auth,
     capsulas,
     categorias,
+    cuenta,
     escalera,
     fuentes,
     habitos,
     laboratorio,
+    logros,
     progreso,
     registros,
     salud,
@@ -28,8 +30,10 @@ from kaizen.api.rutas import (
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.capsulas import ServicioCapsulas
+from kaizen.aplicacion.servicios.cuenta import ServicioCuenta
 from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
+from kaizen.aplicacion.servicios.logros import ServicioLogros
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.aplicacion.servicios.senales import ServicioSenales
@@ -52,6 +56,8 @@ class Servicios:
     escalera: ServicioEscalera
     senales: ServicioSenales
     capsulas: ServicioCapsulas
+    logros: ServicioLogros
+    cuenta: ServicioCuenta
 
 
 def construir_app(
@@ -61,7 +67,7 @@ def construir_app(
     zona_defecto: str = "America/Mexico_City",
 ) -> FastAPI:
     """Crea la app con las piezas que se le pasen (las pruebas pasan piezas falsas)."""
-    app = FastAPI(title="Kaizen API", version="1.12.0")
+    app = FastAPI(title="Kaizen API", version="1.14.0")
     for campo in fields(servicios):  # app.state.servicio_auth, app.state.servicio_habitos, …
         setattr(app.state, f"servicio_{campo.name}", getattr(servicios, campo.name))
     app.state.emisor = emisor  # verifica los tokens de acceso de cada petición
@@ -71,6 +77,7 @@ def construir_app(
     for modulo in (
         salud,
         auth,
+        cuenta,
         categorias,
         habitos,
         escalera,
@@ -78,6 +85,7 @@ def construir_app(
         progreso,
         senales,
         capsulas,
+        logros,
         laboratorio,
         fuentes,
         admin,
@@ -99,9 +107,11 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
     from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo, crear_pool
     from kaizen.infraestructura.postgres.repositorio_auth import RepositorioAuthPg
     from kaizen.infraestructura.postgres.repositorio_capsulas import RepositorioCapsulasPg
+    from kaizen.infraestructura.postgres.repositorio_cuenta import RepositorioCuentaPg
     from kaizen.infraestructura.postgres.repositorio_escalera import RepositorioEscaleraPg
     from kaizen.infraestructura.postgres.repositorio_habitos import RepositorioHabitosPg
     from kaizen.infraestructura.postgres.repositorio_laboratorio import RepositorioLaboratorioPg
+    from kaizen.infraestructura.postgres.repositorio_logros import RepositorioLogrosPg
     from kaizen.infraestructura.postgres.repositorio_progreso import RepositorioProgresoPg
     from kaizen.infraestructura.postgres.repositorio_registros import RepositorioRegistrosPg
     from kaizen.infraestructura.postgres.repositorio_senales import RepositorioSenalesPg
@@ -137,6 +147,7 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         cliente_mongo = crear_cliente(cfg.mongo_url, cfg.mongo_api_password.get_secret_value())
         fuente = FuenteAnaliticaMongo(cliente_mongo[BASE])
         seudonimos = GeneradorHmac(cfg.analitica_hmac_key.get_secret_value())
+    cifrador = CifradorCapsulas.desde_hex(cfg.capsula_key_v1.get_secret_value())
     servicios = Servicios(
         auth=servicio,
         habitos=ServicioHabitos(RepositorioHabitosPg(uow)),
@@ -145,10 +156,9 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         analitica=ServicioAnalitica(fuente, RepositorioLaboratorioPg(uow), seudonimos),
         escalera=ServicioEscalera(RepositorioEscaleraPg(uow)),
         senales=ServicioSenales(RepositorioSenalesPg(uow)),
-        capsulas=ServicioCapsulas(
-            RepositorioCapsulasPg(uow),
-            CifradorCapsulas.desde_hex(cfg.capsula_key_v1.get_secret_value()),
-        ),
+        capsulas=ServicioCapsulas(RepositorioCapsulasPg(uow), cifrador),
+        logros=ServicioLogros(RepositorioLogrosPg(uow)),
+        cuenta=ServicioCuenta(RepositorioCuentaPg(uow), HasherContrasenas(), cifrador),
     )
     app = construir_app(
         servicios,
