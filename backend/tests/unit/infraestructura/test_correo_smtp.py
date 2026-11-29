@@ -1,17 +1,22 @@
-"""Envío por SMTP sin servidor: se reemplaza smtplib por uno falso que anota lo que pasa."""
+"""Envío por SMTP sin servidor: se reemplaza smtplib por uno falso que anota lo que pasa.
+
+Usa los fixtures `repo` y `emisor` de tests/conftest.py, pero no importa nada de ese archivo:
+con el conftest del ETL (tests/unit/etl) el nombre "conftest" ya no es único.
+"""
 
 from email.message import EmailMessage
 from typing import Any
 
 import pytest
 
-from conftest import HMAC_HEX, RepoFalso
 from kaizen.aplicacion.servicios import autenticacion
 from kaizen.infraestructura.correo import smtp as modulo
 from kaizen.infraestructura.correo.smtp import EnviadorSmtp
 from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
 from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens
+
+HMAC_HEX = "11" * 32  # la misma llave de prueba que tests/conftest.py
 
 
 class SmtpFalso:
@@ -68,7 +73,7 @@ def test_ssl_usa_certificado_verificado() -> None:
 
 
 def test_sin_enviador_configurado_no_falla(
-    caplog: pytest.LogCaptureFixture, repo: RepoFalso, emisor: EmisorTokens
+    caplog: pytest.LogCaptureFixture, repo: Any, emisor: EmisorTokens
 ) -> None:
     servicio = autenticacion.ServicioAutenticacion(
         repo, HasherContrasenas(), GeneradorHmac(HMAC_HEX), emisor
@@ -78,7 +83,7 @@ def test_sin_enviador_configurado_no_falla(
     assert "No hay servidor de correo" in caplog.text
 
 
-def test_enlace_con_parametros_previos(repo: RepoFalso, emisor: EmisorTokens) -> None:
+def test_enlace_con_parametros_previos(repo: Any, emisor: EmisorTokens) -> None:
     repo.agregar("demo@kaizen.test")
     servicio = autenticacion.ServicioAutenticacion(
         repo,
