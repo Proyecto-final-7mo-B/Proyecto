@@ -45,8 +45,8 @@ def test_actualizar_rechaza_campos_no_editables_aunque_no_pase_por_la_api() -> N
     s = ServicioHabitos(RepoHabitosFalso())  # reloj real
     yo = UsuarioActual(uuid.uuid4(), "MX-NORTE", "usuario")
     with pytest.raises(ValidacionError) as error:
-        s.actualizar(yo, MX, uuid.uuid4(), {"meta": 99})
-    assert error.value.campo == "meta"
+        s.actualizar(yo, MX, uuid.uuid4(), {"categoria_id": uuid.uuid4()})
+    assert error.value.campo == "categoria_id"
 
 
 def test_admin_exige_rol_aunque_no_pase_por_la_api() -> None:

@@ -9,6 +9,7 @@ from datetime import date
 from uuid import UUID
 
 from kaizen.aplicacion.puertos import (
+    DeshacerRegistro,
     NuevoRegistro,
     Objeto,
     RepositorioRegistros,
@@ -28,10 +29,20 @@ class ServicioRegistros:
         return self._repo.registrar(usuario, zona, registro)
 
     def registrar_lote(
-        self, usuario: UsuarioActual, zona: str, registros: list[NuevoRegistro]
+        self, usuario: UsuarioActual, zona: str, registros: list[NuevoRegistro | DeshacerRegistro]
     ) -> list[ResultadoRegistro]:
-        """La cola sin conexión: cada check-in se acepta o se rechaza por separado."""
+        """La cola sin conexión: cada elemento se acepta o se rechaza por separado."""
         return self._repo.registrar_lote(usuario, zona, registros)
+
+    def deshacer(
+        self, usuario: UsuarioActual, zona: str, habito_id: UUID, registro_id: UUID
+    ) -> Objeto:
+        """Desmarcar (v1.9): borra el check-in y el día vuelve a estar pendiente.
+
+        Idempotente: si ya no existe, también responde con la racha vigente.
+        """
+        racha = self._repo.deshacer(usuario, zona, habito_id, registro_id)
+        return {"id": registro_id, "racha_actual": racha}
 
     def historial(
         self, usuario: UsuarioActual, zona: str, habito_id: UUID, desde: date, hasta: date

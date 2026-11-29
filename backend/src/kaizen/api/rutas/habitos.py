@@ -7,9 +7,9 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 
-from kaizen.api.dependencias import servicio_habitos, usuario_actual, zona_horaria
+from kaizen.api.dependencias import ip_cliente, servicio_habitos, usuario_actual, zona_horaria
 from kaizen.api.esquemas.habitos import (
     CambiosHabito,
     DiasProtegidos,
@@ -83,8 +83,24 @@ def actualizar(
     zona: ZonaHoraria,
     servicio: Servicio,
 ) -> Objeto:
-    """Cambia nombre, subcategoría (con unidad), prioridad, intención, Escalera o archiva."""
+    """Cambia nombre, meta, frecuencia, subcategoría (con unidad), prioridad, intención, etc.
+
+    En un hábito recomendado, la subcategoría y la unidad no cambian (409 habito-recomendado).
+    """
     return servicio.actualizar(usuario, zona, habito_id, cambios.model_dump(exclude_unset=True))
+
+
+@router.delete("/{habito_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar(
+    habito_id: UUID,
+    usuario: Usuario,
+    zona: ZonaHoraria,
+    servicio: Servicio,
+    ip: Annotated[str | None, Depends(ip_cliente)],
+) -> Response:
+    """Elimina el hábito con su historial (v1.9). Los logros ganados se quedan."""
+    servicio.eliminar(usuario, zona, habito_id, ip)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/{habito_id}/protegidos", response_model=DiasProtegidos)

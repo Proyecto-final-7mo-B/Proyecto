@@ -174,6 +174,10 @@ class RepositorioHabitos(Protocol):
 
     def fuentes(self, zona: str) -> list[Objeto]: ...
 
+    def eliminar(
+        self, usuario: UsuarioActual, zona: str, habito_id: UUID, ip: str | None
+    ) -> None: ...
+
     def guardar_recomendacion(
         self, admin: UsuarioActual, zona: str, datos: Recomendacion, ip: str | None
     ) -> Objeto: ...
@@ -195,6 +199,15 @@ class NuevoRegistro:
 
 
 @dataclass(frozen=True, slots=True)
+class DeshacerRegistro:
+    """Deshacer un check-in (v1.9): se borra y el día vuelve a estar pendiente."""
+
+    id: UUID
+    habito_id: UUID
+    fecha: date
+
+
+@dataclass(frozen=True, slots=True)
 class ResultadoRegistro:
     """Resultado de un elemento del lote: la racha nueva, o el error por el que se rechazó."""
 
@@ -207,8 +220,12 @@ class RepositorioRegistros(Protocol):
     def registrar(self, usuario: UsuarioActual, zona: str, registro: NuevoRegistro) -> Objeto: ...
 
     def registrar_lote(
-        self, usuario: UsuarioActual, zona: str, registros: list[NuevoRegistro]
+        self, usuario: UsuarioActual, zona: str, registros: list[NuevoRegistro | DeshacerRegistro]
     ) -> list[ResultadoRegistro]: ...
+
+    def deshacer(
+        self, usuario: UsuarioActual, zona: str, habito_id: UUID, registro_id: UUID
+    ) -> int: ...
 
     def historial(
         self, usuario: UsuarioActual, zona: str, habito_id: UUID, desde: date, hasta: date

@@ -152,14 +152,15 @@ def test_patch_cambia_prioridad_y_archiva(cliente: TestClient, cabeceras: dict[s
     assert len(cliente.get(URL, params={"archivados": True}, headers=cabeceras).json()) == 1
 
 
-def test_patch_no_acepta_meta_frecuencia_ni_categoria(
+def test_patch_no_acepta_categoria_ni_campos_raros(
     cliente: TestClient, cabeceras: dict[str, str]
 ) -> None:
     h = crear(cliente, cabeceras)
     for cambio in (
-        {"meta": 10},
-        {"frecuencia": {"tipo": "diaria"}},
-        {"categoria_id": str(uuid.uuid4())},
+        {"categoria_id": str(uuid.uuid4())},  # la categoría sigue a la subcategoría
+        {"meta": 0},
+        {"frecuencia": {"tipo": "diaria", "veces_semana": 3}},  # incoherente
+        {"meta": None},
     ):
         r = cliente.patch(f"{URL}/{h['id']}", json=cambio, headers=cabeceras)
         assert r.status_code == 422, cambio

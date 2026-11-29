@@ -14,6 +14,7 @@ from kaizen.api.main import construir_app
 from kaizen.aplicacion.puertos import (
     ConsultaEvaluacion,
     CuentaLogin,
+    DeshacerRegistro,
     HabitoDesdeRecomendacion,
     NuevoHabito,
     NuevoRegistro,
@@ -29,6 +30,7 @@ from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.dominio.excepciones import (
     FechaFueraDeRango,
     HabitoArchivado,
+    HabitoRecomendado,
     KaizenError,
     NoEncontrado,
     RecomendacionNoDisponible,
@@ -294,8 +296,30 @@ class RepoHabitosFalso:
         dueno, h = self.habitos.get(habito_id, (None, {}))
         if dueno != usuario.id:
             return False
-        h.update({k: v for k, v in cambios.items() if k != "subcategoria_id"})
+        if h.get("recomendacion_id") and {"subcategoria_id", "unidad"} & set(cambios):
+            raise HabitoRecomendado("Un hábito recomendado conserva su subcategoría y unidad")
+        if "meta" in cambios:  # como sp_cambiar_meta: valida el rango y abre un nivel nuevo
+            if not 1 <= cambios["meta"] <= 1440:
+                raise ValidacionError("La meta debe estar entre 1 y 1440 min", campo="meta")
+            if float(cambios["meta"]) != h["meta"]:
+                h["meta"], h["nivel"] = float(cambios["meta"]), h["nivel"] + 1
+        if "frecuencia" in cambios:
+            f = cambios["frecuencia"]
+            h["frecuencia"] = {
+                "tipo": f["tipo"],
+                "dias_semana": f.get("dias_semana"),
+                "veces_semana": f.get("veces_semana"),
+            }
+        h.update(
+            {k: v for k, v in cambios.items() if k not in ("subcategoria_id", "meta", "frecuencia")}
+        )
         return True
+
+    def eliminar(self, usuario: UsuarioActual, zona: str, habito_id: UUID, ip: str | None) -> None:
+        dueno, _ = self.habitos.get(habito_id, (None, {}))
+        if dueno != usuario.id:
+            raise NoEncontrado("Hábito no encontrado")
+        del self.habitos[habito_id]
 
     def recomendados(self, zona: str, incluir_inactivas: bool = False) -> list[Objeto]:
         filas = sorted(self.recomendaciones.values(), key=lambda r: (r["orden"], r["nombre"]))
@@ -385,15 +409,33 @@ class RepoRegistrosFalso:
     def registrar(self, usuario: UsuarioActual, zona: str, registro: NuevoRegistro) -> Objeto:
         return self._un_checkin(usuario, registro)
 
+    def _racha(self, habito_id: UUID) -> int:
+        return sum(
+            1 for x in self.registros.values() if x["habito_id"] == habito_id and x["cumplido"]
+        )
+
+    def deshacer(
+        self, usuario: UsuarioActual, zona: str, habito_id: UUID, registro_id: UUID
+    ) -> int:
+        dueno, _ = self._habitos.habitos.get(habito_id, (None, {}))
+        if dueno != usuario.id:
+            raise NoEncontrado("Hábito no encontrado")
+        for clave, x in list(self.registros.items()):
+            if x["id"] == registro_id and x["habito_id"] == habito_id:
+                del self.registros[clave]
+        return self._racha(habito_id)
+
     def registrar_lote(
-        self, usuario: UsuarioActual, zona: str, registros: list[NuevoRegistro]
+        self, usuario: UsuarioActual, zona: str, registros: list[NuevoRegistro | DeshacerRegistro]
     ) -> list[ResultadoRegistro]:
         resultados = []
         for r in registros:
             try:
-                resultados.append(
-                    ResultadoRegistro(r.id, self._un_checkin(usuario, r)["racha_actual"])
-                )
+                if isinstance(r, DeshacerRegistro):
+                    racha = self.deshacer(usuario, zona, r.habito_id, r.id)
+                else:
+                    racha = self._un_checkin(usuario, r)["racha_actual"]
+                resultados.append(ResultadoRegistro(r.id, racha))
             except KaizenError as error:
                 resultados.append(ResultadoRegistro(r.id, error=error))
         return resultados

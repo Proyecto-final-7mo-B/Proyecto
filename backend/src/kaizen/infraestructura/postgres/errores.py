@@ -13,6 +13,7 @@ from kaizen.dominio.excepciones import (
     CuentaSuspendida,
     FechaFueraDeRango,
     HabitoArchivado,
+    HabitoRecomendado,
     KaizenError,
     NoEncontrado,
     NombreDuplicado,
@@ -40,6 +41,7 @@ TABLA: dict[str, type[KaizenError]] = {
     "KZ016": UnidadNoPermitida,
     "KZ017": SubcategoriaInactiva,
     "KZ018": RecomendacionNoDisponible,
+    "KZ019": HabitoRecomendado,
 }
 
 # Errores de validación: KZ011 (regla de la base) y 23514 (CHECK de una columna)

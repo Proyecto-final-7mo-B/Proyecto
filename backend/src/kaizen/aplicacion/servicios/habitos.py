@@ -38,9 +38,19 @@ def validar_rango(desde: date, hasta: date) -> None:
         raise ValidacionError(f"El rango es de máximo {MAX_DIAS_RANGO} días", campo="hasta")
 
 
-# Campos que acepta PATCH /habitos/{id}. meta, frecuencia y categoria_id NO (contrato §6.4).
+# Campos que acepta PATCH /habitos/{id} (v1.9, §6.4). categoria_id no: sigue a la subcategoría.
 EDITABLES = frozenset(
-    {"nombre", "subcategoria_id", "unidad", "prioridad", "intencion", "escalera_activa", "activo"}
+    {
+        "nombre",
+        "subcategoria_id",
+        "unidad",
+        "prioridad",
+        "intencion",
+        "escalera_activa",
+        "activo",
+        "meta",  # v1.9: la base abre un nivel nuevo (sp_cambiar_meta)
+        "frecuencia",  # v1.9: la base recalcula la racha
+    }
 )
 
 
@@ -108,6 +118,10 @@ class ServicioHabitos:
         if cambios and not self._repo.actualizar(usuario, zona, habito_id, cambios):
             raise NoEncontrado("Hábito no encontrado")
         return self.obtener(usuario, zona, habito_id)
+
+    def eliminar(self, usuario: UsuarioActual, zona: str, habito_id: UUID, ip: str | None) -> None:
+        """Borra el hábito y en cascada su historial (v1.9). Los logros ganados se quedan."""
+        self._repo.eliminar(usuario, zona, habito_id, ip)
 
     # ------------------------------------------------------------- v1.7
 
