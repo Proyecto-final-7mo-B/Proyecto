@@ -27,6 +27,7 @@ del 23-nov-2026.
 | `07_rls.sql` | Row-Level Security: cada transacción de la API solo ve las filas del usuario fijado |
 | `90_pruebas.sql` | 62 pruebas automáticas (se ejecutan con los roles reales) |
 | `91_carga_demo.sql` | Datos sintéticos para demostración (**no** se aplica en producción) |
+| `pruebas_deshacer_eliminar_editar.sql` | 33 pruebas del 28-nov: deshacer (incluido el caso real: "desmarcar" con `cumplido=false` gastaba el protector), reenvío idempotente, eliminar con cascada y bitácora, KZ019 en recomendados, meta a mano (rango, niveles, sugerencia expirada), frecuencia (racha recalculada), permisos. Se revierten |
 | `run_pruebas.sh` | Recrea la base de prueba, aplica 01-07 y corre `90_pruebas.sql` |
 
 ## `cambios/`: cambios posteriores
@@ -39,6 +40,10 @@ del 23-nov-2026.
 | 27-nov-2026 | `2026-11-27_evidencia_cientifica_revertir.sql` | Reversión del anterior (vuelve al estado del 23-nov) |
 | 27-nov-2026 | `2026-11-27_recomendaciones.sql` | Revisión de Jael de la app: `fuente_cientifica` (las 53 fuentes de la investigación, para "Acerca de Kaizen"); `habito_recomendado` (100 hábitos saludables, 20 por categoría, meta en el óptimo, momento sugerido; id = md5 de su clave) y `v_habito_recomendado`; `habito.recomendacion_id` con el trigger `trg_habito_0_recomendacion` (copia los datos de la recomendación); "Plan si-entonces" ya no se otorga por la intención que trae una recomendación; `fn_dias_protegidos` (escudo del calendario); `sp_admin_guardar_recomendacion`; código `KZ018`. Aplicado en el clúster el 27-nov |
 | 27-nov-2026 | `2026-11-27_recomendaciones_revertir.sql` | Reversión del anterior (los hábitos creados desde una recomendación se conservan como personalizados) |
+| 28-nov-2026 | `2026-11-28_deshacer_eliminar_editar.sql` | Pruebas de Jael con la app contra nodo1 (contrato v1.9): `sp_deshacer_checkin` (desmarcar borra el check-in y el día vuelve a estar pendiente; antes `cumplido=false` gastaba el protector o rompía la racha); `sp_eliminar_habito` (reemplaza a archivar; cascada y bitácora; los logros se quedan); `sp_cambiar_meta` (meta editable a mano: abre o corrige el nivel de hoy, valida el rango, expira la sugerencia); frecuencia editable (la racha se recalcula, `trg_habito_frecuencia`); en los hábitos recomendados la subcategoría y la unidad son fijas (`trg_habito_00_recomendado_fijo`, código `KZ019`). Aplicado en el clúster el 28-nov |
+| 28-nov-2026 | `2026-11-28_deshacer_eliminar_editar_revertir.sql` | Reversión del anterior (los niveles abiertos a mano y los hábitos borrados no se recuperan: para eso, el respaldo previo) |
+| 29-nov-2026 | `2026-11-29_fuentes_laboratorio.sql` | Las 5 fuentes del Laboratorio (F54–F58, documento 09 de la investigación) en `fuente_cientifica`, con el tema nuevo `laboratorio`: la tabla queda con las 58 de `fuentes.md`. Aplicado en el clúster el 29-nov (respaldo previo de la tabla en nodo2: `/var/lib/postgresql/respaldos_logicos/fuente_cientifica_antes-laboratorio_20261129.dump`) |
+| 29-nov-2026 | `2026-11-29_fuentes_laboratorio_revertir.sql` | Reversión del anterior (borra F54–F58 y quita el tema) |
 
 | Archivo | Uso |
 |---|---|
@@ -46,7 +51,8 @@ del 23-nov-2026.
 | `pruebas_evidencia.sql` | 81 pruebas de los cambios del 27-nov (zonas, Escalera v2, protector, cápsulas, logros, administración, permisos). Se revierten; pasan también sobre los datos sintéticos |
 | `demo_zona_horaria.sql` | Demuestra por qué la API debe fijar `set_config('TimeZone', …)`: entre las 18:00 y las 23:59 de México la fecha UTC ya es "mañana" y las rachas se ven rotas. Se revierte |
 | `pruebas_recomendaciones.sql` | 46 pruebas de las recomendaciones, las fuentes y los días protegidos (catálogo, zonas en el óptimo, crear desde una recomendación con el rol de la API, KZ018, días protegidos igual que `fn_rachas`, RLS, administración, permisos). Se revierten |
-| `run_pruebas.sh` | Corre `../sql/run_pruebas.sh`; aplica los cambios del 23-nov y `pruebas_ajustes.sql`; aplica los del 27-nov y `pruebas_evidencia.sql`; aplica las recomendaciones y `pruebas_recomendaciones.sql` |
+| `pruebas_fuentes_laboratorio.sql` | 10 pruebas de las fuentes del Laboratorio: 58 fuentes, F54–F58 con su tema, texto sin Markdown, `fn_fuentes_validas`, tema inválido rechazado, permisos de la API. Se revierten |
+| `run_pruebas.sh` | Corre `../sql/run_pruebas.sh`; aplica los cambios del 23-nov y `pruebas_ajustes.sql`; aplica los del 27-nov y `pruebas_evidencia.sql`; aplica las recomendaciones y `pruebas_recomendaciones.sql`; aplica los cambios del 28-nov y `pruebas_deshacer_eliminar_editar.sql`; aplica los del 29-nov y `pruebas_fuentes_laboratorio.sql` |
 
 Cada cambio nuevo de estructura se agrega aquí como `AAAA-MM-DD_descripcion.sql` (en una transacción, idempotente
 si se puede), con sus pruebas, y va en su propio PR.
@@ -66,10 +72,12 @@ psql -U postgres -c "CREATE ROLE kaizen_owner LOGIN"      # una sola vez
 export PGHOST=/ruta/al/socket PGPORT=5432
 
 ./sql/run_pruebas.sh          # solo el esquema original    → 62 OK, 0 FALLA
-./cambios/run_pruebas.sh      # esquema original + cambios  → 62 OK + 40 OK + 81 OK + 46 OK
+./cambios/run_pruebas.sh      # esquema original + cambios  → 62 + 40 + 81 + 46 + 33 + 10 = 272 OK
 ```
 
-Comprobado el 27-nov-2026 en PostgreSQL 18.6: 62/62, 40/40, 81/81 y 46/46 (229 en total); las recomendaciones también
+Comprobado el 29-nov-2026 en PostgreSQL 16.16 (contenedor desechable, igual que el CI): 272 OK, 0 FALLA; el cambio del
+29-nov se revirtió y se volvió a aplicar dos veces sin duplicar, y sus 10 pruebas pasaron también en el clúster.
+Antes, el 28-nov-2026 en PostgreSQL 18.6: 62/62, 40/40, 81/81, 46/46 y 33/33 (262 en total; las 33 nuevas también en el clúster); las recomendaciones también
 se revirtieron y se volvieron a aplicar. La migración del 27-nov también se probó sobre
 la carga sintética completa (aplicar, revertir y volver a aplicar).
 
