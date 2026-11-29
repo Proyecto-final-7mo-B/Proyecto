@@ -308,3 +308,18 @@ class RepositorioEscalera(Protocol):
         ...
 
     def escalera(self, usuario: UsuarioActual, zona: str, habito_id: UUID) -> Objeto | None: ...
+
+
+# ---------------------------------------------------------------- Señales (§6.8)
+
+
+class RepositorioSenales(Protocol):
+    def guardar(
+        self, usuario: UsuarioActual, zona: str, fecha: date, animo: int, energia: int
+    ) -> Objeto:
+        """Reemplaza la del mismo día. Sin consentimiento (KZ008) -> ConsentimientoRequerido."""
+        ...
+
+    def consultar(
+        self, usuario: UsuarioActual, zona: str, desde: date, hasta: date
+    ) -> list[Objeto]: ...

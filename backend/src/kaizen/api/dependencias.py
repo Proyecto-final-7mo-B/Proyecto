@@ -15,6 +15,7 @@ from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
+from kaizen.aplicacion.servicios.senales import ServicioSenales
 from kaizen.dominio.excepciones import TokenInvalido, ValidacionError
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens
 
@@ -70,6 +71,11 @@ def servicio_analitica(request: Request) -> ServicioAnalitica:
 
 def servicio_escalera(request: Request) -> ServicioEscalera:
     servicio: ServicioEscalera = request.app.state.servicio_escalera
+    return servicio
+
+
+def servicio_senales(request: Request) -> ServicioSenales:
+    servicio: ServicioSenales = request.app.state.servicio_senales
     return servicio
 
 

@@ -22,6 +22,7 @@ from kaizen.api.rutas import (
     progreso,
     registros,
     salud,
+    senales,
 )
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
@@ -29,6 +30,7 @@ from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
+from kaizen.aplicacion.servicios.senales import ServicioSenales
 from kaizen.config import Configuracion
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens
 
@@ -46,6 +48,7 @@ class Servicios:
     progreso: ServicioProgreso
     analitica: ServicioAnalitica
     escalera: ServicioEscalera
+    senales: ServicioSenales
 
 
 def construir_app(
@@ -55,7 +58,7 @@ def construir_app(
     zona_defecto: str = "America/Mexico_City",
 ) -> FastAPI:
     """Crea la app con las piezas que se le pasen (las pruebas pasan piezas falsas)."""
-    app = FastAPI(title="Kaizen API", version="1.10.0")
+    app = FastAPI(title="Kaizen API", version="1.11.0")
     for campo in fields(servicios):  # app.state.servicio_auth, app.state.servicio_habitos, …
         setattr(app.state, f"servicio_{campo.name}", getattr(servicios, campo.name))
     app.state.emisor = emisor  # verifica los tokens de acceso de cada petición
@@ -70,6 +73,7 @@ def construir_app(
         escalera,
         registros,
         progreso,
+        senales,
         laboratorio,
         fuentes,
         admin,
@@ -95,6 +99,7 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
     from kaizen.infraestructura.postgres.repositorio_laboratorio import RepositorioLaboratorioPg
     from kaizen.infraestructura.postgres.repositorio_progreso import RepositorioProgresoPg
     from kaizen.infraestructura.postgres.repositorio_registros import RepositorioRegistrosPg
+    from kaizen.infraestructura.postgres.repositorio_senales import RepositorioSenalesPg
     from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
     from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
 
@@ -133,6 +138,7 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         progreso=ServicioProgreso(RepositorioProgresoPg(uow)),
         analitica=ServicioAnalitica(fuente, RepositorioLaboratorioPg(uow), seudonimos),
         escalera=ServicioEscalera(RepositorioEscaleraPg(uow)),
+        senales=ServicioSenales(RepositorioSenalesPg(uow)),
     )
     app = construir_app(
         servicios,

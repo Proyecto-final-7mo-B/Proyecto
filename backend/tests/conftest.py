@@ -32,8 +32,10 @@ from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
+from kaizen.aplicacion.servicios.senales import ServicioSenales
 from kaizen.dominio.excepciones import (
     AnaliticaNoDisponible,
+    ConsentimientoRequerido,
     EnlaceInvalido,
     FechaFueraDeRango,
     HabitoArchivado,
@@ -645,6 +647,32 @@ class RepoEscaleraFalso:
         return self.escaleras.get((usuario.id, habito_id))
 
 
+class RepoSenalesFalso:
+    """Implementa RepositorioSenales en memoria: una señal por usuario y día, y el trigger T8."""
+
+    def __init__(self) -> None:
+        self.senales: dict[tuple[UUID, date], Objeto] = {}
+        self.con_consentimiento: set[UUID] = set()
+
+    def guardar(
+        self, usuario: UsuarioActual, zona: str, fecha: date, animo: int, energia: int
+    ) -> Objeto:
+        if usuario.id not in self.con_consentimiento:
+            raise ConsentimientoRequerido("Sin consentimiento de señales")  # KZ008
+        senal = {"fecha": fecha, "animo": animo, "energia": energia}
+        self.senales[(usuario.id, fecha)] = senal
+        return senal
+
+    def consultar(
+        self, usuario: UsuarioActual, zona: str, desde: date, hasta: date
+    ) -> list[Objeto]:
+        return [
+            s
+            for (dueno, fecha), s in sorted(self.senales.items(), key=lambda par: par[0][1])
+            if dueno == usuario.id and desde <= fecha <= hasta
+        ]
+
+
 class Reloj:
     """Reloj controlable para probar el bloqueo de 15 minutos sin esperar."""
 
@@ -743,6 +771,11 @@ def repo_escalera() -> RepoEscaleraFalso:
 
 
 @pytest.fixture
+def repo_senales() -> RepoSenalesFalso:
+    return RepoSenalesFalso()
+
+
+@pytest.fixture
 def servicios(
     servicio: ServicioAutenticacion,
     servicio_habitos: ServicioHabitos,
@@ -750,6 +783,8 @@ def servicios(
     servicio_progreso: ServicioProgreso,
     servicio_analitica: ServicioAnalitica,
     repo_escalera: RepoEscaleraFalso,
+    repo_senales: RepoSenalesFalso,
+    reloj: Reloj,
 ) -> Servicios:
     return Servicios(
         auth=servicio,
@@ -758,6 +793,7 @@ def servicios(
         progreso=servicio_progreso,
         analitica=servicio_analitica,
         escalera=ServicioEscalera(repo_escalera),
+        senales=ServicioSenales(repo_senales, reloj),
     )
 
 
