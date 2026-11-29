@@ -3,7 +3,8 @@
 from fastapi.testclient import TestClient
 
 from conftest import CLAVE, RepoFalso
-from kaizen.api.main import construir_app
+from kaizen.api.main import Servicios, construir_app
+from kaizen.infraestructura.seguridad.tokens import EmisorTokens
 
 URL = "/api/v1/auth/login"
 
@@ -14,16 +15,10 @@ def test_salud_ok(cliente: TestClient) -> None:
     assert r.json() == {"estado": "ok", "base_de_datos": "ok"}
 
 
-def test_salud_sin_base_da_503(
-    servicio, servicio_habitos, servicio_registros, servicio_progreso, servicio_analitica, emisor
-) -> None:  # type: ignore[no-untyped-def]
+def test_salud_sin_base_da_503(servicios: Servicios, emisor: EmisorTokens) -> None:
     r = TestClient(
         construir_app(
-            servicio,
-            servicio_habitos,
-            servicio_registros,
-            servicio_progreso,
-            servicio_analitica,
+            servicios,
             emisor,
             revisar_base=lambda: False,
         )
@@ -91,19 +86,13 @@ def test_zona_horaria_invalida_da_422(cliente: TestClient) -> None:
     assert r.json()["errores"][0]["campo"] == "X-Zona-Horaria"
 
 
-def test_error_inesperado_da_500_sin_traza(
-    servicio, servicio_habitos, servicio_registros, servicio_progreso, servicio_analitica, emisor
-) -> None:  # type: ignore[no-untyped-def]
+def test_error_inesperado_da_500_sin_traza(servicios: Servicios, emisor: EmisorTokens) -> None:
     def explota() -> bool:
         raise RuntimeError("detalle interno secreto")
 
     c = TestClient(
         construir_app(
-            servicio,
-            servicio_habitos,
-            servicio_registros,
-            servicio_progreso,
-            servicio_analitica,
+            servicios,
             emisor,
             revisar_base=explota,
         ),

@@ -28,6 +28,7 @@ from kaizen.dominio.excepciones import (
     RegistroRechazado,
     RolInsuficiente,
     SubcategoriaInactiva,
+    SugerenciaResuelta,
     TokenInvalido,
     TokenReutilizado,
     UnidadNoPermitida,
@@ -66,6 +67,7 @@ TABLA: dict[type[KaizenError], tuple[str, int, str]] = {
     NoEncontrado: ("no-encontrado", 404, "No encontrado"),
     OperacionNoPermitida: ("operacion-no-permitida", 409, "Operación no permitida"),
     HabitoArchivado: ("habito-archivado", 409, "El hábito está archivado"),
+    SugerenciaResuelta: ("sugerencia-resuelta", 409, "Esa sugerencia ya se resolvió"),
     HabitoRecomendado: (
         "habito-recomendado",
         409,

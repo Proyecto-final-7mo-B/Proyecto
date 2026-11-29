@@ -80,6 +80,10 @@ class OperacionNoPermitida(ErrorDominio):
     """La regla del negocio no deja hacer el cambio (KZ006)."""
 
 
+class SugerenciaResuelta(ErrorDominio):
+    """La sugerencia de la Escalera ya se aceptó, rechazó o expiró (HTTP 409, KZ005)."""
+
+
 class HabitoArchivado(ErrorDominio):
     """El hábito está archivado (KZ007)."""
 

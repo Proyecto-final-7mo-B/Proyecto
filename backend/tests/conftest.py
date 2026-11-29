@@ -11,7 +11,7 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from kaizen.api.main import construir_app
+from kaizen.api.main import Servicios, construir_app
 from kaizen.aplicacion.puertos import (
     ConsultaEvaluacion,
     CuentaLogin,
@@ -28,6 +28,7 @@ from kaizen.aplicacion.puertos import (
 )
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
+from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
@@ -42,6 +43,7 @@ from kaizen.dominio.excepciones import (
     RecomendacionNoDisponible,
     RegionInvalida,
     RegistroRechazado,
+    SugerenciaResuelta,
     ValidacionError,
 )
 from kaizen.dominio.reglas.laboratorio import HabitoLaboratorio
@@ -585,6 +587,64 @@ class RepoLaboratorioFalso:
         return self.habitos.get(usuario.id, [])
 
 
+class RepoEscaleraFalso:
+    """Implementa RepositorioEscalera en memoria, con las reglas de sp_responder_sugerencia."""
+
+    def __init__(self) -> None:
+        self.sugerencias_por_id: dict[UUID, dict[str, Any]] = {}
+        self.duenos: dict[UUID, UUID] = {}  # sugerencia -> usuario (lo que revisa la RLS)
+        self.niveles: dict[UUID, int] = {}  # habito -> nivel vigente
+        self.escaleras: dict[tuple[UUID, UUID], Objeto] = {}  # (usuario, hábito) -> respuesta
+
+    def agregar(self, usuario_id: UUID, **cambios: Any) -> dict[str, Any]:
+        habito_id = cambios.pop("habito_id", uuid.uuid4())
+        s = {
+            "id": uuid.uuid4(),
+            "habito_id": habito_id,
+            "habito_nombre": "Leer",
+            "tipo": "subir",
+            "motivo": "cumplimiento_alto",
+            "meta_actual": 15.0,
+            "meta_propuesta": 17.0,
+            "cumplimiento_14d": 92.86,
+            "cita": "Bavishi 2016",
+            "estado": "pendiente",
+            "creada_en": datetime(2026, 11, 29, 9, tzinfo=UTC),
+            "resuelta_en": None,
+        } | cambios
+        self.sugerencias_por_id[s["id"]] = s
+        self.duenos[s["id"]] = usuario_id
+        self.niveles.setdefault(habito_id, 3)
+        return s
+
+    def sugerencias(self, usuario: UsuarioActual, zona: str) -> list[Objeto]:
+        return [
+            s
+            for i, s in self.sugerencias_por_id.items()
+            if self.duenos[i] == usuario.id and s["estado"] == "pendiente"
+        ]
+
+    def responder(
+        self, usuario: UsuarioActual, zona: str, sugerencia_id: UUID, aceptar: bool
+    ) -> Objeto:
+        s = self.sugerencias_por_id.get(sugerencia_id)
+        if s is None or self.duenos[sugerencia_id] != usuario.id:
+            raise NoEncontrado("Sugerencia no encontrada")  # KZ004
+        if s["estado"] != "pendiente":
+            raise SugerenciaResuelta("La sugerencia ya fue resuelta")  # KZ005
+        s["estado"] = "aceptada" if aceptar else "rechazada"
+        s["resuelta_en"] = datetime.now(UTC)
+        if not aceptar:
+            return {"estado": "rechazada", "nivel": None, "meta_nueva": None}
+        nivel = self.niveles[s["habito_id"]]
+        nivel = nivel + 1 if s["tipo"] == "subir" else max(nivel - 1, 1)
+        self.niveles[s["habito_id"]] = nivel
+        return {"estado": "aceptada", "nivel": nivel, "meta_nueva": s["meta_propuesta"]}
+
+    def escalera(self, usuario: UsuarioActual, zona: str, habito_id: UUID) -> Objeto | None:
+        return self.escaleras.get((usuario.id, habito_id))
+
+
 class Reloj:
     """Reloj controlable para probar el bloqueo de 15 minutos sin esperar."""
 
@@ -678,24 +738,32 @@ def servicio_analitica(
 
 
 @pytest.fixture
-def cliente(
+def repo_escalera() -> RepoEscaleraFalso:
+    return RepoEscaleraFalso()
+
+
+@pytest.fixture
+def servicios(
     servicio: ServicioAutenticacion,
     servicio_habitos: ServicioHabitos,
     servicio_registros: ServicioRegistros,
     servicio_progreso: ServicioProgreso,
     servicio_analitica: ServicioAnalitica,
-    emisor: EmisorTokens,
-) -> TestClient:
-    app = construir_app(
-        servicio,
-        servicio_habitos,
-        servicio_registros,
-        servicio_progreso,
-        servicio_analitica,
-        emisor,
-        revisar_base=lambda: True,
+    repo_escalera: RepoEscaleraFalso,
+) -> Servicios:
+    return Servicios(
+        auth=servicio,
+        habitos=servicio_habitos,
+        registros=servicio_registros,
+        progreso=servicio_progreso,
+        analitica=servicio_analitica,
+        escalera=ServicioEscalera(repo_escalera),
     )
-    return TestClient(app)
+
+
+@pytest.fixture
+def cliente(servicios: Servicios, emisor: EmisorTokens) -> TestClient:
+    return TestClient(construir_app(servicios, emisor, revisar_base=lambda: True))
 
 
 @pytest.fixture
