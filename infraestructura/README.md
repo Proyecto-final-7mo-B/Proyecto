@@ -14,21 +14,21 @@ cómo está configurada y cómo se comprueba que funciona.
      │  nodo1                       nodo2                   nodo3             
      │  Nginx (HTTPS) · Suricata   PostgreSQL 16            PostgreSQL 16  │
      │  PostgreSQL 16 · Patroni    Patroni · etcd           Patroni · etcd    │
-     │  etcd · API (por desplegar)                                            │
+     │  etcd · API (FastAPI)                                                 │
      └───────────▲─────────────────────────▲─────────────────────▲───────────┘
                  └────────            WireGuard    ───────────────┘
                  │                                               │
    Laptop de administración                          HomeLab / Nodo L 
-   (solo SSH)                                     Podman: MongoDB, Prometheus, Grafana,
+   (solo SSH)                                     Podman: MongoDB, ETL, Prometheus, Grafana,
                                                   réplica del plan B · respaldos · bitácoras
 ```
 
 | Equipo | Sistema | Recursos | Qué corre |
 |---|---|---|---|
-| nodo1 | Ubuntu 24.04 (Azure) | 2 vCPU, 3.8 GB RAM, 29 GB | WireGuard, etcd, Patroni + PostgreSQL 16, Nginx, Suricata. Aquí correrán la API y sus tareas programadas |
+| nodo1 | Ubuntu 24.04 (Azure) | 2 vCPU, 3.8 GB RAM, 29 GB | WireGuard, etcd, Patroni + PostgreSQL 16, Nginx, Suricata y la **API** (desde el 28-nov). Aquí correrán sus tareas programadas |
 | nodo2 | Ubuntu 24.04 (Azure) | 2 vCPU, 3.8 GB RAM | WireGuard, etcd, Patroni + PostgreSQL 16 |
 | nodo3 | Ubuntu 24.04 (Azure) | 2 vCPU, 3.8 GB RAM | WireGuard, etcd, Patroni + PostgreSQL 16 |
-| HomeLab | Fedora 44, SELinux Enforcing | Pentium J3710 (sin AVX), 3.7 GB, 929 GB | WireGuard, Podman (MongoDB, monitoreo, plan B), repositorio de respaldos, receptor de bitácoras |
+| HomeLab | Fedora 44, SELinux Enforcing | Pentium J3710 (sin AVX), 3.7 GB, 929 GB | WireGuard, Podman (MongoDB, ETL de analítica, monitoreo, plan B), repositorio de respaldos, receptor de bitácoras |
 | Laptop | Fedora 44 | — | Solo administración por SSH; guarda la CA cifrada |
 
 **Primario de PostgreSQL:** cambia con los failovers. Al 24-nov-2026 es **nodo2**; se decidió que no esté en nodo1,
@@ -57,6 +57,8 @@ el archivado de WAL esperan en el primario y se ponen al día solos al encenderl
 | [14_monitoreo](14_monitoreo/) | Prometheus, Grafana, Blackbox y exportadores |
 | [15_plan_b](15_plan_b/) | Réplica en caliente fuera de la nube |
 | [16_cuentas_y_secretos](16_cuentas_y_secretos/) | Qué cuenta usa cada servicio y dónde vive su secreto |
+| [17_etl_analitica](17_etl_analitica/) | ETL de analítica en el HomeLab: al encender y cada 3 horas, PostgreSQL → MongoDB, Laboratorio, indicadores y gráficas |
+| [18_api_nodo1](18_api_nodo1/) | La API (FastAPI) en nodo1 detrás de Nginx: usuario `kaizen`, systemd endurecido, despliegue por commit |
 
 ## Acceso rápido
 
