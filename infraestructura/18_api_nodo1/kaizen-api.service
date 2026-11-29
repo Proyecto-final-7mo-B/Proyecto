@@ -1,0 +1,49 @@
+# Kaizen · API (FastAPI con uvicorn) en nodo1, detrás de Nginx (que publica /api/ por HTTPS).
+# Escucha SOLO en 127.0.0.1:8000. 2 procesos × pool de 10 conexiones = 20 (el rol kaizen_api admite 40).
+# Instalado el 28-nov-2026. IA: asistido (Claude). Revisión: Jael Contreras.
+[Unit]
+Description=Kaizen · API (FastAPI) en 127.0.0.1:8000
+Documentation=file:///opt/kaizen/api/LEEME.md
+Wants=network-online.target
+After=network-online.target wg-quick@wg0.service patroni.service
+
+[Service]
+Type=simple
+User=kaizen
+Group=kaizen
+# Secretos y conexión: los lee systemd como root; el proceso no puede leer el archivo
+EnvironmentFile=/etc/kaizen/api.env
+WorkingDirectory=/opt/kaizen/api
+ExecStart=/opt/kaizen/api/venv/bin/uvicorn kaizen.api.main:crear_app --factory \
+    --host 127.0.0.1 --port 8000 --workers 2 \
+    --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header --no-access-log
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+
+# Endurecimiento: sin privilegios, sistema de archivos de solo lectura, sin acceso a /home ni a dispositivos
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+UMask=0077
+MemoryMax=1G
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target
