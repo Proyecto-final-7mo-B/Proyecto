@@ -3,56 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../../routing/rutas.dart';
-import '../core/adaptativo/breakpoints.dart';
-import '../core/tema/medidas.dart';
-import '../core/widgets/encabezado_pantalla.dart';
 import '../core/widgets/estados.dart';
-import '../core/widgets/tarjeta_kaizen.dart';
 
-/// Pantallas provisionales (desde el Paso 3): cada ruta existe y muestra su título y en qué paso llega su contenido.
-/// Cada paso siguiente reemplaza la suya (Hoy en el 6, Hábitos en el 7…). Esta carpeta desaparece en el Paso 14.
-class PantallaProvisional extends StatelessWidget {
-  const PantallaProvisional({
-    required this.titulo,
-    required this.paso,
-    this.detalle,
-    this.acciones = const [],
-    super.key,
-  });
-
-  final String titulo;
-  final int paso;
-
-  /// Dato de la ruta, p. ej., el id del hábito.
-  final String? detalle;
-  final List<Widget> acciones;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final compacto = TamanoPantalla.de(context) == TamanoPantalla.compacto;
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: anchoMaximoContenido),
-        child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: compacto ? 20 : 32, vertical: 28),
-          children: [
-            EncabezadoPantalla(titulo: titulo, subtitulo: detalle),
-            const SizedBox(height: KaizenMedidas.e24),
-            TarjetaKaizen(
-              child: EstadoVacio(
-                icono: Icons.construction_outlined,
-                titulo: t.llegaEnPaso(paso),
-                accion: acciones.isEmpty ? null : Wrap(spacing: 12, runSpacing: 12, children: acciones),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// Las pantallas provisionales del Paso 3 ("llega en el paso N") ya no existen: la última (Admin) se reemplazó en el
+// Paso 17. Aquí queda solo la de una ruta que no existe.
 
 /// Ruta que no existe.
 class PantallaNoEncontrada extends StatelessWidget {

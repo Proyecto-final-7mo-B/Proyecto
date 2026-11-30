@@ -90,3 +90,4 @@ flutter build windows                             # en la máquina Windows
 | 13a · Ajustes de las pruebas con nodo1 (desmarcar = deshacer, editar meta y frecuencia, eliminar) | [13a_ajustes_v1_9.md](modulos/13a_ajustes_v1_9.md) |
 | 15 · Progreso y Mi semana | [15_progreso.md](modulos/15_progreso.md) |
 | 16 · Cuenta: Perfil y Privacidad (derechos ARCO) | [16_cuenta.md](modulos/16_cuenta.md) |
+| 17 · Panel de administración e indicadores I1–I8 | [17_admin.md](modulos/17_admin.md) |

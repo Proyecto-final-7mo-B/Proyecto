@@ -102,12 +102,26 @@ class BarraSuperior extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: KaizenMedidas.e16),
-                  FilledButton.icon(
-                    onPressed: () => onElegir(Rutas.nuevoHabito),
-                    style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                    icon: const Icon(KaizenIconos.agregar),
-                    label: Text(t.nuevoHabito),
-                  ),
+                  // Con Admin (9 secciones) no cabe todo a 1440 px: el botón queda solo con su ícono (Paso 17).
+                  if (destinos.length > 8)
+                    IconButton.filled(
+                      key: const ValueKey('nuevo-habito-compacto'),
+                      tooltip: t.nuevoHabito,
+                      onPressed: () => onElegir(Rutas.nuevoHabito),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        backgroundColor: KaizenColores.marino800,
+                        foregroundColor: Colors.white,
+                      ),
+                      icon: const Icon(KaizenIconos.agregar),
+                    )
+                  else
+                    FilledButton.icon(
+                      onPressed: () => onElegir(Rutas.nuevoHabito),
+                      style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                      icon: const Icon(KaizenIconos.agregar),
+                      label: Text(t.nuevoHabito),
+                    ),
                   if (usuario != null) ...[
                     const SizedBox(width: KaizenMedidas.e24),
                     AvatarUsuario(

@@ -3989,5 +3989,466 @@
   "cuentaEliminarHecho": "Tu cuenta se eliminó. Gracias por usar Kaizen.",
   "@cuentaEliminarHecho": {
     "description": "Paso 16 · Cuenta"
+  },
+  "adminSubtitulo": "Métricas globales y gestión",
+  "@adminSubtitulo": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminVerIndicadores": "Ver indicadores",
+  "@adminVerIndicadores": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminKpiUsuariosActivos": "Usuarios activos",
+  "@adminKpiUsuariosActivos": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminKpiCumplimiento": "Cumplimiento global",
+  "@adminKpiCumplimiento": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminKpiNodos": "Nodos en línea",
+  "@adminKpiNodos": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminKpiNodosValor": "{en} de {total}",
+  "@adminKpiNodosValor": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "en": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminKpiCategorias": "Categorías activas",
+  "@adminKpiCategorias": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSinDato": "—",
+  "@adminSinDato": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSinAnalitica": "La analítica del HomeLab no respondió: las cifras que salen de ella se ven como «—».",
+  "@adminSinAnalitica": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminUsuarios": "Usuarios",
+  "@adminUsuarios": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminCorreosEnmascarados": "Correos enmascarados",
+  "@adminCorreosEnmascarados": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminColCorreo": "Correo",
+  "@adminColCorreo": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminColNombre": "Nombre",
+  "@adminColNombre": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminColRegion": "Región",
+  "@adminColRegion": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminColRol": "Rol",
+  "@adminColRol": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminColEstado": "Estado",
+  "@adminColEstado": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminColAccion": "Acción",
+  "@adminColAccion": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminRolUsuario": "Usuario",
+  "@adminRolUsuario": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminRolAdmin": "Admin",
+  "@adminRolAdmin": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminActivo": "Activo",
+  "@adminActivo": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSuspendido": "Suspendido",
+  "@adminSuspendido": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSuspender": "Suspender",
+  "@adminSuspender": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminReactivar": "Reactivar",
+  "@adminReactivar": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminTodasRegiones": "Todas las regiones",
+  "@adminTodasRegiones": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminEstadoTodos": "Todos",
+  "@adminEstadoTodos": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminEstadoActivos": "Activos",
+  "@adminEstadoActivos": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminEstadoSuspendidos": "Suspendidos",
+  "@adminEstadoSuspendidos": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminBuscarCorreo": "Correo exacto",
+  "@adminBuscarCorreo": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminBuscarAyuda": "Solo el correo completo.",
+  "@adminBuscarAyuda": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminBuscar": "Buscar",
+  "@adminBuscar": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminLimpiar": "Limpiar",
+  "@adminLimpiar": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSinUsuarios": "No hay usuarios con ese filtro.",
+  "@adminSinUsuarios": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminPaginacion": "{desde}–{hasta} de {total}",
+  "@adminPaginacion": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "desde": {
+        "type": "int"
+      },
+      "hasta": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPaginaAnterior": "Página anterior",
+  "@adminPaginaAnterior": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminPaginaSiguiente": "Página siguiente",
+  "@adminPaginaSiguiente": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSuspenderTitulo": "Suspender a {correo}",
+  "@adminSuspenderTitulo": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "correo": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSuspenderTexto": "No podrá entrar ni renovar su sesión; sus sesiones abiertas se cierran. Sus datos no se borran y puedes reactivarla después.",
+  "@adminSuspenderTexto": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminMotivo": "Motivo",
+  "@adminMotivo": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminMotivoAyuda": "De 3 a 200 caracteres. Queda en la bitácora.",
+  "@adminMotivoAyuda": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSuspendidoAviso": "{correo} quedó suspendido.",
+  "@adminSuspendidoAviso": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "correo": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReactivarTitulo": "¿Reactivar a {correo}?",
+  "@adminReactivarTitulo": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "correo": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReactivarTexto": "Podrá volver a entrar a Kaizen.",
+  "@adminReactivarTexto": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminReactivadoAviso": "{correo} se reactivó.",
+  "@adminReactivadoAviso": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "correo": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoSeSuspendeAdmin": "Un administrador no se puede suspender desde el panel.",
+  "@adminNoSeSuspendeAdmin": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminPorRegion": "Usuarios activos por región",
+  "@adminPorRegion": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminPorRegionVacio": "Sin datos de la analítica.",
+  "@adminPorRegionVacio": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminCluster": "Estado del clúster",
+  "@adminCluster": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminRolPrimario": "primario",
+  "@adminRolPrimario": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminRolSincrona": "réplica síncrona",
+  "@adminRolSincrona": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminRolReplica": "réplica asíncrona",
+  "@adminRolReplica": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminNodoEnLinea": "En línea",
+  "@adminNodoEnLinea": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminNodoAlDia": "Al día",
+  "@adminNodoAlDia": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminNodoRetraso": "{kb} KB atrás",
+  "@adminNodoRetraso": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNodoCaido": "Fuera de línea",
+  "@adminNodoCaido": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminClusterConsultado": "Consultado a las {hora}",
+  "@adminClusterConsultado": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "adminCatalogo": "Catálogo de categorías",
+  "@adminCatalogo": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminNuevaCategoria": "Nueva categoría",
+  "@adminNuevaCategoria": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminNombreCategoria": "Nombre de la categoría",
+  "@adminNombreCategoria": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminNombreCategoriaAyuda": "De 2 a 40 caracteres.",
+  "@adminNombreCategoriaAyuda": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminCrear": "Crear",
+  "@adminCrear": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminGuardar": "Guardar",
+  "@adminGuardar": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminCategoriaCreada": "Categoría «{nombre}» creada.",
+  "@adminCategoriaCreada": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      }
+    }
+  },
+  "adminCategoriaGuardada": "Cambios guardados.",
+  "@adminCategoriaGuardada": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminInactiva": "inactiva",
+  "@adminInactiva": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminCategoriaActiva": "Categoría activa",
+  "@adminCategoriaActiva": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminCategoriaActivaAyuda": "Si la desactivas, nadie puede crear hábitos nuevos en ella; los que ya existen siguen.",
+  "@adminCategoriaActivaAyuda": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSubcategorias": "Subcategorías",
+  "@adminSubcategorias": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminSinSubcategorias": "Sin subcategorías.",
+  "@adminSinSubcategorias": {
+    "description": "Paso 17 · Admin"
+  },
+  "adminEditarCategoria": "Editar «{nombre}»",
+  "@adminEditarCategoria": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "nombre": {
+        "type": "String"
+      }
+    }
+  },
+  "indicadoresSubtitulo": "Datos agregados y seudonimizados",
+  "@indicadoresSubtitulo": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresSinteticos": "Datos sintéticos",
+  "@indicadoresSinteticos": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresGenerado": "Actualizado {fecha}",
+  "@indicadoresGenerado": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "indicadoresProxima": "Próxima corrida {fecha}",
+  "@indicadoresProxima": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "indicadoresEtl": "ETL {version} · {segundos} s",
+  "@indicadoresEtl": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "segundos": {
+        "type": "String"
+      }
+    }
+  },
+  "indicadoresSinDatos": "Sin datos suficientes todavía.",
+  "@indicadoresSinDatos": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresNoDisponible": "La analítica no está disponible ahora (el HomeLab o MongoDB no responden). Intenta más tarde.",
+  "@indicadoresNoDisponible": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresAntes": "Antes",
+  "@indicadoresAntes": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresDespues": "Después",
+  "@indicadoresDespues": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresConCapsula": "Con cápsula",
+  "@indicadoresConCapsula": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresSinCapsula": "Sin cápsula",
+  "@indicadoresSinCapsula": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresDiario": "Diario",
+  "@indicadoresDiario": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresSemanal": "Promedio de 7 días",
+  "@indicadoresSemanal": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresAnimo": "Ánimo",
+  "@indicadoresAnimo": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresEnergia": "Energía",
+  "@indicadoresEnergia": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresZonaBajo": "Baja",
+  "@indicadoresZonaBajo": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresZonaOptimo": "En el óptimo",
+  "@indicadoresZonaOptimo": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresZonaAlto": "Alta",
+  "@indicadoresZonaAlto": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresZonaExcesivo": "Excesiva",
+  "@indicadoresZonaExcesivo": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresZonaSinReferencia": "Sin referencia",
+  "@indicadoresZonaSinReferencia": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresAsociacion": "Asociación, no causa.",
+  "@indicadoresAsociacion": {
+    "description": "Paso 17 · Admin"
+  },
+  "indicadoresPeriodo": "{desde} al {hasta}",
+  "@indicadoresPeriodo": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "desde": {
+        "type": "String"
+      },
+      "hasta": {
+        "type": "String"
+      }
+    }
+  },
+  "indicadoresDescripcion": "{titulo}: {resumen}",
+  "@indicadoresDescripcion": {
+    "description": "Paso 17 · Admin",
+    "placeholders": {
+      "titulo": {
+        "type": "String"
+      },
+      "resumen": {
+        "type": "String"
+      }
+    }
   }
 }

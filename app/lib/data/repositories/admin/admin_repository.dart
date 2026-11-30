@@ -1,4 +1,5 @@
 import '../../../domain/models/admin.dart';
+import '../../../domain/models/analitica.dart';
 import '../../../domain/models/categoria.dart';
 import '../../../utils/result.dart';
 
@@ -22,6 +23,14 @@ abstract interface class AdminRepository {
   /// `PATCH /admin/categorias/{id}`.
   Future<Result<Categoria>> actualizarCategoria(String id, {String? nombre, bool? activa});
 
-  /// `GET /admin/indicadores/{I1…I6}`.
-  Future<Result<Indicador>> indicador(String codigo);
+  /// `PATCH /admin/subcategorias/{id}`: activar o desactivar una subcategoría (o renombrarla).
+  Future<Result<Subcategoria>> actualizarSubcategoria(String id, {String? nombre, bool? activa});
+
+  /// `GET /admin/analitica` (v1.8): resumen, indicadores I1–I8 y la última corrida del ETL. 503
+  /// `analitica-no-disponible` si MongoDB no responde o el ETL aún no ha corrido.
+  Future<Result<PanelAnalitica>> analitica();
+
+  /// `GET /admin/cluster` (v1.10): el estado de Patroni, sin IPs. 503 `servicio-no-disponible` mientras no se pueda
+  /// consultar: el panel oculta la tarjeta.
+  Future<Result<EstadoCluster>> cluster();
 }
