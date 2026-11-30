@@ -88,6 +88,7 @@ TABLA: dict[type[KaizenError], tuple[str, int, str]] = {
 # Para estos tipos el texto del error (de la regla o de la base) sí ayuda al usuario
 CON_DETALLE = (
     FechaFueraDeRango,
+    NombreDuplicado,  # dice si es una categoría o una subcategoría
     UnidadNoPermitida,
     SubcategoriaInactiva,
     CategoriaInactiva,

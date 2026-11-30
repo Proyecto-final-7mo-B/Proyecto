@@ -463,3 +463,45 @@ class RepositorioAdmin(Protocol):
     def metricas_region(self, admin: UsuarioActual) -> list[Objeto]: ...
 
     def categorias_activas(self, admin: UsuarioActual) -> int: ...
+
+    # ---- catálogo: categorías, subcategorías y referencias científicas
+
+    def catalogo(self, admin: UsuarioActual) -> list[Objeto]:
+        """El árbol de /categorias con `activa`, incluidas las inactivas."""
+        ...
+
+    def crear_categoria(self, admin: UsuarioActual, nombre: str, ip: str | None) -> Objeto: ...
+
+    def actualizar_categoria(
+        self,
+        admin: UsuarioActual,
+        categoria_id: UUID,
+        nombre: str | None,
+        activa: bool | None,
+        ip: str | None,
+    ) -> Objeto: ...
+
+    def crear_subcategoria(
+        self,
+        admin: UsuarioActual,
+        categoria_id: UUID,
+        nombre: str,
+        sentido: str,
+        unidades: list[str],
+        ip: str | None,
+    ) -> Objeto: ...
+
+    def actualizar_subcategoria(
+        self,
+        admin: UsuarioActual,
+        subcategoria_id: UUID,
+        nombre: str | None,
+        activa: bool | None,
+        ip: str | None,
+    ) -> Objeto: ...
+
+    def guardar_referencia(
+        self, admin: UsuarioActual, subcategoria_id: UUID, referencia: Objeto, ip: str | None
+    ) -> Objeto:
+        """Alta o cambio (una por subcategoría). Subcategoría inexistente -> NoEncontrado."""
+        ...
