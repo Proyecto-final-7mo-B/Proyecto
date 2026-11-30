@@ -91,7 +91,7 @@ void main() {
 
     testWidgets('teléfono: se abre desde Perfil y desde "Último logro" en Hoy', (tester) async {
       await montarApp(tester, ubicacion: Rutas.perfil);
-      await tocar(tester, find.text('Logros'));
+      await tocarEnPerfil(tester, 'entrada-logros');
       expect(find.byType(PantallaLogros), findsOneWidget);
 
       await montarApp(tester);

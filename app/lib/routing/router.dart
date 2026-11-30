@@ -14,6 +14,8 @@ import '../ui/habitos/widgets/pantalla_formulario_habito.dart';
 import '../ui/habitos/widgets/pantalla_habitos.dart';
 import '../ui/habitos/widgets/pantalla_recomendados.dart';
 import '../ui/capsulas/widgets/pantalla_capsulas.dart';
+import '../ui/cuenta/widgets/pantalla_perfil.dart';
+import '../ui/cuenta/widgets/pantalla_privacidad.dart';
 import '../ui/escalera/widgets/pantalla_escalera.dart';
 import '../ui/laboratorio/widgets/pantalla_laboratorio.dart';
 import '../ui/progreso/widgets/pantalla_mi_semana.dart';
@@ -171,13 +173,14 @@ GoRouter crearRouter({
           ),
           GoRoute(
             path: Rutas.perfil,
-            pageBuilder: provisional(
-              (t) => t.tituloPerfil,
-              13,
-              acciones: () => const [BotonLogros(), BotonNotificaciones(), BotonCerrarSesion()],
-            ),
+            pageBuilder: (context, estado) =>
+                NoTransitionPage<void>(key: estado.pageKey, child: const PantallaPerfil()),
             routes: [
-              GoRoute(path: 'privacidad', pageBuilder: provisional((t) => t.tituloPrivacidad, 13)),
+              GoRoute(
+                path: 'privacidad',
+                pageBuilder: (context, estado) =>
+                    NoTransitionPage<void>(key: estado.pageKey, child: const PantallaPrivacidad()),
+              ),
               GoRoute(
                 path: 'notificaciones',
                 pageBuilder: (context, estado) =>

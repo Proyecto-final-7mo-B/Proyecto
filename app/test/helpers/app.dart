@@ -79,3 +79,12 @@ Future<void> entrarCon(
   await tester.tap(find.text('Iniciar sesión'));
   await tester.pumpAndSettle();
 }
+
+/// En Perfil (Paso 16), baja hasta [clave] y la toca.
+Future<void> tocarEnPerfil(WidgetTester tester, String clave) async {
+  final lista = find.descendant(of: find.byKey(const ValueKey('lista-perfil')), matching: find.byType(Scrollable));
+  await tester.scrollUntilVisible(find.byKey(ValueKey(clave)), 200, scrollable: lista.first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey(clave)));
+  await tester.pumpAndSettle();
+}

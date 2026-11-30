@@ -52,6 +52,16 @@ class GestorTokens {
     }
   }
 
+  /// Cambia el nombre del usuario guardado (Perfil, Paso 16), para que al abrir sin red se vea el nuevo.
+  Future<void> cambiarNombreGuardado(String nombre) async {
+    final u = await usuarioGuardado();
+    if (u == null) {
+      return;
+    }
+    final nuevo = UsuarioToken(id: u.id, nombre: nombre, rol: u.rol, region: u.region);
+    await _almacen.escribir(claveUsuario, jsonEncode(nuevo.toJson()));
+  }
+
   Future<void> borrar() async {
     _acceso = null;
     await _almacen.borrar(claveRenovacion);

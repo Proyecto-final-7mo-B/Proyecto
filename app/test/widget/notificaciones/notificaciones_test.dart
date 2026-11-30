@@ -67,7 +67,7 @@ void main() {
 
     testWidgets('se abre desde Perfil y muestra cada sección', (tester) async {
       await montarApp(tester, ubicacion: Rutas.perfil);
-      await tocar(tester, find.text('Notificaciones'));
+      await tocarEnPerfil(tester, 'entrada-avisos');
       expect(find.byType(PantallaNotificaciones), findsOneWidget);
       expect(find.text('Tus avisos viven en este dispositivo'), findsOneWidget);
       expect(find.text('Mis avisos'), findsOneWidget);
