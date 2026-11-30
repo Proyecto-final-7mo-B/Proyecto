@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kaizen/app.dart';
 import 'package:kaizen/config/dependencias.dart';
 import 'package:kaizen/config/entorno.dart';
 import 'package:kaizen/data/fake/datos_demo.dart';
+import 'package:kaizen/routing/rutas.dart';
 import 'package:kaizen/ui/admin/widgets/pantalla_indicadores.dart';
 import 'package:kaizen/ui/admin/widgets/pantalla_panel_admin.dart';
 import 'package:kaizen/ui/core/widgets/campo_validado.dart';
 import 'package:kaizen/ui/hoy/widgets/pantalla_hoy.dart';
 
-/// Flujo del Paso 17 en la app real (escritorio): entrar como admin → Admin en el riel → suspender a un usuario con
+/// Flujo del Paso 17 en la app real (escritorio): entrar como admin → el panel → suspender a un usuario con
 /// motivo → verlo con el filtro "Suspendidos" → reactivarlo → crear una categoría → los indicadores I1–I8.
 /// `flutter test integration_test/admin_test.dart -d linux`
 void main() {
@@ -23,9 +25,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> bajarA(WidgetTester tester, String lista, Finder f) async {
+  /// Desplaza la lista hasta [f]: hacia abajo, o hacia arriba con [arriba] (la lista solo construye lo que está cerca
+  /// de la vista: en una ventana baja, lo que quedó arriba ya no existe hasta que se regresa).
+  Future<void> bajarA(WidgetTester tester, String lista, Finder f, {bool arriba = false}) async {
     final s = find.descendant(of: find.byKey(ValueKey(lista)), matching: find.byType(Scrollable));
-    await tester.scrollUntilVisible(f, 200, scrollable: s.first);
+    await tester.scrollUntilVisible(f, arriba ? -200 : 200, scrollable: s.first);
     await tester.pumpAndSettle();
   }
 
@@ -43,7 +47,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 1. Entrar como admin y abrir Admin desde el riel.
+    // 1. Entrar como admin y abrir el panel. Se va con el router y no tocando "Admin" en el riel: en una ventana baja
+    //    el riel no construye su última sección hasta que se desplaza, y en una angosta solo muestra íconos.
     final campos = find.descendant(of: find.byType(CampoValidado), matching: find.byType(TextField));
     await tester.enterText(campos.at(0), 'admin@kaizen.test');
     await tester.enterText(campos.at(1), DatosDemo.contrasenaDemo);
@@ -51,7 +56,8 @@ void main() {
     for (var i = 0; i < 50 && find.byType(PantallaHoy).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tocar(tester, find.text('Admin'));
+    GoRouter.of(tester.element(find.byType(PantallaHoy))).go(Rutas.admin);
+    await tester.pumpAndSettle();
     expect(find.byType(PantallaPanelAdmin), findsOneWidget);
     expect(find.text('542'), findsOneWidget);
 
@@ -78,7 +84,7 @@ void main() {
     expect(datos.categorias.any((c) => c.nombre == 'Música'), isTrue);
 
     // 5. Los indicadores.
-    await bajarA(tester, 'lista-panel-admin', find.byKey(const ValueKey('boton-ver-indicadores')));
+    await bajarA(tester, 'lista-panel-admin', find.byKey(const ValueKey('boton-ver-indicadores')), arriba: true);
     await tocar(tester, find.byKey(const ValueKey('boton-ver-indicadores')));
     expect(find.byType(PantallaIndicadores), findsOneWidget);
     expect(find.byKey(const ValueKey('indicador-I1')), findsOneWidget);

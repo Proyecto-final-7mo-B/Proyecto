@@ -2,3 +2,5 @@
 tags:
   golden:
     description: "Comparación de imágenes de los componentes del sistema de diseño"
+  api:
+    description: "La app contra la API real levantada en local (Paso 18). Necesita KAIZEN_API_URL; no corre sola"
