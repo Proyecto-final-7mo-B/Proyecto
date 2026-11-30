@@ -36,8 +36,19 @@ class RegistrosRepositoryFake implements RegistrosRepository {
     return ResultadoCheckin(id: r.id, rachaActual: racha.actual);
   }
 
+  /// Como `sp_deshacer_checkin`: borra el check-in (si sigue ahí) y recalcula la racha; no gasta el protector.
+  ResultadoCheckin _deshacer(NuevoRegistro r) {
+    final h = _datos.habitoPropio(r.habitoId);
+    final dias = _datos.registros[h.id];
+    dias?.removeWhere((_, x) => x.id == r.id);
+    return ResultadoCheckin(id: r.id, rachaActual: _datos.racha(h).actual);
+  }
+
   @override
   Future<Result<ResultadoCheckin>> registrar(NuevoRegistro registro) => _datos.ejecutar(() => _registrar(registro));
+
+  @override
+  Future<Result<ResultadoCheckin>> deshacer(NuevoRegistro registro) => _datos.ejecutar(() => _deshacer(registro));
 
   @override
   Future<Result<ResultadoLote>> registrarLote(List<NuevoRegistro> registros) => _datos.ejecutar(() {
@@ -51,7 +62,7 @@ class RegistrosRepositoryFake implements RegistrosRepository {
   /// Cada elemento se procesa aparte (en la API, un SAVEPOINT por elemento).
   ElementoLote _uno(NuevoRegistro r) {
     try {
-      final res = _registrar(r);
+      final res = r.deshacer ? _deshacer(r) : _registrar(r);
       return ElementoLote(id: r.id, estado: EstadoElementoLote.aceptado, rachaActual: res.rachaActual);
     } on ErrorApp catch (e) {
       final p = e.problema;

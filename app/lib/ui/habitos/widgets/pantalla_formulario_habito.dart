@@ -145,7 +145,8 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
     }
   }
 
-  Future<void> _archivar() async {
+  /// "Eliminar hábito" (v1.9) con confirmación en rojo. El detalle ya no existe: se regresa a la lista.
+  Future<void> _eliminar() async {
     final t = AppLocalizations.of(context);
     final h = _vm.original;
     if (h == null) {
@@ -153,24 +154,24 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
     }
     final si = await DialogoConfirmacion.mostrar(
       context,
-      titulo: t.archivarTitulo(h.nombre),
-      mensaje: t.archivarMensaje,
-      textoConfirmar: t.archivar,
+      titulo: t.eliminarTitulo(h.nombre),
+      mensaje: t.eliminarMensaje,
+      textoConfirmar: t.eliminar,
       peligroso: true,
     );
     if (!si || !mounted) {
       return;
     }
-    await _vm.archivar.ejecutar();
+    await _vm.eliminar.ejecutar();
     if (!mounted) {
       return;
     }
-    if (_vm.archivar.error case final error?) {
+    if (_vm.eliminar.error case final error?) {
       _avisar(mensajeDeError(error, t));
       return;
     }
-    _avisar(t.habitoArchivadoAviso(h.nombre));
-    _salir();
+    _avisar(t.habitoEliminadoAviso(h.nombre));
+    context.go(Rutas.habitos);
   }
 
   Future<void> _elegirHora() async {
@@ -190,7 +191,7 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([_vm, _vm.cargar, _vm.guardar, _vm.archivar]),
+      listenable: Listenable.merge([_vm, _vm.cargar, _vm.guardar, _vm.eliminar]),
       builder: (context, _) {
         if (!_vm.cargado) {
           if (_vm.cargar.error case final error?) {
@@ -257,7 +258,7 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
                   const SizedBox(height: KaizenMedidas.e16),
                   _campoRecordatorio(context),
                 ],
-                if (_vm.editando) ...[const SizedBox(height: KaizenMedidas.e24), _botonArchivar(context)],
+                if (_vm.editando) ...[const SizedBox(height: KaizenMedidas.e24), _botonEliminar(context)],
               ],
             ),
           ),
@@ -348,7 +349,7 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
                               style: OutlinedButton.styleFrom(minimumSize: const Size(120, KaizenMedidas.altoBoton)),
                               child: Text(t.cancelar),
                             ),
-                            if (_vm.editando) _botonArchivar(context),
+                            if (_vm.editando) _botonEliminar(context),
                           ],
                         ),
                       ],
@@ -408,10 +409,24 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
     );
   }
 
-  /// Categoría (con su color e ícono) y, debajo, sus subcategorías.
+  /// Categoría (con su color e ícono) y, debajo, sus subcategorías. En un hábito recomendado, de solo lectura.
   Widget _campoCategoria(BuildContext context) {
     final t = AppLocalizations.of(context);
     final categoria = _vm.categoria;
+    if (!_vm.catalogoEditable) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _soloLectura(
+            context,
+            t.campoCategoria,
+            '${categoria?.nombre ?? ''} · ${_vm.subcategoria?.nombre ?? _vm.original?.subcategoria.nombre ?? ''}',
+          ),
+          const SizedBox(height: KaizenMedidas.e8),
+          Text(t.recomendadoConservaCatalogo, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      );
+    }
     final color = categoria == null ? KaizenColores.marino800 : colorDeCategoria(categoria);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,9 +462,6 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
 
   Widget _campoFrecuencia(BuildContext context) {
     final t = AppLocalizations.of(context);
-    if (_vm.editando) {
-      return _soloLectura(context, t.campoFrecuencia, textoFrecuencia(_vm.frecuencia, t));
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -520,23 +532,12 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
             meta: _vm.meta,
             unidad: _vm.unidad,
             unidadComparable: _vm.unidadComparable,
-            onUsarSugerida: _vm.editando ? null : _vm.usarSugerida,
+            onUsarSugerida: _vm.usarSugerida,
           );
-    if (_vm.editando) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _soloLectura(context, t.campoMetaActual, '${numero(_vm.meta)} ${_vm.unidad}'),
-          const SizedBox(height: KaizenMedidas.e8),
-          Text('${t.metaNoEditable} ${t.unidadNoEditable}', style: Theme.of(context).textTheme.bodySmall),
-          if (panel != null) ...[const SizedBox(height: KaizenMedidas.e12), panel],
-        ],
-      );
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_vm.unidades.length > 1) ...[
+        if (_vm.unidades.length > 1 && _vm.catalogoEditable) ...[
           _etiqueta(context, t.campoUnidad),
           ChipsSeleccion<String>(
             opciones: [for (final u in _vm.unidades) (valor: u.unidad, etiqueta: u.unidad)],
@@ -545,7 +546,7 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
           ),
           const SizedBox(height: KaizenMedidas.e12),
         ],
-        _etiqueta(context, t.campoMeta),
+        _etiqueta(context, _vm.editando ? t.campoMetaActual : t.campoMeta),
         ContadorMeta(
           valor: _vm.meta,
           unidad: _vm.unidad,
@@ -554,6 +555,14 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
           paso: _vm.pasoMeta,
           onCambio: _vm.faltaSubcategoria ? null : (v) => _vm.meta = (v * 100).round() / 100,
         ),
+        if (_vm.metaCambio) ...[
+          const SizedBox(height: KaizenMedidas.e8),
+          Text(
+            t.metaNuevoNivel,
+            key: const ValueKey('aviso-nivel-nuevo'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
         if (panel != null) ...[const SizedBox(height: KaizenMedidas.e12), panel],
       ],
     );
@@ -717,7 +726,7 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
 
   Widget _botonGuardar(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final ocupado = _vm.guardar.ejecutando || _vm.archivar.ejecutando;
+    final ocupado = _vm.guardar.ejecutando || _vm.eliminar.ejecutando;
     return FilledButton(
       onPressed: ocupado ? null : _guardar,
       style: FilledButton.styleFrom(minimumSize: const Size(180, KaizenMedidas.altoBoton)),
@@ -727,16 +736,17 @@ class _PantallaFormularioHabitoState extends State<PantallaFormularioHabito> {
     );
   }
 
-  Widget _botonArchivar(BuildContext context) {
+  Widget _botonEliminar(BuildContext context) {
     final t = AppLocalizations.of(context);
     return OutlinedButton.icon(
-      onPressed: _vm.archivar.ejecutando ? null : _archivar,
+      key: const ValueKey('eliminar-habito'),
+      onPressed: _vm.eliminar.ejecutando ? null : _eliminar,
       style: OutlinedButton.styleFrom(
         foregroundColor: KaizenColores.error,
         minimumSize: const Size(0, KaizenMedidas.altoBoton),
       ),
-      icon: const Icon(KaizenIconos.archivar),
-      label: Text(t.archivarHabito),
+      icon: const Icon(KaizenIconos.eliminar),
+      label: Text(t.eliminarHabito),
     );
   }
 }

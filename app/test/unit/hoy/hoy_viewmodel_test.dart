@@ -183,15 +183,14 @@ void main() {
       expect(datos.registros[leer.id]![DateTime.utc(2026, 11, 25)]!.cumplido, isTrue);
     });
 
-    test('desmarcar baja la racha y reusa el id del check-in de hoy', () async {
+    test('desmarcar (v1.9) borra el check-in de hoy: el día vuelve a estar pendiente y la racha baja uno', () async {
       final agua = habito('Tomar agua');
-      final idHoy = agua.hoy!.registro!.id;
       final antes = agua.racha.actual;
       expect(await vm.alternar(agua), isNull);
       expect(habito('Tomar agua').hoy!.cumplido, isFalse);
+      expect(habito('Tomar agua').hoy!.registro, isNull, reason: 'pendiente, no "no lo hice"');
       expect(habito('Tomar agua').racha.actual, antes - 1);
-      expect(habito('Tomar agua').hoy!.registro!.id, idHoy);
-      expect(datos.registros[agua.id]![DateTime.utc(2026, 11, 25)]!.id, idHoy);
+      expect(datos.registros[agua.id]![DateTime.utc(2026, 11, 25)], isNull, reason: 'nunca se manda cumplido: false');
     });
 
     test('si el servidor lo rechaza, vuelve a como estaba y devuelve el error', () async {
@@ -204,16 +203,18 @@ void main() {
       expect(datos.registros[leer.id]?[DateTime.utc(2026, 11, 25)], isNull);
     });
 
-    test('marcar, desmarcar y volver a marcar deja un solo registro de hoy (idempotente)', () async {
+    test('marcar, desmarcar y volver a marcar deja un solo registro de hoy, con la racha de antes + 1', () async {
       final leer = habito('Leer');
       final total = datos.totalRegistros;
+      final antes = leer.racha.actual;
       await vm.alternar(leer);
-      final id = habito('Leer').hoy!.registro!.id;
       await vm.alternar(habito('Leer'));
+      expect(datos.totalRegistros, total, reason: 'desmarcar lo borró');
       await vm.alternar(habito('Leer'));
       expect(datos.totalRegistros, total + 1);
-      expect(datos.registros[leer.id]![DateTime.utc(2026, 11, 25)]!.id, id);
+      expect(datos.registros[leer.id]![DateTime.utc(2026, 11, 25)]!.id, habito('Leer').hoy!.registro!.id);
       expect(habito('Leer').hoy!.cumplido, isTrue);
+      expect(habito('Leer').racha.actual, antes + 1);
     });
 
     test('un segundo toque mientras se envía se ignora', () async {

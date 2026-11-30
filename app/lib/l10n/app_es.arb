@@ -556,6 +556,10 @@
   "@errorHabitoArchivado": {
     "description": "Error"
   },
+  "errorHabitoRecomendado": "Un hábito recomendado conserva su categoría, subcategoría y unidad.",
+  "@errorHabitoRecomendado": {
+    "description": "Error (v1.9, KZ019)"
+  },
   "errorNombreDuplicado": "Ya existe una categoría con ese nombre.",
   "@errorNombreDuplicado": {
     "description": "Error"
@@ -999,6 +1003,44 @@
         "type": "String"
       }
     }
+  },
+  "eliminarHabito": "Eliminar hábito",
+  "@eliminarHabito": {
+    "description": "Paso 13a (v1.9)"
+  },
+  "eliminarTitulo": "¿Eliminar {habito}?",
+  "@eliminarTitulo": {
+    "description": "Paso 13a (v1.9)",
+    "placeholders": {
+      "habito": {
+        "type": "String"
+      }
+    }
+  },
+  "eliminarMensaje": "Se borran su historial, su racha y su cápsula, y no se puede deshacer. Tus logros se quedan.",
+  "@eliminarMensaje": {
+    "description": "Paso 13a (v1.9)"
+  },
+  "eliminar": "Eliminar",
+  "@eliminar": {
+    "description": "Paso 13a (v1.9)"
+  },
+  "habitoEliminadoAviso": "Eliminaste {habito}.",
+  "@habitoEliminadoAviso": {
+    "description": "Paso 13a (v1.9)",
+    "placeholders": {
+      "habito": {
+        "type": "String"
+      }
+    }
+  },
+  "metaNuevoNivel": "Al guardar, la meta nueva empieza un nivel de la Escalera desde hoy.",
+  "@metaNuevoNivel": {
+    "description": "Paso 13a (v1.9)"
+  },
+  "recomendadoConservaCatalogo": "Es un hábito recomendado: su categoría, subcategoría y unidad no cambian. Lo demás sí.",
+  "@recomendadoConservaCatalogo": {
+    "description": "Paso 13a (v1.9)"
   },
   "habitoReactivado": "{habito} está activo de nuevo.",
   "@habitoReactivado": {

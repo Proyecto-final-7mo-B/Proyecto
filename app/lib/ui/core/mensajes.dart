@@ -50,6 +50,7 @@ String mensajeDeError(ErrorApp error, AppLocalizations t) => switch (error.tipo)
   TipoError.sugerenciaResuelta => t.errorSugerenciaResuelta,
   TipoError.operacionNoPermitida => error.problema?.detail ?? t.errorOperacionNoPermitida,
   TipoError.habitoArchivado => t.errorHabitoArchivado,
+  TipoError.habitoRecomendado => t.errorHabitoRecomendado,
   TipoError.nombreDuplicado => t.errorNombreDuplicado,
   TipoError.cuentaBloqueada => t.errorCuentaBloqueada(_minutos(error.reintentarEn)),
   TipoError.demasiadasPeticiones => t.errorDemasiadasPeticiones,

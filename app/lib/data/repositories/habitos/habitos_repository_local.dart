@@ -14,7 +14,7 @@ import 'habitos_repository.dart';
 /// - **Lecturas** (lista, uno, check-ins): del servidor y se guardan; sin red, de la copia local.
 /// - Siempre se aplican los check-ins que siguen en la cola (aún no los conoce el servidor): así lo marcado sin
 ///   conexión no "desaparece" al volver la red antes de sincronizar.
-/// - **Crear, editar, archivar y la Escalera** necesitan al servidor: sin red devuelven el error.
+/// - **Crear, editar, eliminar y la Escalera** necesitan al servidor: sin red devuelven el error.
 class HabitosRepositoryLocal implements HabitosRepository {
   HabitosRepositoryLocal({required this.remoto, required this.almacen, this.reportar});
 
@@ -29,7 +29,8 @@ class HabitosRepositoryLocal implements HabitosRepository {
       return AlmacenLocal.conCheckinLocal(
         h,
         fecha: fecha,
-        cumplido: pendiente.cumplido,
+        // Un "deshacer" pendiente (v1.9) deja el día sin check-in.
+        cumplido: pendiente.deshacer ? null : pendiente.cumplido,
         id: pendiente.id,
         valor: pendiente.valor,
       );
@@ -109,6 +110,12 @@ class HabitosRepositoryLocal implements HabitosRepository {
           porFecha[Fechas.soloFecha(x.fecha)] = x;
         }
       }
+      // Los días desmarcados sin conexión (v1.9) ya no tienen check-in aunque el servidor aún lo tenga.
+      for (final dia in porFecha.keys.toList()) {
+        if ((await almacen.pendienteDe(id, dia))?.deshacer ?? false) {
+          porFecha.remove(dia);
+        }
+      }
       return Result.exito(porFecha.values.toList()..sort((a, b) => a.fecha.compareTo(b.fecha)));
     }
     return r;
@@ -128,6 +135,16 @@ class HabitosRepositoryLocal implements HabitosRepository {
     final r = await escribirEnServidor(() => remoto.actualizar(id, cambios), reportar);
     if (r case Exito(:final valor)) {
       await almacen.guardarHabito(valor);
+    }
+    return r;
+  }
+
+  /// Eliminar (v1.9) exige servidor. Si llega, también se borra todo lo del hábito en la copia local.
+  @override
+  Future<Result<void>> eliminar(String id) async {
+    final r = await escribirEnServidor(() => remoto.eliminar(id), reportar);
+    if (r is Exito) {
+      await almacen.borrarHabito(id);
     }
     return r;
   }

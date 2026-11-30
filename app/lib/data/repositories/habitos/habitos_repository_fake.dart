@@ -1,5 +1,6 @@
 import '../../../domain/models/categoria.dart';
 import '../../../domain/models/escalera.dart';
+import '../../../domain/models/frecuencia.dart';
 import '../../../domain/models/habito.dart';
 import '../../../domain/models/recomendacion.dart';
 import '../../../domain/models/registro.dart';
@@ -100,6 +101,29 @@ class HabitosRepositoryFake implements HabitosRepository {
   @override
   Future<Result<Habito>> actualizar(String id, CambiosHabito c) => _datos.ejecutar(() {
     final h = _datos.habitoPropio(id);
+    // v1.9 (KZ019): un recomendado conserva su subcategoría y su unidad.
+    final otraSubcategoria = c.subcategoriaId != null && c.subcategoriaId != h.subcategoriaId;
+    final otraUnidad = c.unidad != null && c.unidad!.trim() != h.unidad;
+    if (h.recomendacionId != null && (otraSubcategoria || otraUnidad)) {
+      throw DatosDemo.error(
+        TipoError.habitoRecomendado,
+        409,
+        'Un hábito recomendado conserva su categoría, subcategoría y unidad',
+      );
+    }
+    // Meta (v1.9, como sp_cambiar_meta): en el rango de la unidad que quede (KZ011 → 422).
+    if (c.meta != null) {
+      final sub = _datos.subcategoria(c.subcategoriaId ?? h.subcategoriaId);
+      final u = sub.unidad((c.unidad ?? h.unidad).trim());
+      if (Validadores.meta('${c.meta}') != null || (u != null && (c.meta! < u.minimo || c.meta! > u.maximo))) {
+        throw DatosDemo.validacion({
+          'meta': u == null ? 'Meta no válida' : 'Entre ${u.minimo} y ${u.maximo} ${u.unidad}',
+        });
+      }
+    }
+    if (c.frecuencia case DiasSemana(:final mascara) when Validadores.mascaraDias(mascara) != null) {
+      throw DatosDemo.validacion({'frecuencia': 'Elige al menos un día'});
+    }
     if (c.subcategoriaId != null || c.unidad != null) {
       final sub = c.subcategoriaId == null
           ? _datos.subcategoria(h.subcategoriaId)
@@ -130,7 +154,26 @@ class HabitosRepositoryFake implements HabitosRepository {
     if (c.unidad != null) {
       h.unidad = c.unidad!.trim();
     }
-    final apagaEscalera = c.escaleraActiva == false || c.activo == false;
+    if (c.meta != null && c.meta != h.meta) {
+      // Abre un nivel nuevo desde hoy (o corrige el que empezó hoy).
+      final niveles = _datos.niveles.putIfAbsent(h.id, () => []);
+      final ultimo = niveles.isEmpty ? null : niveles.removeLast();
+      if (ultimo != null && ultimo.desde == _datos.hoy) {
+        niveles.add(Nivel(nivel: ultimo.nivel, meta: c.meta!, desde: ultimo.desde));
+      } else {
+        if (ultimo != null) {
+          niveles.add(Nivel(nivel: ultimo.nivel, meta: ultimo.meta, desde: ultimo.desde, hasta: _datos.hoy));
+        }
+        h.nivel = (ultimo?.nivel ?? 0) + 1;
+        niveles.add(Nivel(nivel: h.nivel, meta: c.meta!, desde: _datos.hoy));
+      }
+      h.meta = c.meta!;
+    }
+    if (c.frecuencia != null) {
+      h.frecuencia = c.frecuencia!;
+    }
+    final cambioMetaOFrecuencia = c.meta != null || c.frecuencia != null;
+    final apagaEscalera = c.escaleraActiva == false || c.activo == false || cambioMetaOFrecuencia;
     if (c.escaleraActiva != null) {
       h.escaleraActiva = c.escaleraActiva!;
     }
@@ -159,6 +202,18 @@ class HabitosRepositoryFake implements HabitosRepository {
       }
     }
     return _datos.aHabito(h, _datos.hoy);
+  });
+
+  /// Como `sp_eliminar_habito` (v1.9): borra el hábito y en cascada sus check-ins, niveles, sugerencias y cápsulas.
+  /// Los logros ganados se quedan.
+  @override
+  Future<Result<void>> eliminar(String id) => _datos.ejecutar(() {
+    final h = _datos.habitoPropio(id);
+    _datos.habitos.remove(h.id);
+    _datos.registros.remove(h.id);
+    _datos.niveles.remove(h.id);
+    _datos.sugerencias.removeWhere((_, s) => s.habitoId == h.id);
+    _datos.capsulas.removeWhere((_, c) => c.habitoId == h.id);
   });
 
   @override

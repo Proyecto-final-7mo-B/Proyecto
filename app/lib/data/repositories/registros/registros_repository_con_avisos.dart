@@ -22,6 +22,16 @@ class RegistrosRepositoryConAvisos implements RegistrosRepository {
     return r;
   }
 
+  /// Desmarcar vuelve a planear: el recordatorio de hoy regresa.
+  @override
+  Future<Result<ResultadoCheckin>> deshacer(NuevoRegistro registro) async {
+    final r = await interno.deshacer(registro);
+    if (r is Exito) {
+      unawaited(gestor.replanificar());
+    }
+    return r;
+  }
+
   /// El lote es de días atrasados (la cola sin conexión): no cambia lo que falta hoy.
   @override
   Future<Result<ResultadoLote>> registrarLote(List<NuevoRegistro> registros) => interno.registrarLote(registros);

@@ -60,25 +60,20 @@ Finder campo(String etiqueta) =>
 
 void main() {
   group('lista', () {
-    testWidgets('activos con su conteo; los archivados en su pestaña', (tester) async {
+    testWidgets('solo los activos, sin pestaña de archivados (v1.9)', (tester) async {
       final p = preparar();
       p.deps.datosDemo!.habitos[idDe(p.deps, 'Dormir 7 h')]!.activo = false;
       await montarApp(tester, ubicacion: Rutas.habitos, dependencias: p.deps);
       expect(find.byType(PantallaHabitos), findsOneWidget);
-      expect(find.text('Activos (4)'), findsOneWidget);
-      expect(find.text('Archivados (1)'), findsOneWidget);
       expect(find.byType(FilaHabitoLista), findsNWidgets(4));
       expect(find.text('20 min · L-V'), findsOneWidget);
-      await tocar(tester, find.text('Archivados (1)'));
-      expect(find.byType(FilaHabitoLista), findsOneWidget);
-      expect(find.text('7 h · diario · Archivado'), findsOneWidget);
+      expect(find.textContaining('Archivados'), findsNothing);
+      expect(find.text('Dormir 7 h'), findsNothing);
     });
 
-    testWidgets('sin archivados y sin hábitos: estados vacíos', (tester) async {
+    testWidgets('sin hábitos: estado vacío', (tester) async {
       await montarApp(tester, ubicacion: Rutas.habitos, cuentaDemo: 'u-nuevo');
       expect(find.text('Aún no tienes hábitos'), findsOneWidget);
-      await tocar(tester, find.text('Archivados (0)'));
-      expect(find.text('No tienes hábitos archivados.'), findsOneWidget);
     });
 
     testWidgets('tocar un hábito abre su detalle', (tester) async {
@@ -290,19 +285,21 @@ void main() {
   });
 
   group('editar', () {
-    testWidgets('meta y frecuencia de solo lectura; cambiar el nombre regresa al detalle', (tester) async {
+    testWidgets('meta y frecuencia editables (v1.9); cambiar el nombre regresa al detalle', (tester) async {
       final p = preparar();
       final leer = idDe(p.deps, 'Leer');
       await montarApp(tester, ubicacion: Rutas.habito(leer), dependencias: p.deps);
       await tocar(tester, find.byTooltip('Editar'));
       expect(find.text('Editar hábito'), findsOneWidget);
-      expect(find.text('10 min'), findsOneWidget);
-      expect(find.text('diario'), findsOneWidget);
-      expect(find.textContaining('La meta y la frecuencia no se editan'), findsOneWidget);
-      expect(find.textContaining('La unidad no cambia'), findsOneWidget);
+      expect(find.byType(ContadorMeta), findsWidgets, reason: 'la meta se edita con el contador');
+      expect(find.text('N por sem.'), findsOneWidget, reason: 'la frecuencia se edita');
+      expect(find.textContaining('no se editan'), findsNothing);
       expect(find.text('30 días'), findsNothing, reason: 'al editar no se elige cápsula');
       expect(find.text('Por debajo de lo recomendado'), findsOneWidget, reason: 'la evidencia también al editar');
-      expect(find.textContaining('Usar '), findsNothing, reason: 'al editar la meta solo cambia con la Escalera');
+      expect(find.byKey(const ValueKey('aviso-nivel-nuevo')), findsNothing);
+      await tocar(tester, find.descendant(of: find.byType(ContadorMeta).first, matching: find.byIcon(Icons.add)));
+      expect(find.byKey(const ValueKey('aviso-nivel-nuevo')), findsOneWidget, reason: 'avisa del nivel nuevo');
+      await tocar(tester, find.descendant(of: find.byType(ContadorMeta).first, matching: find.byIcon(Icons.remove)));
       await tester.enterText(campo('Nombre'), 'Leer novelas');
       await tocar(tester, find.text('Guardar cambios'));
       expect(find.byType(PantallaDetalleHabito), findsOneWidget);
@@ -310,29 +307,40 @@ void main() {
       expect(find.text('Cambios guardados.'), findsOneWidget);
     });
 
-    testWidgets('archivar con confirmación; el detalle ofrece reactivarlo', (tester) async {
+    testWidgets('recomendado: categoría y subcategoría de solo lectura, con la explicación', (tester) async {
+      final p = preparar();
+      final datos = p.deps.datosDemo!..usuarioActual = 'u-demo';
+      final rec = datos.recomendados.first;
+      final h = (await p.deps.habitos.crearRecomendado(rec.id)).valorONulo!;
+      await montarApp(tester, ubicacion: Rutas.editarHabito(h.id), dependencias: p.deps);
+      expect(find.text('${h.categoria.nombre} · ${h.subcategoria.nombre}'), findsOneWidget);
+      expect(find.textContaining('Es un hábito recomendado'), findsOneWidget);
+      expect(find.byType(ContadorMeta), findsWidgets, reason: 'la meta sí se edita');
+    });
+
+    testWidgets('eliminar (v1.9) con confirmación en rojo: regresa a la lista y ya no está', (tester) async {
       final p = preparar();
       final leer = idDe(p.deps, 'Leer');
       await montarApp(tester, ubicacion: Rutas.habito(leer), dependencias: p.deps);
       await tocar(tester, find.byTooltip('Editar'));
-      await tocar(tester, find.text('Archivar hábito'));
-      expect(find.text('¿Archivar Leer?'), findsOneWidget);
-      await tocar(tester, find.text('Archivar'));
-      expect(p.deps.datosDemo!.habitos[leer]!.activo, isFalse);
-      expect(find.byType(PantallaDetalleHabito), findsOneWidget);
-      expect(find.text('Este hábito está archivado: no aparece en Hoy.'), findsOneWidget);
-      await tocar(tester, find.text('Reactivar'));
-      expect(find.text('Leer está activo de nuevo.'), findsOneWidget);
-      expect(find.text('Este hábito está archivado: no aparece en Hoy.'), findsNothing);
+      expect(find.text('Archivar hábito'), findsNothing);
+      await tocar(tester, find.text('Eliminar hábito'));
+      expect(find.text('¿Eliminar Leer?'), findsOneWidget);
+      expect(find.textContaining('Tus logros se quedan'), findsOneWidget);
+      await tocar(tester, find.widgetWithText(FilledButton, 'Eliminar'));
+      expect(p.deps.datosDemo!.habitos[leer], isNull);
+      expect(find.byType(PantallaHabitos), findsOneWidget);
+      expect(find.text('Eliminaste Leer.'), findsOneWidget);
+      expect(find.widgetWithText(FilaHabitoLista, 'Leer'), findsNothing);
     });
 
-    testWidgets('cancelar la confirmación no archiva', (tester) async {
+    testWidgets('cancelar la confirmación no elimina', (tester) async {
       final p = preparar();
       final leer = idDe(p.deps, 'Leer');
       await montarApp(tester, ubicacion: Rutas.editarHabito(leer), dependencias: p.deps);
-      await tocar(tester, find.text('Archivar hábito'));
+      await tocar(tester, find.text('Eliminar hábito'));
       await tocar(tester, find.text('Cancelar'));
-      expect(p.deps.datosDemo!.habitos[leer]!.activo, isTrue);
+      expect(p.deps.datosDemo!.habitos[leer], isNotNull);
     });
   });
 

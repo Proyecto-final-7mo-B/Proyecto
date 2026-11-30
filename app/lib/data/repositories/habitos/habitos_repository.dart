@@ -14,8 +14,12 @@ abstract interface class HabitosRepository {
   /// `POST /habitos`.
   Future<Result<Habito>> crear(NuevoHabito nuevo);
 
-  /// `PATCH /habitos/{id}`. Archivar = `CambiosHabito(activo: false)`.
+  /// `PATCH /habitos/{id}` (v1.9: también `meta` y `frecuencia`).
   Future<Result<Habito>> actualizar(String id, CambiosHabito cambios);
+
+  /// `DELETE /habitos/{id}` (v1.9): borra el hábito con sus check-ins, racha, niveles, sugerencias y cápsulas; los
+  /// logros ganados se quedan. 204 · 404.
+  Future<Result<void>> eliminar(String id);
 
   /// `GET /habitos/{id}/registros?desde=&hasta=` (máximo 366 días).
   Future<Result<List<Registro>>> registros(String id, {required DateTime desde, required DateTime hasta});

@@ -19,12 +19,11 @@ import '../../core/tema/medidas.dart';
 import '../../core/widgets/encabezado_pantalla.dart';
 import '../../core/widgets/estados.dart';
 import '../../core/widgets/indicador_racha.dart';
-import '../../core/widgets/selector_segmentado.dart';
 import '../../core/widgets/tarjeta_kaizen.dart';
 import '../view_models/habitos_viewmodel.dart';
 import '../../core/apariencia_habito.dart';
 
-/// `/habitos`: activos y archivados. Tocar un hábito abre su detalle; "Nuevo hábito" abre el formulario.
+/// `/habitos`: los hábitos activos. Tocar un hábito abre su detalle; "Nuevo hábito" abre el formulario.
 class PantallaHabitos extends StatefulWidget {
   const PantallaHabitos({super.key});
 
@@ -116,27 +115,16 @@ class _PantallaHabitosState extends State<PantallaHabitos> with RecargaAlVolver 
                     ],
                   ),
                   const SizedBox(height: KaizenMedidas.e20),
-                  SelectorSegmentado<bool>(
-                    opciones: [
-                      (valor: false, etiqueta: '${t.habitosActivos} (${_vm.activos.length})'),
-                      (valor: true, etiqueta: '${t.habitosArchivados} (${_vm.archivados.length})'),
-                    ],
-                    seleccionado: _vm.verArchivados,
-                    onCambio: (v) => _vm.verArchivados = v,
-                  ),
-                  const SizedBox(height: KaizenMedidas.e16),
                   if (lista.isEmpty)
                     TarjetaKaizen(
-                      child: _vm.verArchivados
-                          ? EstadoVacio(titulo: t.sinArchivados)
-                          : EstadoVacio(
-                              titulo: t.sinHabitosHoyTitulo,
-                              mensaje: t.sinHabitosHoyTexto,
-                              accion: FilledButton(
-                                onPressed: () => _abrir(Rutas.nuevoHabito),
-                                child: Text(t.crearPrimerHabito),
-                              ),
-                            ),
+                      child: EstadoVacio(
+                        titulo: t.sinHabitosHoyTitulo,
+                        mensaje: t.sinHabitosHoyTexto,
+                        accion: FilledButton(
+                          onPressed: () => _abrir(Rutas.nuevoHabito),
+                          child: Text(t.crearPrimerHabito),
+                        ),
+                      ),
                     )
                   else
                     for (final h in lista)

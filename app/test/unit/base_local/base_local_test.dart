@@ -167,11 +167,11 @@ void main() {
       );
       await almacen.guardarRegistros([anterior]);
       final n = nuevo('n1');
-      await almacen.deshacer(n, await almacen.guardarYEncolar(n));
+      await almacen.revertir(n, await almacen.guardarYEncolar(n));
       expect((await almacen.registro('h1', hoy))!.id, 'viejo');
       expect(await almacen.pendientes(), isEmpty);
       final otro = nuevo('n2', fecha: ayer);
-      await almacen.deshacer(otro, await almacen.guardarYEncolar(otro));
+      await almacen.revertir(otro, await almacen.guardarYEncolar(otro));
       expect(await almacen.registro('h1', ayer), isNull);
     });
 

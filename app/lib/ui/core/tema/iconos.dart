@@ -31,6 +31,7 @@ abstract final class KaizenIconos {
   static const IconData ocultarContrasena = Icons.visibility_off_outlined;
   static const IconData editar = Icons.edit_outlined;
   static const IconData archivar = Icons.archive_outlined;
+  static const IconData eliminar = Icons.delete_outline;
   static const IconData reactivar = Icons.unarchive_outlined;
   static const IconData recordatorio = Icons.notifications_none;
 

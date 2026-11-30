@@ -28,6 +28,9 @@ class _ContarLotes implements RegistrosRepository {
   Future<Result<ResultadoCheckin>> registrar(NuevoRegistro r) => _real.registrar(r);
 
   @override
+  Future<Result<ResultadoCheckin>> deshacer(NuevoRegistro r) => _real.deshacer(r);
+
+  @override
   Future<Result<ResultadoLote>> registrarLote(List<NuevoRegistro> r) {
     lotes.add(r.length);
     return _real.registrarLote(r);

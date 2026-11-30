@@ -69,6 +69,23 @@ class AlmacenLocal {
         HabitosCompanion.insert(id: h.id, datos: jsonEncode(h.toJson()), activo: h.activo, guardadoEn: DateTime.now()),
       );
 
+  /// El hábito se eliminó (v1.9): se borran su copia, sus check-ins, lo que tenía en la cola, su recordatorio y sus
+  /// cápsulas (también de la lista guardada). La foto de una cápsula se queda en la carpeta privada.
+  Future<void> borrarHabito(String id) => base.transaction(() async {
+    await (base.delete(base.habitos)..where((h) => h.id.equals(id))).go();
+    await (base.delete(base.registros)..where((r) => r.habitoId.equals(id))).go();
+    await (base.delete(base.colaPendientes)..where((p) => p.habitoId.equals(id))).go();
+    await (base.delete(base.recordatorios)..where((r) => r.habitoId.equals(id))).go();
+    await (base.delete(base.capsulas)..where((c) => c.habitoId.equals(id))).go();
+    final capsulas = await leerJson('capsulas') as List<dynamic>?;
+    if (capsulas != null) {
+      await guardarJson('capsulas', [
+        for (final c in capsulas)
+          if ((c as Map<String, dynamic>)['habito_id'] != id) c,
+      ]);
+    }
+  });
+
   /// Copias de catálogos que casi no cambian (hábitos recomendados, fuentes; v1.7): se guardan como JSON en `marcas`,
   /// sin tablas nuevas.
   Future<void> guardarJson(String clave, Object? valor) => base
@@ -167,12 +184,28 @@ class AlmacenLocal {
 
   /// **Guardar + encolar en una sola transacción** (diseño §7.5): o quedan los dos o ninguno. Devuelve el check-in
   /// que había ese día (para regresarlo si el servidor rechaza el nuevo).
+  ///
+  /// Con [NuevoRegistro.deshacer] (v1.9) se **borra** el check-in local de ese día y se encola el "deshacer"
+  /// (`tipo = 'deshacer'`).
   Future<Registro?> guardarYEncolar(NuevoRegistro r) => base.transaction(() async {
     final anterior = await registro(r.habitoId, r.fecha);
-    await _guardarRegistro(
-      Registro(id: r.id, habitoId: r.habitoId, fecha: r.fecha, cumplido: r.cumplido, valor: r.valor, origen: r.origen),
-    );
     final fecha = Fechas.iso(r.fecha);
+    if (r.deshacer) {
+      await (base.delete(
+        base.registros,
+      )..where((x) => x.id.equals(r.id) | (x.habitoId.equals(r.habitoId) & x.fecha.equals(fecha)))).go();
+    } else {
+      await _guardarRegistro(
+        Registro(
+          id: r.id,
+          habitoId: r.habitoId,
+          fecha: r.fecha,
+          cumplido: r.cumplido,
+          valor: r.valor,
+          origen: r.origen,
+        ),
+      );
+    }
     // Uno por hábito y día: si ya había otro pendiente ese día, el nuevo lo reemplaza (gana el último).
     await (base.delete(
       base.colaPendientes,
@@ -182,6 +215,7 @@ class AlmacenLocal {
         .insert(
           ColaPendientesCompanion.insert(
             id: r.id,
+            tipo: Value(r.deshacer ? tipoDeshacer : tipoRegistro),
             habitoId: r.habitoId,
             fecha: fecha,
             cumplido: r.cumplido,
@@ -192,8 +226,9 @@ class AlmacenLocal {
     return anterior;
   });
 
-  /// El servidor rechazó el check-in al momento: se quita de la cola y se regresa el que había (o ninguno).
-  Future<void> deshacer(NuevoRegistro r, Registro? anterior) => base.transaction(() async {
+  /// El servidor rechazó el check-in (o el "deshacer") al momento: se quita de la cola y se regresa el que había (o
+  /// ninguno).
+  Future<void> revertir(NuevoRegistro r, Registro? anterior) => base.transaction(() async {
     await desencolar(r.id);
     await (base.delete(base.registros)..where((x) => x.id.equals(r.id))).go();
     if (anterior != null) {
@@ -212,17 +247,25 @@ class AlmacenLocal {
               ..orderBy([(p) => OrderingTerm.asc(p.creadoEn)])
               ..limit(limite))
             .get();
-    return [
-      for (final f in filas)
-        NuevoRegistro(
-          id: f.id,
-          habitoId: f.habitoId,
-          fecha: DateTime.parse('${f.fecha}T00:00:00Z'),
-          cumplido: f.cumplido,
-          valor: f.valor,
-          origen: OrigenRegistro.offline,
-        ),
-    ];
+    return [for (final f in filas) _pendiente(f)];
+  }
+
+  /// Tipos de la cola: marcar un check-in o desmarcarlo (v1.9).
+  static const String tipoRegistro = 'registro';
+  static const String tipoDeshacer = 'deshacer';
+
+  static NuevoRegistro _pendiente(FilaPendiente f) {
+    final fecha = DateTime.parse('${f.fecha}T00:00:00Z');
+    return f.tipo == tipoDeshacer
+        ? NuevoRegistro.deshacer(id: f.id, habitoId: f.habitoId, fecha: fecha, origen: OrigenRegistro.offline)
+        : NuevoRegistro(
+            id: f.id,
+            habitoId: f.habitoId,
+            fecha: fecha,
+            cumplido: f.cumplido,
+            valor: f.valor,
+            origen: OrigenRegistro.offline,
+          );
   }
 
   /// Pendiente (sin enviar) de [habitoId] en [fecha], si hay.
@@ -232,16 +275,7 @@ class AlmacenLocal {
               (p) => p.habitoId.equals(habitoId) & p.fecha.equals(Fechas.iso(fecha)) & p.rechazado.equals(false),
             ))
             .getSingleOrNull();
-    return f == null
-        ? null
-        : NuevoRegistro(
-            id: f.id,
-            habitoId: f.habitoId,
-            fecha: fecha,
-            cumplido: f.cumplido,
-            valor: f.valor,
-            origen: OrigenRegistro.offline,
-          );
+    return f == null ? null : _pendiente(f);
   }
 
   /// Rechazado por el servidor: se marca con su motivo y ya no se reintenta. Su check-in local se quita.
@@ -279,30 +313,34 @@ class AlmacenLocal {
   // ───────────────────────── Estado de hoy sin conexión ─────────────────────────
 
   /// Aplica a [h] el check-in local de [fecha] (pendiente o guardado sin conexión): `hoy` y la racha **estimada**.
+  /// Con [cumplido] `null` el día quedó **sin check-in** (se desmarcó, v1.9).
   ///
   /// La racha del servidor ya incluye lo que el servidor sabía; aquí solo se suma o resta la diferencia con el
   /// check-in local. Al sincronizar, el servidor manda la racha real.
   static Habito conCheckinLocal(
     Habito h, {
     required DateTime fecha,
-    required bool cumplido,
+    required bool? cumplido,
     String? id,
     double? valor,
   }) {
     final hoyServidor = h.hoy?.fecha == fecha ? h.hoy : null;
     final servidorCumplido = hoyServidor?.cumplido ?? (h.racha.ultimaFecha == fecha);
-    final delta = (cumplido ? 1 : 0) - (servidorCumplido ? 1 : 0);
+    final hecho = cumplido ?? false;
+    final delta = (hecho ? 1 : 0) - (servidorCumplido ? 1 : 0);
     final actual = max(0, h.racha.actual + delta);
     return h.copyWith(
       racha: Racha(
         actual: actual,
         maxima: max(h.racha.maxima, actual),
-        ultimaFecha: cumplido ? fecha : (h.racha.ultimaFecha == fecha ? null : h.racha.ultimaFecha),
+        ultimaFecha: hecho ? fecha : (h.racha.ultimaFecha == fecha ? null : h.racha.ultimaFecha),
       ),
       hoy: HoyHabito(
         fecha: fecha,
         programado: hoyServidor?.programado ?? h.frecuencia.programadoEn(fecha),
-        registro: RegistroDeHoy(id: id ?? hoyServidor?.registro?.id ?? '', cumplido: cumplido, valor: valor),
+        registro: cumplido == null
+            ? null
+            : RegistroDeHoy(id: id ?? hoyServidor?.registro?.id ?? '', cumplido: cumplido, valor: valor),
       ),
     );
   }
@@ -314,7 +352,7 @@ class AlmacenLocal {
     if (h == null) {
       return;
     }
-    final base = conCheckinLocal(h, fecha: r.fecha, cumplido: r.cumplido, id: r.id, valor: r.valor);
+    final base = conCheckinLocal(h, fecha: r.fecha, cumplido: r.deshacer ? null : r.cumplido, id: r.id, valor: r.valor);
     await guardarHabito(
       base.copyWith(
         racha: Racha(
