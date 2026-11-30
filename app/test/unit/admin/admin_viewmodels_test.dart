@@ -194,42 +194,30 @@ void main() {
       expect((await repo.grafica('I1')).errorONulo!.tipo, TipoError.rolInsuficiente);
     });
 
-    test(
-      'la vista empieza en la app; cada PNG se pide una vez; si falla, se vuelve a pedir; recargar la olvida',
-      () async {
-        var pedidas = 0;
-        var falla = true;
-        final repo = AdminRepositoryFake(
-          datos,
-          cargarRecurso: (ruta) async {
-            pedidas++;
-            if (falla) {
-              throw StateError('sin recurso');
-            }
-            return Uint8List.fromList([1]);
-          },
-        );
-        final vm = IndicadoresViewModel(admin: repo);
-        await vm.cargar.ejecutar();
-        expect(vm.vista, VistaGraficas.app);
-        var avisos = 0;
-        vm.addListener(() => avisos++);
-        vm
-          ..elegirVista(VistaGraficas.matplotlib)
-          ..elegirVista(VistaGraficas.matplotlib);
-        expect(vm.vista, VistaGraficas.matplotlib);
-        expect(avisos, 1, reason: 'elegir la misma vista no avisa');
-
-        expect((await vm.imagen('I1')).esExito, isFalse);
-        falla = false;
-        expect((await vm.imagen('I1')).esExito, isTrue, reason: 'tras un error se vuelve a pedir');
-        await vm.imagen('I1');
-        expect(pedidas, 2, reason: 'la que sí llegó se guarda');
-        await vm.cargar.ejecutar();
-        await vm.imagen('I1');
-        expect(pedidas, 3, reason: 'otra corrida del ETL: se vuelve a pedir');
-      },
-    );
+    test('cada PNG se pide una vez; si falla, se vuelve a pedir; recargar la olvida', () async {
+      var pedidas = 0;
+      var falla = true;
+      final repo = AdminRepositoryFake(
+        datos,
+        cargarRecurso: (ruta) async {
+          pedidas++;
+          if (falla) {
+            throw StateError('sin recurso');
+          }
+          return Uint8List.fromList([1]);
+        },
+      );
+      final vm = IndicadoresViewModel(admin: repo);
+      await vm.cargar.ejecutar();
+      expect((await vm.imagen('I1')).esExito, isFalse);
+      falla = false;
+      expect((await vm.imagen('I1')).esExito, isTrue, reason: 'tras un error se vuelve a pedir');
+      await vm.imagen('I1');
+      expect(pedidas, 2, reason: 'la que sí llegó se guarda');
+      await vm.cargar.ejecutar();
+      await vm.imagen('I1');
+      expect(pedidas, 3, reason: 'otra corrida del ETL: se vuelve a pedir');
+    });
   });
 
   group('lectura tolerante de la analítica', () {

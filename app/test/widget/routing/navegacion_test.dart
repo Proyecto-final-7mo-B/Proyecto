@@ -124,7 +124,7 @@ void main() {
         usuario: adminPrueba,
         ubicacion: Rutas.indicadores,
       );
-      expect(find.text('Dashboard de indicadores'), findsOneWidget);
+      expect(find.text('Indicadores'), findsOneWidget);
     });
   });
 

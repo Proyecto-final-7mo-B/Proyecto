@@ -9,13 +9,13 @@ import 'package:kaizen/ui/core/adaptativo/plataforma.dart';
 import '../helpers/app.dart';
 
 /// Administración (Paso 17) para compararla con los bosquejos 09 y 10: el panel en escritorio y en web, y los
-/// indicadores I1–I8 en escritorio (una ventana alta para que se vean los 8).
+/// indicadores en escritorio con las gráficas de Matplotlib del servidor (v1.11; en modo fake, las PNG de
+/// `assets/graficas_demo/`).
 /// Regenerar (solo si el cambio es intencional): `flutter test --update-goldens --tags golden`.
 void main() {
   for (final (nombre, plataforma, tamano, ruta) in [
     ('admin_panel_escritorio', Plataforma.escritorio, const Size(1440, 900), Rutas.admin),
     ('admin_panel_web', Plataforma.web, const Size(1440, 900), Rutas.admin),
-    ('admin_indicadores_escritorio', Plataforma.escritorio, const Size(1440, 1500), Rutas.indicadores),
   ]) {
     testWidgets(nombre, (tester) async {
       await montarApp(tester, plataforma: plataforma, tamano: tamano, usuario: adminPrueba, ubicacion: ruta);
@@ -23,7 +23,7 @@ void main() {
     });
   }
 
-  testWidgets('admin_indicadores_matplotlib_escritorio', (tester) async {
+  testWidgets('admin_indicadores_escritorio', (tester) async {
     await montarApp(
       tester,
       plataforma: Plataforma.escritorio,
@@ -31,7 +31,6 @@ void main() {
       usuario: adminPrueba,
       ubicacion: Rutas.indicadores,
     );
-    await tester.tap(find.text('Matplotlib (servidor)'));
     // Las PNG se leen de los recursos y se decodifican fuera del reloj de la prueba.
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
@@ -44,9 +43,6 @@ void main() {
       }
     });
     await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/admin_indicadores_matplotlib_escritorio.png'),
-    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/admin_indicadores_escritorio.png'));
   });
 }

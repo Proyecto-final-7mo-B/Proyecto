@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:kaizen/data/repositories/admin/admin_repository_fake.dart';
+import 'package:kaizen/data/repositories/admin/admin_repository.dart';
+import 'package:kaizen/data/fake/datos_demo.dart';
 import 'package:kaizen/config/dependencias.dart';
 import 'package:kaizen/routing/rutas.dart';
 import 'package:kaizen/ui/admin/widgets/dialogos_admin.dart';
@@ -8,6 +12,7 @@ import 'package:kaizen/ui/admin/widgets/pantalla_panel_admin.dart';
 import 'package:kaizen/ui/core/adaptativo/plataforma.dart';
 
 import '../../helpers/app.dart';
+import '../../helpers/envolver.dart';
 
 const Size _escritorio = Size(1440, 900);
 
@@ -172,8 +177,15 @@ void main() {
     });
   });
 
-  group('Indicadores', () {
-    testWidgets('desde el panel: los 8 indicadores, datos sintéticos, la nota de I5 y "asociación, no causa"', (
+  group('Indicadores (gráficas de Matplotlib del servidor, v1.11)', () {
+    Future<void> esperarImagenes(WidgetTester tester) async {
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump();
+      }
+    }
+
+    testWidgets('desde el panel: datos sintéticos y los 8 indicadores, cada uno con su PNG; sin selector', (
       tester,
     ) async {
       await montarPanel(tester);
@@ -182,14 +194,33 @@ void main() {
       expect(find.text('Datos agregados y seudonimizados'), findsOneWidget);
       expect(find.byKey(const ValueKey('pildora-sinteticos')), findsOneWidget);
       expect(find.textContaining('ETL 0.3.0'), findsOneWidget);
+      expect(find.text('Matplotlib (servidor)'), findsNothing, reason: 'ya no hay selector');
+      expect(find.text('Gráficas de la app'), findsNothing);
+      await esperarImagenes(tester);
       for (final c in ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8']) {
         await ver(tester, find.byKey(ValueKey('indicador-$c')), lista: 'lista-indicadores');
-        expect(find.byKey(ValueKey('indicador-$c')), findsOneWidget, reason: c);
+        await esperarImagenes(tester);
+        expect(
+          find.descendant(of: find.byKey(ValueKey('indicador-$c')), matching: find.byType(Image)),
+          findsOneWidget,
+          reason: c,
+        );
       }
-      await ver(tester, find.byKey(const ValueKey('indicador-I5')), lista: 'lista-indicadores');
-      expect(find.textContaining('Finanzas no aparece'), findsOneWidget);
-      expect(find.text('Asociación, no causa.'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('Usuarios activos por región: MX Centro-Sur: 351.4')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Retención y logros: gráfica de Matplotlib dibujada en el servidor')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tocar una gráfica la abre en grande con zoom y se cierra', (tester) async {
+      await montarPanel(tester, ruta: Rutas.indicadores);
+      await esperarImagenes(tester);
+      await tester.tap(find.descendant(of: find.byKey(const ValueKey('indicador-I1')), matching: find.byType(InkWell)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('ampliada-I1')), findsOneWidget);
+      expect(find.descendant(of: find.byType(Dialog), matching: find.byType(InteractiveViewer)), findsOneWidget);
+      await tocar(tester, find.byTooltip('Cerrar'));
+      expect(find.byKey(const ValueKey('ampliada-I1')), findsNothing);
     });
 
     testWidgets('sin analítica: lo explica y deja reintentar', (tester) async {
@@ -201,70 +232,26 @@ void main() {
       await tocar(tester, find.text('Reintentar'));
       expect(find.byKey(const ValueKey('indicador-I1')), findsOneWidget);
     });
-  });
 
-  group('Gráficas de Matplotlib (v1.11)', () {
-    Future<void> esperarImagenes(WidgetTester tester) async {
-      for (var i = 0; i < 4; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-        await tester.pump();
-      }
-    }
-
-    testWidgets('el selector cambia a las PNG del servidor; tocar una la amplía; regresar a la app', (tester) async {
-      await montarPanel(tester, ruta: Rutas.indicadores);
-      expect(find.byKey(const ValueKey('indicador-I1')), findsOneWidget, reason: 'empieza con las de la app');
-      expect(find.byKey(const ValueKey('matplotlib-I1')), findsNothing);
-
-      await tocar(tester, find.text('Matplotlib (servidor)'));
-      await esperarImagenes(tester);
-      expect(find.byKey(const ValueKey('indicador-I1')), findsNothing);
-      final tarjeta = find.byKey(const ValueKey('matplotlib-I1'));
-      expect(tarjeta, findsOneWidget);
-      expect(find.descendant(of: tarjeta, matching: find.byType(Image)), findsOneWidget);
-      expect(find.textContaining('las mismas clases del reporte técnico'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(RegExp('Cumplimiento diario: gráfica de Matplotlib dibujada en el servidor')),
-        findsOneWidget,
-      );
-      for (final c in ['I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8']) {
-        await ver(tester, find.byKey(ValueKey('matplotlib-$c')), lista: 'lista-indicadores');
-        await esperarImagenes(tester);
-        expect(
-          find.descendant(of: find.byKey(ValueKey('matplotlib-$c')), matching: find.byType(Image)),
-          findsOneWidget,
-        );
-      }
-
-      await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('matplotlib-I8')), matching: find.byType(InkWell)),
+    testWidgets('si una PNG no llega, su tarjeta lo dice (la pantalla sigue)', (tester) async {
+      final datos = DatosDemo(reloj: () => ahoraPrueba)..usuarioActual = 'u-admin';
+      final repo = AdminRepositoryFake(datos, cargarRecurso: (_) async => throw StateError('sin PNG'));
+      await montar(
+        tester,
+        Provider<AdminRepository>.value(value: repo, child: const PantallaIndicadores()),
+        tamano: _escritorio,
+        centrado: false,
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('ampliada-I8')), findsOneWidget);
-      expect(find.descendant(of: find.byType(Dialog), matching: find.byType(InteractiveViewer)), findsOneWidget);
-      await tocar(tester, find.byTooltip('Cerrar'));
-      expect(find.byKey(const ValueKey('ampliada-I8')), findsNothing);
-
-      final s = find.descendant(of: find.byKey(const ValueKey('lista-indicadores')), matching: find.byType(Scrollable));
-      await tester.scrollUntilVisible(find.text('Gráficas de la app'), -300, scrollable: s.first);
-      await tester.pumpAndSettle();
-      await tocar(tester, find.text('Gráficas de la app'));
-      await tester.scrollUntilVisible(find.byKey(const ValueKey('indicador-I1')), -300, scrollable: s.first);
-      expect(find.byKey(const ValueKey('indicador-I1')), findsOneWidget);
-    });
-
-    testWidgets('si la analítica se cae después de cargar, cada tarjeta lo dice', (tester) async {
-      final d = await montarPanel(tester, ruta: Rutas.indicadores);
-      d.datosDemo!.analiticaDisponible = false;
-      await tocar(tester, find.text('Matplotlib (servidor)'));
       await esperarImagenes(tester);
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('matplotlib-I1')),
-          matching: find.textContaining('La analítica no está disponible ahora'),
+          of: find.byKey(const ValueKey('indicador-I1')),
+          matching: find.text('No se pudo traer la gráfica de Matplotlib.'),
         ),
         findsOneWidget,
       );
+      expect(find.byKey(const ValueKey('pildora-sinteticos')), findsOneWidget, reason: 'lo demás se ve');
     });
   });
 }

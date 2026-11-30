@@ -9,9 +9,8 @@ import '../../../utils/result.dart';
 /// HomeLab (`GET /admin/analitica`, contrato v1.8). Si la analítica no responde (503), la pantalla lo dice y deja
 /// reintentar; el resto del panel sigue funcionando.
 ///
-/// Cada indicador se ve de dos formas ([vista]): con las gráficas de la app (Flutter, con los datos del panel) o con la
-/// **gráfica de Matplotlib** que dibuja el servidor con las mismas clases del ETL (`GET /admin/analitica/graficas/{I…}`,
-/// v1.11). Las PNG se piden una sola vez por carga.
+/// Cada indicador se ve con la **gráfica de Matplotlib** que dibuja el servidor con las mismas clases del ETL
+/// (`GET /admin/analitica/graficas/{I…}`, v1.11). Las PNG se piden una sola vez por carga.
 class IndicadoresViewModel extends ChangeNotifier {
   IndicadoresViewModel({required AdminRepository admin}) : _repo = admin {
     cargar = Command0<PanelAnalitica>(_cargar);
@@ -22,17 +21,6 @@ class IndicadoresViewModel extends ChangeNotifier {
 
   PanelAnalitica? _analitica;
   PanelAnalitica? get analitica => _analitica;
-
-  VistaGraficas _vista = VistaGraficas.app;
-  VistaGraficas get vista => _vista;
-
-  void elegirVista(VistaGraficas vista) {
-    if (vista == _vista) {
-      return;
-    }
-    _vista = vista;
-    notifyListeners();
-  }
 
   final Map<String, Future<Result<Uint8List>>> _imagenes = {};
 
@@ -58,13 +46,4 @@ class IndicadoresViewModel extends ChangeNotifier {
     }
     return r;
   }
-}
-
-/// Cómo se ven los indicadores.
-enum VistaGraficas {
-  /// Dibujadas por la app (fl_chart y widgets propios) con las series del panel.
-  app,
-
-  /// Las PNG de Matplotlib que dibuja el servidor (las del reporte técnico).
-  matplotlib,
 }

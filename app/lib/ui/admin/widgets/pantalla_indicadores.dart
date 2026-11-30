@@ -13,17 +13,17 @@ import '../../../utils/result.dart';
 import '../../core/mensajes.dart';
 import '../../core/tema/colores.dart';
 import '../../core/tema/medidas.dart';
-import '../../core/widgets/aviso_kaizen.dart';
 import '../../core/widgets/boton_volver.dart';
 import '../../core/widgets/estados.dart';
 import '../../core/widgets/mensaje_error.dart';
 import '../../core/widgets/tarjeta_kaizen.dart';
 import '../view_models/indicadores_viewmodel.dart';
-import 'graficas_indicadores.dart';
 import 'pantalla_panel_admin.dart';
 
-/// `/admin/indicadores` (Paso 17, bosquejo 10; solo escritorio y web): los indicadores I1–I8 del ETL, cada uno con
-/// su pregunta, su gráfica, el periodo y, si hace falta, la nota de por qué falta un grupo (k ≥ 5).
+/// `/admin/indicadores` (Paso 17, bosquejo 10; solo escritorio y web): los indicadores I1–I8 del ETL con **las
+/// gráficas de Matplotlib** que dibuja el servidor (`GET /admin/analitica/graficas/{I…}`, v1.11), las mismas del
+/// reporte técnico. Cada PNG ya trae su título, pregunta, ejes, fuente, periodo, la nota de k ≥ 5 y "datos
+/// sintéticos"; tocarla la abre en grande con zoom.
 class PantallaIndicadores extends StatefulWidget {
   const PantallaIndicadores({super.key});
 
@@ -55,7 +55,8 @@ class _PantallaIndicadoresState extends State<PantallaIndicadores> {
     final t = AppLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, limites) {
-        final columnas = limites.maxWidth >= 1150 ? 3 : (limites.maxWidth >= 760 ? 2 : 1);
+        // Las PNG traen texto chico: a lo más dos por fila.
+        final columnas = limites.maxWidth >= 900 ? 2 : 1;
         return ListenableBuilder(
           listenable: Listenable.merge([_vm, _vm.cargar]),
           builder: (context, _) {
@@ -96,14 +97,10 @@ class _PantallaIndicadoresState extends State<PantallaIndicadores> {
                     const SizedBox(height: KaizenMedidas.e12),
                     _Meta(analitica: a, cuando: _cuando),
                     const SizedBox(height: KaizenMedidas.e16),
-                    _SelectorVista(vista: _vm.vista, onCambio: _vm.elegirVista),
-                    const SizedBox(height: KaizenMedidas.e16),
                     LayoutBuilder(
                       builder: (context, l) {
                         const espacio = KaizenMedidas.e16;
-                        // Las PNG traen texto chico: a lo más dos por fila.
-                        final n = _vm.vista == VistaGraficas.matplotlib && columnas > 2 ? 2 : columnas;
-                        final ancho = (l.maxWidth - espacio * (n - 1)) / n;
+                        final ancho = (l.maxWidth - espacio * (columnas - 1)) / columnas;
                         return Wrap(
                           spacing: espacio,
                           runSpacing: espacio,
@@ -111,9 +108,7 @@ class _PantallaIndicadoresState extends State<PantallaIndicadores> {
                             for (final i in _vm.indicadores)
                               SizedBox(
                                 width: ancho,
-                                child: _vm.vista == VistaGraficas.matplotlib
-                                    ? _TarjetaMatplotlib(indicador: i, imagen: _vm.imagen(i.codigo))
-                                    : _TarjetaIndicador(indicador: i),
+                                child: _TarjetaIndicador(indicador: i, imagen: _vm.imagen(i.codigo)),
                               ),
                           ],
                         );
@@ -163,94 +158,10 @@ class _Meta extends StatelessWidget {
   }
 }
 
-class _TarjetaIndicador extends StatelessWidget {
-  const _TarjetaIndicador({required this.indicador});
-
-  final IndicadorAnalitica indicador;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    final secundario = texto.bodySmall?.copyWith(color: KaizenColores.textoSecundario);
-    final (desde, hasta) = (indicador.desde, indicador.hasta);
-    return TarjetaKaizen(
-      key: ValueKey('indicador-${indicador.codigo}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('${indicador.codigo} · ${indicador.titulo}', style: texto.titleMedium),
-          if (indicador.pregunta case final p?) ...[const SizedBox(height: 2), Text(p, style: secundario)],
-          const SizedBox(height: KaizenMedidas.e12),
-          GraficaIndicador(indicador: indicador),
-          if (indicador.codigo == 'I5') ...[
-            const SizedBox(height: KaizenMedidas.e8),
-            Text(t.indicadoresAsociacion, style: secundario?.copyWith(fontStyle: FontStyle.italic)),
-          ],
-          if (indicador.nota case final n?) ...[const SizedBox(height: KaizenMedidas.e8), AvisoKaizen(texto: n)],
-          if (desde != null && hasta != null) ...[
-            const SizedBox(height: KaizenMedidas.e8),
-            Text(
-              desde == hasta ? Fechas.corta(hasta) : t.indicadoresPeriodo(Fechas.corta(desde), Fechas.corta(hasta)),
-              style: secundario,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// "Gráficas de la app | Matplotlib (servidor)".
-class _SelectorVista extends StatelessWidget {
-  const _SelectorVista({required this.vista, required this.onCambio});
-
-  final VistaGraficas vista;
-  final ValueChanged<VistaGraficas> onCambio;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Wrap(
-      spacing: KaizenMedidas.e16,
-      runSpacing: KaizenMedidas.e8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SegmentedButton<VistaGraficas>(
-          key: const ValueKey('selector-vista-graficas'),
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: VistaGraficas.app,
-              icon: const Icon(Icons.insights_outlined, size: 18),
-              label: Text(t.indicadoresVistaApp),
-            ),
-            ButtonSegment(
-              value: VistaGraficas.matplotlib,
-              icon: const Icon(Icons.image_outlined, size: 18),
-              label: Text(t.indicadoresVistaMatplotlib),
-            ),
-          ],
-          selected: {vista},
-          onSelectionChanged: (s) => onCambio(s.first),
-        ),
-        if (vista == VistaGraficas.matplotlib)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Text(
-              t.indicadoresVistaAyuda,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: KaizenColores.textoSecundario),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 /// La PNG de Matplotlib del servidor (ya trae título, pregunta, ejes, fuente, periodo y "datos sintéticos").
 /// Tocarla la abre en grande, con zoom.
-class _TarjetaMatplotlib extends StatelessWidget {
-  const _TarjetaMatplotlib({required this.indicador, required this.imagen});
+class _TarjetaIndicador extends StatelessWidget {
+  const _TarjetaIndicador({required this.indicador, required this.imagen});
 
   final IndicadorAnalitica indicador;
   final Future<Result<Uint8List>> imagen;
@@ -288,7 +199,7 @@ class _TarjetaMatplotlib extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final texto = Theme.of(context).textTheme;
     return TarjetaKaizen(
-      key: ValueKey('matplotlib-${indicador.codigo}'),
+      key: ValueKey('indicador-${indicador.codigo}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

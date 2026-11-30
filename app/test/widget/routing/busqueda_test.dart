@@ -58,7 +58,7 @@ void main() {
     await montarApp(tester, plataforma: Plataforma.escritorio, tamano: escritorio);
     await ctrlK(tester);
     expect(find.text('Admin'), findsNothing);
-    expect(find.text('Dashboard de indicadores'), findsNothing);
+    expect(find.text('Indicadores'), findsNothing);
     await tester.enterText(find.byType(TextField), 'semana');
     await tester.pump();
     await tester.tap(find.text('Mi semana'));
@@ -71,9 +71,9 @@ void main() {
     await ctrlK(tester);
     await tester.enterText(find.byType(TextField), 'indic');
     await tester.pump();
-    await tester.tap(find.text('Dashboard de indicadores'));
+    await tester.tap(find.text('Indicadores'));
     await tester.pumpAndSettle();
-    expect(find.text('Dashboard de indicadores'), findsOneWidget);
+    expect(find.text('Indicadores'), findsOneWidget);
   });
 
   testWidgets('el campo "Buscar · Ctrl K" solo aparece en escritorio amplio y abre la paleta', (tester) async {
