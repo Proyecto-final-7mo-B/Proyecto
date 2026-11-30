@@ -72,10 +72,12 @@ class ProgresoRepositoryFake implements ProgresoRepository {
     final (desde, fin) = rango(periodo, fecha);
     final hasta = fin.isAfter(fecha) ? fecha : fin;
 
-    double cumplimientoEntre(DateTime a, DateTime b, {List<ProgresoDia>? dias}) {
+    // Como la API (aclaración del 29-nov): todos los días del periodo; los que no llegan y los que no tienen nada
+    // programado van con `cumplimiento: null`.
+    double? cumplimientoEntre(DateTime a, DateTime b, {List<ProgresoDia>? dias, DateTime? fin}) {
       var programados = 0;
       var cumplidos = 0;
-      for (var d = a; !d.isAfter(b); d = d.add(const Duration(days: 1))) {
+      for (var d = a; !d.isAfter(fin ?? b); d = d.add(const Duration(days: 1))) {
         var p = 0;
         var c = 0;
         for (final h in habitos) {
@@ -87,17 +89,25 @@ class ProgresoRepositoryFake implements ProgresoRepository {
             c++;
           }
         }
-        programados += p;
-        cumplidos += c;
+        final llego = !d.isAfter(b);
+        if (llego) {
+          programados += p;
+          cumplidos += c;
+        }
         dias?.add(
-          ProgresoDia(fecha: d, programados: p, cumplidos: c, cumplimiento: p == 0 ? 0 : _redondear(100 * c / p)),
+          ProgresoDia(
+            fecha: d,
+            programados: p,
+            cumplidos: llego ? c : 0,
+            cumplimiento: !llego || p == 0 ? null : _redondear(100 * c / p),
+          ),
         );
       }
-      return programados == 0 ? 0 : _redondear(100 * cumplidos / programados);
+      return programados == 0 ? null : _redondear(100 * cumplidos / programados);
     }
 
     final porDia = <ProgresoDia>[];
-    final actual = cumplimientoEntre(desde, hasta, dias: porDia);
+    final actual = cumplimientoEntre(desde, hasta, dias: porDia, fin: fin);
     final largo = hasta.difference(desde).inDays;
     final anterior = cumplimientoEntre(
       desde.subtract(Duration(days: largo + 1)),
@@ -121,7 +131,7 @@ class ProgresoRepositoryFake implements ProgresoRepository {
       desde: desde,
       hasta: fin,
       cumplimiento: actual,
-      variacion: _redondear(actual - anterior),
+      variacion: actual == null || anterior == null ? null : _redondear(actual - anterior),
       habitosActivos: habitos.length,
       porDia: porDia,
       porHabito: [
@@ -132,23 +142,28 @@ class ProgresoRepositoryFake implements ProgresoRepository {
             cumplimiento: () {
               var p = 0;
               var c = 0;
-              for (var d = desde; !d.isAfter(hasta); d = d.add(const Duration(days: 1))) {
+              // Desde que existe el hábito (antes no estaba programado), igual que el total del periodo.
+              final creado = _datos.diaDe(h.fechaCreacion);
+              for (
+                var d = desde.isBefore(creado) ? creado : desde;
+                !d.isAfter(hasta);
+                d = d.add(const Duration(days: 1))
+              ) {
                 if (h.frecuencia.programadoEn(d)) {
                   p++;
                   if (_datos.registros[h.id]?[d]?.cumplido ?? false) c++;
                 }
               }
-              return p == 0 ? 0.0 : _redondear(100 * c / p);
+              return p == 0 ? null : _redondear(100 * c / p);
             }(),
           ),
       ],
       mejoresRachas: [
         for (final e in mejores.entries)
           MejorRacha(categoria: e.key, categoriaClave: claves[e.key]!, rachaMaxima: e.value),
-      ]
-        ..sort((a, b) => b.rachaMaxima.compareTo(a.rachaMaxima)),
+      ]..sort((a, b) => b.rachaMaxima.compareTo(a.rachaMaxima)),
       crecimientoMetas: crecimientos.isEmpty
-          ? 0
+          ? null
           : _redondear(crecimientos.reduce((a, b) => a + b) / crecimientos.length),
       actividadSemanal: actividadSemanal(habitos, fecha),
     );

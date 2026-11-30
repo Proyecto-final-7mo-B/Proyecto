@@ -31,7 +31,7 @@ void main() {
       await verHasta(tester, find.text('Aeróbico moderado'));
       expect(find.text('Recomendado: 150–300 min a la semana · Máximo: 600 min'), findsOneWidget);
       await verHasta(tester, find.text('Fuentes'));
-      await verHasta(tester, find.text('53 fuentes'));
+      await verHasta(tester, find.text('58 fuentes'));
     });
 
     testWidgets('las fuentes se filtran por tema y se abren para ver qué tomamos de cada una', (tester) async {

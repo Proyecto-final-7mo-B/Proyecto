@@ -14,6 +14,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_web_plugins:                   # direcciones sin "#" en web (usePathUrlStrategy); viene con el SDK
+    sdk: flutter
   intl: any                              # la versión la fija flutter_localizations
   provider: 6.1.5+1                      # inyección y ViewModels
   go_router: 18.1.4                      # rutas y guardas

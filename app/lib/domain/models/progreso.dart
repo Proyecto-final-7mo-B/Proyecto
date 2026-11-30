@@ -22,7 +22,9 @@ class ProgresoDia {
   final DateTime fecha;
   final int programados;
   final int cumplidos;
-  final double cumplimiento;
+
+  /// `null` en los días que todavía no llegan o sin hábitos programados (contrato §6.7, aclaración del 29-nov).
+  final double? cumplimiento;
 
   Map<String, dynamic> toJson() => _$ProgresoDiaToJson(this);
 }
@@ -35,7 +37,9 @@ class ProgresoHabito {
 
   final String habitoId;
   final String nombre;
-  final double cumplimiento;
+
+  /// `null` si el hábito no tuvo días programados en el periodo.
+  final double? cumplimiento;
 
   Map<String, dynamic> toJson() => _$ProgresoHabitoToJson(this);
 }
@@ -96,12 +100,12 @@ class Progreso {
     required this.periodo,
     required this.desde,
     required this.hasta,
-    required this.cumplimiento,
     required this.habitosActivos,
     required this.porDia,
     required this.porHabito,
     required this.mejoresRachas,
-    required this.crecimientoMetas,
+    this.cumplimiento,
+    this.crecimientoMetas,
     this.variacion,
     this.actividadSemanal,
   });
@@ -113,15 +117,19 @@ class Progreso {
   final DateTime desde;
   @FechaConverter()
   final DateTime hasta;
-  final double cumplimiento;
 
-  /// Contra el periodo anterior, en puntos porcentuales.
+  /// `null` sin días programados en el periodo.
+  final double? cumplimiento;
+
+  /// Contra el periodo anterior, en puntos porcentuales; `null` sin con qué comparar.
   final double? variacion;
   final int habitosActivos;
   final List<ProgresoDia> porDia;
   final List<ProgresoHabito> porHabito;
   final List<MejorRacha> mejoresRachas;
-  final double crecimientoMetas;
+
+  /// % de la meta vigente contra la del nivel 1 (promedio de los hábitos); `null` sin con qué comparar.
+  final double? crecimientoMetas;
 
   /// `null` si el usuario no tiene hábitos aeróbicos.
   final ActividadSemanal? actividadSemanal;

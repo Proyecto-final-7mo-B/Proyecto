@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import '../../../domain/models/capsula.dart';
 import '../../../domain/models/categoria.dart';
 import '../../../domain/models/conversores.dart';
+import '../../../domain/models/frecuencia.dart';
 import '../../../domain/models/habito.dart';
 import '../../../domain/models/laboratorio.dart';
 import '../../../domain/models/registro.dart';
@@ -327,7 +328,10 @@ class AlmacenLocal {
     final hoyServidor = h.hoy?.fecha == fecha ? h.hoy : null;
     final servidorCumplido = hoyServidor?.cumplido ?? (h.racha.ultimaFecha == fecha);
     final hecho = cumplido ?? false;
-    final delta = (hecho ? 1 : 0) - (servidorCumplido ? 1 : 0);
+    final programado = hoyServidor?.programado ?? h.frecuencia.programadoEn(fecha);
+    // Igual que en Hoy: solo un día programado de un hábito diario o por días mueve la racha estimada.
+    final cuenta = programado && h.frecuencia is! NPorSemana;
+    final delta = cuenta ? (hecho ? 1 : 0) - (servidorCumplido ? 1 : 0) : 0;
     final actual = max(0, h.racha.actual + delta);
     return h.copyWith(
       racha: Racha(
@@ -337,7 +341,7 @@ class AlmacenLocal {
       ),
       hoy: HoyHabito(
         fecha: fecha,
-        programado: hoyServidor?.programado ?? h.frecuencia.programadoEn(fecha),
+        programado: programado,
         registro: cumplido == null
             ? null
             : RegistroDeHoy(id: id ?? hoyServidor?.registro?.id ?? '', cumplido: cumplido, valor: valor),

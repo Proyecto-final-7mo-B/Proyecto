@@ -37,6 +37,7 @@ import '../data/repositories/laboratorio/laboratorio_repository_local.dart';
 import '../data/repositories/progreso/progreso_repository.dart';
 import '../data/repositories/progreso/progreso_repository_api.dart';
 import '../data/repositories/progreso/progreso_repository_fake.dart';
+import '../data/repositories/progreso/progreso_repository_local.dart';
 import '../data/repositories/registros/registros_repository.dart';
 import '../data/repositories/registros/registros_repository_api.dart';
 import '../data/repositories/registros/registros_repository_fake.dart';
@@ -242,7 +243,8 @@ class Dependencias {
         gestor: avisos,
       ),
       escalera: escalera,
-      progreso: progreso,
+      // Progreso (Paso 15): con copia local de cada periodo (Hoy y Progreso se ven sin red).
+      progreso: ProgresoRepositoryLocal(remoto: progreso, almacen: almacenLocal, reportar: reportar),
       // Laboratorio (Paso 13): señales y perspectivas con copia local; la del 503 se muestra como "lo último guardado".
       senales: SenalesRepositoryLocal(remoto: senales, almacen: almacenLocal, reportar: reportar),
       laboratorio: LaboratorioRepositoryLocal(remoto: laboratorio, almacen: almacenLocal, reportar: reportar),

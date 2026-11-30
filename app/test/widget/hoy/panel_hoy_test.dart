@@ -91,7 +91,10 @@ void main() {
       final manejador = tester.ensureSemantics();
       await montar(tester, SizedBox(width: 360, child: TarjetaMetaOms(actividad: actividad(95))));
       expect(
-        find.bySemanticsLabel('Meta semanal OMS. 95 de 150 min. Te faltan 55 min para lo mínimo recomendado'),
+        find.bySemanticsLabel(
+          'Meta semanal OMS · Ejercicio. Suma tus minutos de ejercicio aeróbico de la semana (caminar, correr, bici, '
+          'nadar…). Un minuto vigoroso cuenta doble. 95 de 150 min. Te faltan 55 min para lo mínimo recomendado',
+        ),
         findsOneWidget,
       );
       manejador.dispose();

@@ -339,6 +339,31 @@ void main() {
     });
     await ProgresoRepositoryApi(api).obtener(Periodo.mes, fecha: hoy);
     expect(ultima().queryParameters, {'periodo': 'mes', 'fecha': '2026-11-23'});
+    // Como la API real (29-nov): los días que no llegan y lo que no tiene con qué compararse vienen en null.
+    responde({
+      'periodo': 'semana',
+      'desde': '2026-11-23',
+      'hasta': '2026-11-29',
+      'cumplimiento': null,
+      'variacion': null,
+      'habitos_activos': 1,
+      'por_dia': [
+        {'fecha': '2026-11-23', 'programados': 1, 'cumplidos': 1, 'cumplimiento': 100.0},
+        {'fecha': '2026-11-24', 'programados': 1, 'cumplidos': 0, 'cumplimiento': null},
+      ],
+      'por_habito': [
+        {'habito_id': 'h1', 'nombre': 'Leer', 'cumplimiento': null},
+      ],
+      'mejores_rachas': <Object>[],
+      'crecimiento_metas': null,
+      'actividad_semanal': null,
+    });
+    final conNulos = (await ProgresoRepositoryApi(api).obtener(Periodo.semana, fecha: hoy)).valorONulo!;
+    expect([for (final d in conNulos.porDia) d.cumplimiento], [100.0, null]);
+    expect(
+      (conNulos.cumplimiento, conNulos.crecimientoMetas, conNulos.porHabito.single.cumplimiento),
+      (null, null, null),
+    );
 
     final senales = SenalesRepositoryApi(api);
     responde({'fecha': '2026-11-23', 'animo': 4, 'energia': 3});

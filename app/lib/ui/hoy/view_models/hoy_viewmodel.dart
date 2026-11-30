@@ -199,7 +199,7 @@ class HoyViewModel extends ChangeNotifier {
   /// Día del mes → intensidad, para el calendario ("Tu mes").
   Map<int, int> get nivelesMes => {
     for (final d in _mes?.porDia ?? const <ProgresoDia>[])
-      if (d.fecha.month == hoy.month && !d.fecha.isAfter(hoy)) d.fecha.day: nivelDeCumplimiento(d.cumplimiento),
+      if (d.fecha.month == hoy.month && !d.fecha.isAfter(hoy)) d.fecha.day: nivelDeCumplimiento(d.cumplimiento ?? 0),
   };
 
   Future<Result<void>> _cargar() async {
@@ -259,7 +259,11 @@ class HoyViewModel extends ChangeNotifier {
     final cumplido = !(habito.hoy?.cumplido ?? false);
     final existente = habito.hoy?.registro?.id;
     final id = existente == null || existente.isEmpty ? _generadorId.v4() : existente;
-    final estimada = max(0, habito.racha.actual + (cumplido ? 1 : -1));
+    // La racha solo cambia si hoy cuenta: un día programado de un hábito diario o por días. En "N por semana" la
+    // racha es de semanas completas y la decide el servidor; un día no programado (p. ej., domingo en un L–V) no suma.
+    // Antes se sumaba 1 siempre y, al responder el servidor, regresaba a 0 (pregunta de Jael, 29-nov).
+    final cuentaHoy = (habito.hoy?.programado ?? false) && habito.frecuencia is! NPorSemana;
+    final estimada = cuentaHoy ? max(0, habito.racha.actual + (cumplido ? 1 : -1)) : habito.racha.actual;
     _reemplazar(
       habito.copyWith(
         racha: Racha(

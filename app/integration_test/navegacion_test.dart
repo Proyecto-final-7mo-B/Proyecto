@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kaizen/app.dart';
 import 'package:kaizen/config/entorno.dart';
+import 'package:kaizen/ui/progreso/widgets/pantalla_progreso.dart';
 import 'package:kaizen/ui/core/adaptativo/busqueda.dart';
 import 'package:kaizen/ui/habitos/widgets/pantalla_habitos.dart';
 import 'package:kaizen/ui/hoy/widgets/pantalla_hoy.dart';
@@ -46,7 +47,7 @@ void main() {
     expect(find.byType(PantallaHabitos), findsOneWidget);
 
     await buscarEIr(tester, 'progreso');
-    expect(find.text('Esta pantalla llega en el paso 12 del plan.'), findsOneWidget);
+    expect(find.byType(PantallaProgreso), findsOneWidget, reason: 'Paso 15');
 
     await buscarEIr(tester, 'perfil');
     await tester.tap(find.text('Cerrar sesión'));

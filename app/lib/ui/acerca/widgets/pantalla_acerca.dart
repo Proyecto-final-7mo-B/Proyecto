@@ -63,6 +63,7 @@ class _PantallaAcercaState extends State<PantallaAcerca> {
     'educacion' => t.temaEducacion,
     'bienestar' => t.temaBienestar,
     'color' => t.temaColor,
+    'laboratorio' => t.temaLaboratorio,
     _ => t.temaNotificaciones,
   };
 
