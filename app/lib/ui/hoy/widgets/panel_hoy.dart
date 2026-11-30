@@ -56,7 +56,7 @@ class TarjetaMetaOms extends StatelessWidget {
     final valor = t.metaOmsValor(numero(a.equivalenteModerado), numero(a.recomendadoDesde));
     return Semantics(
       container: true,
-      label: '${t.metaOmsTitulo}. $valor. $estado',
+      label: '${t.metaOmsTitulo}. ${t.metaOmsQueSuma} $valor. $estado',
       child: ExcludeSemantics(
         child: TarjetaKaizen(
           relleno: const EdgeInsets.all(KaizenMedidas.e20),
@@ -65,6 +65,9 @@ class TarjetaMetaOms extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _Titulo(icono: KaizenIconos.actividad, texto: t.metaOmsTitulo),
+              const SizedBox(height: KaizenMedidas.e4),
+              // Qué suma (pregunta de Jael, 29-nov): solo los hábitos de Ejercicio aeróbico.
+              Text(t.metaOmsQueSuma, key: const ValueKey('meta-oms-que-suma'), style: texto.bodySmall),
               const SizedBox(height: KaizenMedidas.e12),
               Text(valor, style: texto.headlineSmall),
               const SizedBox(height: KaizenMedidas.e12),

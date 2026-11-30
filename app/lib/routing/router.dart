@@ -16,6 +16,8 @@ import '../ui/habitos/widgets/pantalla_recomendados.dart';
 import '../ui/capsulas/widgets/pantalla_capsulas.dart';
 import '../ui/escalera/widgets/pantalla_escalera.dart';
 import '../ui/laboratorio/widgets/pantalla_laboratorio.dart';
+import '../ui/progreso/widgets/pantalla_mi_semana.dart';
+import '../ui/progreso/widgets/pantalla_progreso.dart';
 import '../ui/hoy/widgets/pantalla_hoy.dart';
 import '../ui/logros/widgets/pantalla_logros.dart';
 import '../ui/notificaciones/widgets/pantalla_notificaciones.dart';
@@ -119,8 +121,15 @@ GoRouter crearRouter({
           ),
           GoRoute(
             path: Rutas.progreso,
-            pageBuilder: provisional((t) => t.tituloProgreso, 12),
-            routes: [GoRoute(path: 'semana', pageBuilder: provisional((t) => t.tituloMiSemana, 12))],
+            pageBuilder: (context, estado) =>
+                NoTransitionPage<void>(key: estado.pageKey, child: const PantallaProgreso()),
+            routes: [
+              GoRoute(
+                path: 'semana',
+                pageBuilder: (context, estado) =>
+                    NoTransitionPage<void>(key: estado.pageKey, child: const PantallaMiSemana()),
+              ),
+            ],
           ),
           GoRoute(
             path: Rutas.escalera,

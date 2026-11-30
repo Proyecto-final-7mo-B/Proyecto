@@ -88,3 +88,4 @@ flutter build windows                             # en la máquina Windows
 | 13 · Laboratorio personal | [13_laboratorio.md](modulos/13_laboratorio.md) |
 | 14 · Cápsula Kaizen (cámara y galería) | [14_capsulas.md](modulos/14_capsulas.md) |
 | 13a · Ajustes de las pruebas con nodo1 (desmarcar = deshacer, editar meta y frecuencia, eliminar) | [13a_ajustes_v1_9.md](modulos/13a_ajustes_v1_9.md) |
+| 15 · Progreso y Mi semana | [15_progreso.md](modulos/15_progreso.md) |

@@ -1541,9 +1541,13 @@
   "@celebracionSeguir": {
     "description": "Botón que cierra la celebración"
   },
-  "metaOmsTitulo": "Meta semanal OMS",
+  "metaOmsTitulo": "Meta semanal OMS · Ejercicio",
   "@metaOmsTitulo": {
     "description": "Título del widget de actividad física de la semana"
+  },
+  "metaOmsQueSuma": "Suma tus minutos de ejercicio aeróbico de la semana (caminar, correr, bici, nadar…). Un minuto vigoroso cuenta doble.",
+  "@metaOmsQueSuma": {
+    "description": "Qué evalúa la meta OMS (29-nov)"
   },
   "metaOmsValor": "{actual} de {desde} min",
   "@metaOmsValor": {
@@ -1982,6 +1986,10 @@
   "temaNotificaciones": "Notificaciones y motivación",
   "@temaNotificaciones": {
     "description": "Tema de una fuente"
+  },
+  "temaLaboratorio": "Laboratorio: señales y perspectivas",
+  "@temaLaboratorio": {
+    "description": "Tema de una fuente (F54–F58, 29-nov)"
   },
   "navAcerca": "Acerca de",
   "@navAcerca": {
@@ -3099,7 +3107,7 @@
   "@labConsentimientoActivado": {
     "description": "Laboratorio (Paso 13)"
   },
-  "labTendencia": "Tu ánimo y energía · últimos 30 días",
+  "labTendencia": "Tu ánimo y energía por semana · últimos 30 días",
   "@labTendencia": {
     "description": "Laboratorio (Paso 13)"
   },
@@ -3525,5 +3533,181 @@
   "capAbrirAjustes": "Abrir ajustes",
   "@capAbrirAjustes": {
     "description": "Cápsulas (Paso 14)"
+  },
+  "subtituloProgreso": "Tu constancia en números",
+  "@subtituloProgreso": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progSemana": "Semana",
+  "@progSemana": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progMes": "Mes",
+  "@progMes": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progAnio": "Año",
+  "@progAnio": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progCumplimiento": "Cumplimiento",
+  "@progCumplimiento": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progHabitosActivos": "Hábitos activos",
+  "@progHabitosActivos": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progMejorRacha": "Mejor racha",
+  "@progMejorRacha": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progCrecimientoMetas": "Crecimiento de metas",
+  "@progCrecimientoMetas": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progCumplimientoDiario": "Cumplimiento diario",
+  "@progCumplimientoDiario": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progGraficaDescripcion": "Cumplimiento diario: en promedio {promedio} %, {dias} días con dato.",
+  "@progGraficaDescripcion": {
+    "description": "Progreso (Paso 15)",
+    "placeholders": {
+      "promedio": {
+        "type": "int"
+      },
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "progSinDatos": "Aún no hay días con hábitos programados en este periodo.",
+  "@progSinDatos": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progMejoresRachas": "Mejores rachas",
+  "@progMejoresRachas": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progRachasPorCategoria": "Rachas por categoría",
+  "@progRachasPorCategoria": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progRachaCategoria": "{categoria}: racha de {dias} días",
+  "@progRachaCategoria": {
+    "description": "Progreso (Paso 15)",
+    "placeholders": {
+      "categoria": {
+        "type": "String"
+      },
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "progSinRachas": "Todavía no hay rachas.",
+  "@progSinRachas": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progMetasCrecieron": "Tus metas crecieron {pct} %",
+  "@progMetasCrecieron": {
+    "description": "Progreso (Paso 15)",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "progMetasBajaron": "Tus metas bajaron {pct} %",
+  "@progMetasBajaron": {
+    "description": "Progreso (Paso 15)",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "progDesdeNivel1": "Desde el nivel 1 de cada hábito",
+  "@progDesdeNivel1": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progPorHabito": "Por hábito",
+  "@progPorHabito": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progPorHabitoSemana": "Tus hábitos esta semana",
+  "@progPorHabitoSemana": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progSinHabitos": "No tienes hábitos activos.",
+  "@progSinHabitos": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progSinDiasProgramados": "Sin días programados",
+  "@progSinDiasProgramados": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progSemanaDel": "{desde} al {hasta}",
+  "@progSemanaDel": {
+    "description": "Progreso (Paso 15)",
+    "placeholders": {
+      "desde": {
+        "type": "String"
+      },
+      "hasta": {
+        "type": "String"
+      }
+    }
+  },
+  "progSemanaSolida": "Semana sólida",
+  "@progSemanaSolida": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progSemanaBuenRitmo": "Vas a buen ritmo",
+  "@progSemanaBuenRitmo": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progSemanaRetomar": "Semana para retomar",
+  "@progSemanaRetomar": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progSemanaSinDatos": "Semana sin hábitos programados",
+  "@progSemanaSinDatos": {
+    "description": "Progreso (Paso 15)"
+  },
+  "progVsAnterior": "{variacion} vs la anterior",
+  "@progVsAnterior": {
+    "description": "Progreso (Paso 15)",
+    "placeholders": {
+      "variacion": {
+        "type": "String"
+      }
+    }
+  },
+  "progMejorRachaDe": "Mejor racha: {habito}, {dias}",
+  "@progMejorRachaDe": {
+    "description": "Progreso (Paso 15)",
+    "placeholders": {
+      "habito": {
+        "type": "String"
+      },
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "progCumplimientoPorMes": "Cumplimiento por mes",
+  "@progCumplimientoPorMes": {
+    "description": "Progreso: gráfica del año (29-nov)"
+  },
+  "labSemanaCorta": "Sem. {fecha}",
+  "@labSemanaCorta": {
+    "description": "Laboratorio: etiqueta de la semana en la gráfica de barras",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
   }
 }

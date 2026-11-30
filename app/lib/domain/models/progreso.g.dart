@@ -17,7 +17,7 @@ ProgresoDia _$ProgresoDiaFromJson(Map<String, dynamic> json) =>
         cumplidos: $checkedConvert('cumplidos', (v) => (v as num).toInt()),
         cumplimiento: $checkedConvert(
           'cumplimiento',
-          (v) => (v as num).toDouble(),
+          (v) => (v as num?)?.toDouble(),
         ),
       );
       return val;
@@ -38,7 +38,7 @@ ProgresoHabito _$ProgresoHabitoFromJson(Map<String, dynamic> json) =>
         nombre: $checkedConvert('nombre', (v) => v as String),
         cumplimiento: $checkedConvert(
           'cumplimiento',
-          (v) => (v as num).toDouble(),
+          (v) => (v as num?)?.toDouble(),
         ),
       );
       return val;
@@ -146,10 +146,6 @@ Progreso _$ProgresoFromJson(Map<String, dynamic> json) => $checkedCreate(
         'hasta',
         (v) => const FechaConverter().fromJson(v as String),
       ),
-      cumplimiento: $checkedConvert(
-        'cumplimiento',
-        (v) => (v as num).toDouble(),
-      ),
       habitosActivos: $checkedConvert(
         'habitos_activos',
         (v) => (v as num).toInt(),
@@ -172,9 +168,13 @@ Progreso _$ProgresoFromJson(Map<String, dynamic> json) => $checkedCreate(
             .map((e) => MejorRacha.fromJson(e as Map<String, dynamic>))
             .toList(),
       ),
+      cumplimiento: $checkedConvert(
+        'cumplimiento',
+        (v) => (v as num?)?.toDouble(),
+      ),
       crecimientoMetas: $checkedConvert(
         'crecimiento_metas',
-        (v) => (v as num).toDouble(),
+        (v) => (v as num?)?.toDouble(),
       ),
       variacion: $checkedConvert('variacion', (v) => (v as num?)?.toDouble()),
       actividadSemanal: $checkedConvert(

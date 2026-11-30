@@ -165,6 +165,31 @@ void main() {
   });
 
   group('check-in de un toque', () {
+    test('la racha no "salta a 1 y regresa a 0" (29-nov): en "N por semana" o un día no programado no se estima', () async {
+      final lectura = datos.subcategoriaPorClave('lectura').id;
+      for (final (nombre, frecuencia) in [
+        ('Leer 3 por semana', const NPorSemana(3) as Frecuencia),
+        ('Leer los lunes', const DiasSemana(1) as Frecuencia), // hoy es miércoles: no le toca
+      ]) {
+        await d.habitos.crear(
+          NuevoHabito(nombre: nombre, subcategoriaId: lectura, frecuencia: frecuencia, meta: 10, unidad: 'min'),
+        );
+      }
+      await vm.cargar.ejecutar();
+      for (final nombre in ['Leer 3 por semana', 'Leer los lunes']) {
+        final enviando = vm.alternar(habito(nombre));
+        expect(habito(nombre).racha.actual, 0, reason: '$nombre: no se suma antes de que responda el servidor');
+        await enviando;
+        expect(habito(nombre).racha.actual, 0, reason: '$nombre: el servidor tampoco la cuenta (aún)');
+        expect(habito(nombre).hoy!.cumplido, isTrue);
+      }
+      final diario = habito('Leer');
+      final enviando = vm.alternar(diario);
+      expect(habito('Leer').racha.actual, diario.racha.actual + 1, reason: 'un diario sí se estima al momento');
+      await enviando;
+      expect(habito('Leer').racha.actual, diario.racha.actual + 1);
+    });
+
     test('marcar sube la racha al instante y queda guardado en el servidor', () async {
       final leer = habito('Leer');
       expect(leer.hoy!.cumplido, isFalse);

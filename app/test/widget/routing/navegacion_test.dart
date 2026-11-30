@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaizen/routing/rutas.dart';
+import 'package:kaizen/ui/progreso/widgets/pantalla_progreso.dart';
 import 'package:kaizen/ui/core/adaptativo/plataforma.dart';
 import 'package:kaizen/ui/core/adaptativo/shell_escritorio.dart';
 import 'package:kaizen/ui/core/adaptativo/shell_movil.dart';
@@ -239,7 +240,7 @@ void main() {
       expect(find.descendant(of: find.byType(BarraSuperior), matching: find.text('Admin')), findsOneWidget);
       await tester.tap(find.text('Progreso'));
       await tester.pumpAndSettle();
-      expect(find.text('Esta pantalla llega en el paso 12 del plan.'), findsOneWidget);
+      expect(find.byType(PantallaProgreso), findsOneWidget, reason: 'Paso 15');
       await tester.tap(find.widgetWithText(FilledButton, 'Nuevo hábito'));
       await tester.pumpAndSettle();
       expect(find.text('Nuevo hábito'), findsNWidgets(2), reason: 'botón y título');

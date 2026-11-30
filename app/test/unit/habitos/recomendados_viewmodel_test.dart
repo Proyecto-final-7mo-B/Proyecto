@@ -106,10 +106,10 @@ void main() {
       final acerca = AcercaViewModel(categorias: d.categorias);
       await acerca.cargar.ejecutar();
       expect(acerca.categorias, hasLength(5));
-      expect(acerca.fuentes, hasLength(53));
+      expect(acerca.fuentes, hasLength(58));
       expect(acerca.fuentesPorTema.keys, AcercaViewModel.temas);
       expect(acerca.fuentesPorTema['formacion']!.first.clave, 'F01');
-      expect(acerca.fuentesPorTema.values.expand((l) => l), hasLength(53));
+      expect(acerca.fuentesPorTema.values.expand((l) => l), hasLength(58), reason: 'F54–F58 en el tema laboratorio');
       acerca.dispose();
     });
 
@@ -118,7 +118,7 @@ void main() {
       datos.fallarSiguiente(const ErrorApp(TipoError.sinConexion));
       await acerca.cargar.ejecutar();
       expect(acerca.cargar.error, isNotNull);
-      expect(acerca.fuentes, hasLength(53), reason: 'las fuentes sí llegaron (solo falló el catálogo)');
+      expect(acerca.fuentes, hasLength(58), reason: 'las fuentes sí llegaron (solo falló el catálogo)');
       acerca.dispose();
     });
   });

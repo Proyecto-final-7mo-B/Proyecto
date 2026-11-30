@@ -89,7 +89,7 @@ void main() {
       expect((await d.categorias.fuentes()).errorONulo!.tipo, TipoError.sinConexion);
       red.hayRed = true;
       final recs = (await d.habitos.recomendados()).valorONulo!;
-      expect((await d.categorias.fuentes()).valorONulo, hasLength(53));
+      expect((await d.categorias.fuentes()).valorONulo, hasLength(58));
       red.hayRed = false;
       final copia = (await d.habitos.recomendados()).valorONulo!;
       expect(copia, hasLength(100));

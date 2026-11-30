@@ -72,7 +72,8 @@ void main() {
       expect(find.text('Llevas 210 min de actividad esta semana; la OMS recomienda 150–300'), findsOneWidget);
 
       await ver(tester, find.byKey(const ValueKey('tendencia-senales')));
-      expect(find.text('Tu ánimo y energía · últimos 30 días'), findsOneWidget);
+      expect(find.text('Tu ánimo y energía por semana · últimos 30 días'), findsOneWidget);
+      expect(find.byKey(const ValueKey('barras-senales')), findsOneWidget, reason: 'barras por semana (29-nov)');
       expect(find.textContaining('29 días con señal'), findsOneWidget);
       await ver(tester, find.byKey(const ValueKey('leyenda-laboratorio')));
       expect(find.text('Muestra asociaciones, no causas. No sustituye orientación médica.'), findsOneWidget);

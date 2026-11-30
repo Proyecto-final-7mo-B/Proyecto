@@ -1,8 +1,8 @@
 // GENERADO: no editar a mano.
 //
-// Las 53 fuentes de la investigación tal como lo devuelve `GET /fuentes` (contrato v1.7), con los MISMOS ids
+// Las 58 fuentes de la investigación tal como lo devuelve `GET /fuentes` (contrato v1.7), con los MISMOS ids
 // que el clúster (las categorías y subcategorías, de catalogo_demo.dart; las recomendaciones, de md5 de su clave).
-// Sale de la base (db/cambios/2026-11-27_recomendaciones.sql) con la consulta de `app/docs/modulos/09_identidad_visual.md`.
+// Sale de la base (db/cambios/2026-11-27_recomendaciones.sql y, F54–F58, 2026-11-29_fuentes_laboratorio.sql) con la consulta de `app/docs/modulos/09_identidad_visual.md`.
 // ignore_for_file: lines_longer_than_80_chars
 
 const String fuentesDemoJson = r'''
@@ -483,6 +483,51 @@ const String fuentesDemoJson = r'''
   "dato": "Las intervenciones que combinaron el automonitoreo con otra técnica de autorregulación tuvieron más efecto (d = 0.42 contra 0.26; 101 estudios, n = 44,747). Lo usamos para recomendar \"Anotar tus gastos\" en Finanzas: aplicarlo a las finanzas es una extrapolación",
   "verificada": "Sí (resumen en PubMed, 27-nov-2026)",
   "confianza": "Baja para finanzas (el estudio es de alimentación y actividad física)"
+ },
+ {
+  "clave": "F54",
+  "tema": "laboratorio",
+  "referencia": "Shiffman, S., Stone, A. A. y Hufford, M. R. (2008). Ecological momentary assessment. Annual Review of Clinical Psychology, 4, 1–32.",
+  "enlace": "10.1146/annurev.clinpsy.3.022806.091415 · https://pubmed.ncbi.nlm.nih.gov/18509902/",
+  "dato": "Medir estados y conductas en el momento y en su contexto, repetidamente, evita el sesgo de recuerdo de los reportes retrospectivos",
+  "verificada": "Sí (PubMed, 28-nov-2026)",
+  "confianza": "Alta (revisión)"
+ },
+ {
+  "clave": "F55",
+  "tema": "laboratorio",
+  "referencia": "Russell, J. A. (1980). A circumplex model of affect. Journal of Personality and Social Psychology, 39(6), 1161–1178.",
+  "enlace": "10.1037/h0077714",
+  "dato": "El afecto se organiza en dos dimensiones: agrado–desagrado (valencia) y activación. Base de preguntar por ánimo y energía por separado",
+  "verificada": "Sí (referencia, 28-nov-2026)",
+  "confianza": "Alta (modelo clásico)"
+ },
+ {
+  "clave": "F56",
+  "tema": "laboratorio",
+  "referencia": "Liao, Y., Shonkoff, E. T. y Dunton, G. F. (2015). The acute relationships between affect, physical feeling states, and physical activity in daily life: A review of current evidence. Frontiers in Psychology, 6, 1975.",
+  "enlace": "10.3389/fpsyg.2015.01975 · https://pmc.ncbi.nlm.nih.gov/articles/PMC4688389/",
+  "dato": "14 estudios en la vida diaria: la actividad física predijo más afecto positivo en las horas siguientes (12 estudios lo probaron) y hubo cierta evidencia de más energía; sobre el afecto negativo, inconsistente",
+  "verificada": "Sí (resumen, 28-nov-2026)",
+  "confianza": "Media"
+ },
+ {
+  "clave": "F57",
+  "tema": "laboratorio",
+  "referencia": "Konjarski, M., Murray, G., Lee, V. V. y Jackson, M. L. (2018). Reciprocal relationships between daily sleep and mood: A systematic review of naturalistic prospective studies. Sleep Medicine Reviews, 42, 47–58.",
+  "enlace": "10.1016/j.smrv.2018.05.005",
+  "dato": "La calidad del sueño se asocia de forma bastante consistente con el afecto del día siguiente; el efecto inverso es menos claro",
+  "verificada": "Parcial (referencia verificada; el hallazgo, por citas de estudios posteriores)",
+  "confianza": "Media"
+ },
+ {
+  "clave": "F58",
+  "tema": "laboratorio",
+  "referencia": "Choe, E. K., Lee, N. B., Lee, B., Pratt, W. y Kientz, J. A. (2014). Understanding quantified-selfers' practices in collecting and exploring personal data. CHI '14, 1143–1152.",
+  "enlace": "10.1145/2556288.2557372",
+  "dato": "En 52 charlas de Quantified Self, errores comunes: registrar demasiado, sin contexto ni disparadores, y sin rigor científico al interpretar",
+  "verificada": "Sí (28-nov-2026)",
+  "confianza": "Media"
  }
 ]
 ''';

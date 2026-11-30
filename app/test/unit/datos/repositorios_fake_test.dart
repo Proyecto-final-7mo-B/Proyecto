@@ -557,10 +557,10 @@ void main() {
       );
     });
 
-    test('fuentes: las 53, y toda fuente citada por una recomendación existe', () async {
+    test('fuentes: las 58, y toda fuente citada por una recomendación existe', () async {
       await entrar('demo@kaizen.test');
       final fuentes = (await d.categorias.fuentes()).valorONulo!;
-      expect(fuentes.map((f) => f.clave), [for (var i = 1; i <= 53; i++) 'F${i.toString().padLeft(2, '0')}']);
+      expect(fuentes.map((f) => f.clave), [for (var i = 1; i <= 58; i++) 'F${i.toString().padLeft(2, '0')}']);
       final claves = fuentes.map((f) => f.clave).toSet();
       for (final r in datos.recomendados) {
         expect(claves.containsAll(r.fuentes.split(', ')), isTrue, reason: r.clave);
@@ -575,13 +575,18 @@ void main() {
       expect(s.desde, DateTime.utc(2026, 11, 23));
       expect(s.hasta, DateTime.utc(2026, 11, 29));
       expect(s.habitosActivos, 5);
-      expect(s.porDia.single.programados, 5);
-      expect(s.porDia.single.cumplidos, 2, reason: 'Tomar agua y Ejercicio, como en el bosquejo "2 de 5"');
-      expect(s.porDia.single.cumplimiento, 40);
+      // Como la API (29-nov): todos los días de la semana; los que no llegan, con cumplimiento null.
+      expect(s.porDia, hasLength(7));
+      expect(s.porDia.first.programados, 5);
+      expect(s.porDia.first.cumplidos, 2, reason: 'Tomar agua y Ejercicio, como en el bosquejo "2 de 5"');
+      expect(s.porDia.first.cumplimiento, 40);
+      expect(s.porDia.skip(1).map((x) => x.cumplimiento), everyElement(isNull));
+      expect(s.cumplimiento, 40, reason: 'solo cuenta lo que ya pasó');
       expect(s.mejoresRachas.first.categoria, 'Educación', reason: 'Leer (34 días) es de Educación');
       expect(s.crecimientoMetas, greaterThan(0));
       final m = (await d.progreso.obtener(Periodo.mes, fecha: hoy)).valorONulo!;
-      expect(m.porDia, hasLength(23));
+      expect(m.porDia, hasLength(30));
+      expect(m.porDia.where((x) => x.cumplimiento == null && x.fecha.isAfter(hoy)), hasLength(7));
       expect((await d.progreso.obtener(Periodo.anio, fecha: hoy)).valorONulo!.hasta, DateTime.utc(2026, 12, 31));
     });
 

@@ -68,6 +68,7 @@ class AcercaViewModel extends ChangeNotifier {
     'bienestar',
     'color',
     'notificaciones',
+    'laboratorio', // F54–F58 (29-nov)
   ];
 
   Future<Result<void>> _cargar() async {

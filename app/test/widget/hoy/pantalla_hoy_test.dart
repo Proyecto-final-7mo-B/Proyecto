@@ -254,7 +254,8 @@ void main() {
         expect(find.byType(TarjetaConsejo), findsNothing);
         final lista = find.descendant(of: find.byType(PantallaHoy), matching: find.byType(Scrollable)).first;
         await tester.scrollUntilVisible(find.byType(TarjetaSemanaHabitos), 200, scrollable: lista);
-        expect(find.text('Meta semanal OMS'), findsOneWidget);
+        expect(find.text('Meta semanal OMS · Ejercicio'), findsOneWidget);
+        expect(find.byKey(const ValueKey('meta-oms-que-suma')), findsOneWidget, reason: 'dice qué suma');
         expect(find.textContaining('OMS 2020'), findsNothing);
         expect(find.byKey(const ValueKey('animo-hito')), findsOneWidget);
         expect(find.textContaining('automatización'), findsNothing, reason: 'sin el mensaje de la automatización');
