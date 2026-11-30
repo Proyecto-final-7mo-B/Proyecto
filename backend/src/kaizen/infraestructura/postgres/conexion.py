@@ -4,17 +4,34 @@ Cada operación abre UNA transacción y, antes de tocar datos, fija con set_conf
 - kaizen.usuario_id: la Row-Level Security solo deja ver las filas de ese usuario;
 - TimeZone: la zona del usuario, para que "hoy" (current_date) sea su día y no el de UTC.
 El `true` hace que ambos valgan solo para esa transacción (seguro con el pool).
+
+Como TimeZone cambia, PostgreSQL entrega los timestamptz con el desfase del usuario (-06:00).
+`InstanteUtc` los convierte a UTC al leerlos, para que la API siempre responda con Z (§1).
 """
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from uuid import UUID
 
 from psycopg import Connection, Error
+from psycopg.types.datetime import TimestamptzLoader
 from psycopg_pool import ConnectionPool
 
 from kaizen.config import Configuracion
 from kaizen.infraestructura.postgres.errores import traducir
+
+
+class InstanteUtc(TimestamptzLoader):
+    """Lee un timestamptz como datetime en UTC, sin importar la TimeZone de la transacción."""
+
+    def load(self, data: bytes | bytearray | memoryview) -> datetime:
+        return super().load(data).astimezone(UTC)
+
+
+def preparar(conn: Connection) -> None:
+    """Se corre una vez por cada conexión nueva del pool."""
+    conn.adapters.register_loader("timestamptz", InstanteUtc)
 
 
 def crear_pool(cfg: Configuracion) -> ConnectionPool:
@@ -23,6 +40,7 @@ def crear_pool(cfg: Configuracion) -> ConnectionPool:
         kwargs={"password": cfg.db_password.get_secret_value()},
         min_size=1,
         max_size=cfg.db_pool_max,
+        configure=preparar,
         open=True,
     )
 
