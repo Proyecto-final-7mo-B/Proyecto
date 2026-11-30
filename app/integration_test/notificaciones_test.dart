@@ -15,6 +15,8 @@ import 'package:kaizen/ui/core/widgets/fila_habito.dart';
 import 'package:kaizen/ui/hoy/widgets/pantalla_hoy.dart';
 import 'package:kaizen/ui/notificaciones/widgets/pantalla_notificaciones.dart';
 
+import 'ayuda_perfil.dart';
+
 /// Flujo del Paso 10 en la app real: entrar (se planean los avisos) → recordatorio de "Leer" a las 21:00 → marcar
 /// "Leer" quita el de hoy → programar un aviso propio a las 22:20 de lunes a viernes → salir no deja nada programado.
 /// `flutter test integration_test/notificaciones_test.dart -d linux`
@@ -99,7 +101,7 @@ void main() {
     // 5. Salir: no queda nada programado.
     GoRouter.of(tester.element(find.byType(PantallaNotificaciones))).go(Rutas.perfil);
     await tester.pumpAndSettle();
-    await tocar(tester, find.text('Cerrar sesión'));
+    await cerrarSesionDesdePerfil(tester);
     expect(find.text('Iniciar sesión'), findsOneWidget);
     expect(notificador.programados, isEmpty);
   });

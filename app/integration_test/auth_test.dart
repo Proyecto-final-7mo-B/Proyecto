@@ -13,6 +13,8 @@ import 'package:kaizen/ui/core/widgets/campo_validado.dart';
 import 'package:kaizen/ui/hoy/widgets/pantalla_hoy.dart';
 import 'package:kaizen/utils/paises_estados.dart';
 
+import 'ayuda_perfil.dart';
+
 /// Flujo del Paso 5 en la app real: crear cuenta → Hoy → cerrar sesión (tokens borrados) → entrar de nuevo.
 /// `flutter test integration_test/auth_test.dart -d linux`
 void main() {
@@ -65,7 +67,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tocar(tester, find.descendant(of: find.byType(PaletaBusqueda), matching: find.byType(ListTile)).first);
-    await tocar(tester, find.text('Cerrar sesión'));
+    await cerrarSesionDesdePerfil(tester);
     expect(find.byType(PantallaEntrar), findsOneWidget);
     expect(await almacen.leer(GestorTokens.claveRenovacion), isNull);
     expect(deps.tokens.tokenAcceso, isNull);

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaizen/data/services/exportar/servicio_exportar.dart';
 import 'package:kaizen/config/dependencias.dart';
 import 'package:kaizen/config/entorno.dart';
 import 'package:kaizen/data/repositories/auth/auth_repository.dart';
@@ -62,7 +63,7 @@ void main() {
   testWidgets('proveedores: cada interfaz se puede pedir con context.read', (tester) async {
     const catalogo = CatalogoRegiones(paises: [], estadosMx: []);
     final d = Dependencias.fake(catalogo: catalogo);
-    expect(d.proveedores(), hasLength(20));
+    expect(d.proveedores(), hasLength(21), reason: 'Paso 16: el servicio para exportar los datos');
     late AuthRepository auth;
     late CatalogoRegiones leido;
     await tester.pumpWidget(
@@ -75,6 +76,7 @@ void main() {
             context.read<GestorAvisos>();
             context.read<LogrosRepository>();
             context.read<NovedadesLogros>();
+            context.read<ServicioExportar>();
             return const SizedBox();
           },
         ),
@@ -82,7 +84,7 @@ void main() {
     );
     expect(auth, same(d.auth));
     expect(leido, same(catalogo));
-    expect(Dependencias.fake().proveedores(), hasLength(20), reason: 'el catálogo se registra aunque sea nulo');
+    expect(Dependencias.fake().proveedores(), hasLength(21), reason: 'el catálogo se registra aunque sea nulo');
   });
 
   test('almacén nativo (flutter_secure_storage simulado) y almacén en memoria', () async {

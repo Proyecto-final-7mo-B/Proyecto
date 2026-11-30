@@ -46,6 +46,8 @@ import '../data/repositories/senales/senales_repository_api.dart';
 import '../data/repositories/senales/senales_repository_fake.dart';
 import '../data/repositories/senales/senales_repository_local.dart';
 import '../data/services/almacen_seguro.dart';
+import '../data/services/exportar/exportar_plataforma.dart';
+import '../data/services/exportar/servicio_exportar.dart';
 import '../data/services/fotos/fotos_plataforma.dart';
 import '../data/services/fotos/servicio_fotos.dart';
 import '../data/services/api/cliente_api.dart';
@@ -93,6 +95,7 @@ class Dependencias {
     required this.recordatorios,
     required this.avisos,
     required this.fotos,
+    required this.exportador,
     required this.base,
     required this.almacenLocal,
     required this.monitor,
@@ -115,6 +118,7 @@ class Dependencias {
     MonitorConexion? monitor,
     Duration? reintento,
     ServicioFotos? fotos,
+    ServicioExportar? exportador,
   }) {
     final d = datos ?? DatosDemo(latencia: latencia, catalogo: catalogo);
     d.catalogo ??= catalogo;
@@ -140,6 +144,7 @@ class Dependencias {
       notificador: notificador ?? NotificadorEnMemoria(),
       // Sin cámara ni galería salvo que la prueba (o la app en el teléfono) pase su servicio.
       fotos: fotos ?? ServicioFotosEnMemoria(),
+      exportador: exportador ?? ServicioExportarEnMemoria(),
       base: base ?? BaseLocal.enMemoria(),
       monitor: red,
       reintento: reintento,
@@ -159,6 +164,7 @@ class Dependencias {
     BaseLocal? base,
     MonitorConexion? monitor,
     ServicioFotos? fotos,
+    ServicioExportar? exportador,
   }) {
     final tokens = GestorTokens(almacen ?? crearAlmacenSeguro());
     final api = ClienteApi(
@@ -183,6 +189,7 @@ class Dependencias {
       recordatorios: recordatorios,
       notificador: notificador ?? notificadorDeLaPlataforma(),
       fotos: fotos ?? crearServicioFotos(),
+      exportador: exportador ?? crearServicioExportar(),
       base: base ?? BaseLocal.abrir(),
       monitor: monitor ?? MonitorConexionPlus(),
       reintento: const Duration(minutes: 1),
@@ -209,6 +216,7 @@ class Dependencias {
     required ServicioRecordatorios? recordatorios,
     required Notificador notificador,
     required ServicioFotos fotos,
+    required ServicioExportar exportador,
     required BaseLocal base,
     required MonitorConexion monitor,
     required Duration? reintento,
@@ -258,6 +266,7 @@ class Dependencias {
       recordatorios: recordatorios ?? ServicioRecordatoriosAdaptativo(gestor: avisos, almacen: almacenLocal),
       avisos: avisos,
       fotos: fotos,
+      exportador: exportador,
       base: base,
       almacenLocal: almacenLocal,
       monitor: monitor,
@@ -277,6 +286,7 @@ class Dependencias {
           latencia: const Duration(milliseconds: 300),
           notificador: notificadorDeLaPlataforma(),
           fotos: crearServicioFotos(),
+          exportador: crearServicioExportar(),
           // Base real en el dispositivo y red real: en el teléfono, el modo avión deja al "servidor" sin contestar.
           base: base ?? BaseLocal.abrir(),
           monitor: MonitorConexionPlus(),
@@ -311,6 +321,10 @@ class Dependencias {
 
   /// La foto de la cápsula (Paso 14): cámara y galería en Android e iOS; en escritorio y web no hay.
   final ServicioFotos fotos;
+
+  /// "Descargar mis datos" (Paso 16): la hoja de compartir del sistema, la descarga del navegador o, en Linux, la
+  /// carpeta de Descargas.
+  final ServicioExportar exportador;
 
   /// Notificaciones del sistema en Android e iOS; en escritorio y web no hay (el plan se arma, pero no se programa).
   static Notificador notificadorDeLaPlataforma() =>
@@ -372,6 +386,7 @@ class Dependencias {
     Provider<Reloj>.value(value: reloj),
     Provider<ServicioRecordatorios>.value(value: recordatorios),
     Provider<ServicioFotos>.value(value: fotos),
+    Provider<ServicioExportar>.value(value: exportador),
     ChangeNotifierProvider<GestorAvisos>.value(value: avisos),
     ChangeNotifierProvider<Sincronizador>.value(value: sincronizador),
   ];

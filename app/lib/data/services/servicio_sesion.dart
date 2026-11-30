@@ -72,6 +72,23 @@ class ServicioSesion {
     estado.cerrar();
   }
 
+  /// El nombre cambió en Perfil (Paso 16): se ve en el riel y en el avatar, y queda en el usuario guardado.
+  Future<void> nombreCambiado(String nombre) async {
+    await tokens.cambiarNombreGuardado(nombre);
+    final actual = estado.usuario;
+    if (actual != null) {
+      estado.iniciar(UsuarioSesion(nombre: nombre, rol: actual.rol, region: actual.region));
+    }
+  }
+
+  /// La cuenta se eliminó (Paso 16, `DELETE /cuenta`): el servidor ya borró todo y sus sesiones, así que no se avisa
+  /// ni se envía la cola (sus check-ins ya no tienen a dónde llegar). Solo se borra lo del dispositivo.
+  Future<void> cuentaEliminada() async {
+    await tokens.borrar();
+    await borrarDatosLocales?.call();
+    estado.cerrar();
+  }
+
   /// Al abrir la app. `true` si quedó una sesión abierta.
   Future<bool> restaurar() async {
     final guardado = await tokens.usuarioGuardado();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaizen/ui/cuenta/widgets/pantalla_perfil.dart';
 import 'package:kaizen/routing/rutas.dart';
 import 'package:kaizen/ui/progreso/widgets/pantalla_progreso.dart';
 import 'package:kaizen/ui/core/adaptativo/plataforma.dart';
@@ -55,8 +56,7 @@ void main() {
 
     testWidgets('cerrar sesión desde el perfil', (tester) async {
       await montarApp(tester, ubicacion: Rutas.perfil);
-      await tester.tap(find.text('Cerrar sesión'));
-      await tester.pumpAndSettle();
+      await tocarEnPerfil(tester, 'boton-cerrar-sesion');
       expect(find.byType(PantallaEntrar), findsOneWidget);
     });
 
@@ -246,7 +246,7 @@ void main() {
       expect(find.text('Nuevo hábito'), findsNWidgets(2), reason: 'botón y título');
       await tester.tap(find.byType(AvatarUsuario));
       await tester.pumpAndSettle();
-      expect(find.text('Cerrar sesión'), findsOneWidget);
+      expect(find.byType(PantallaPerfil), findsOneWidget, reason: 'Paso 16');
     });
   });
 }

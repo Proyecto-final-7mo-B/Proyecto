@@ -3709,5 +3709,285 @@
         "type": "String"
       }
     }
+  },
+  "perfilSubtitulo": "Tu cuenta, tu seguridad y tus datos",
+  "@perfilSubtitulo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilDesde": "En Kaizen desde el {fecha}",
+  "@perfilDesde": {
+    "description": "Paso 16 · Cuenta",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "perfilAdmin": "Administrador",
+  "@perfilAdmin": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilCorreo": "Correo",
+  "@perfilCorreo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilPais": "País",
+  "@perfilPais": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilRegion": "Región",
+  "@perfilRegion": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilTuNombre": "Tu nombre",
+  "@perfilTuNombre": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilNombreEtiqueta": "Nombre",
+  "@perfilNombreEtiqueta": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilNombreAyuda": "Así te saluda Kaizen. De 1 a 80 caracteres.",
+  "@perfilNombreAyuda": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilGuardarNombre": "Guardar nombre",
+  "@perfilGuardarNombre": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilNombreGuardado": "Nombre guardado.",
+  "@perfilNombreGuardado": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilCorreoPaisNota": "Tu correo y tu país no se cambian desde la app: tu país define la región donde se guardan tus datos. Si necesitas cambiarlos, pídelo al administrador.",
+  "@perfilCorreoPaisNota": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilSeguridad": "Seguridad",
+  "@perfilSeguridad": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilContrasenaTexto": "Al cambiar tu contraseña se cierran tus sesiones en otros dispositivos; en este sigues dentro.",
+  "@perfilContrasenaTexto": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilCambiarContrasena": "Cambiar contraseña",
+  "@perfilCambiarContrasena": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilContrasenaCambiada": "Contraseña cambiada. Cerramos tus sesiones en otros dispositivos.",
+  "@perfilContrasenaCambiada": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilMas": "Más",
+  "@perfilMas": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilPrivacidadEntrada": "Privacidad y tus datos",
+  "@perfilPrivacidadEntrada": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilPrivacidadDetalle": "Aviso de privacidad, descargar tus datos, señal del día y eliminar tu cuenta",
+  "@perfilPrivacidadDetalle": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilAvisosDetalle": "Recordatorios y avisos en este teléfono",
+  "@perfilAvisosDetalle": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilLogrosDetalle": "Tus insignias por constancia",
+  "@perfilLogrosDetalle": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilAcercaDetalle": "En qué se basa Kaizen y sus fuentes",
+  "@perfilAcercaDetalle": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "perfilSesionWeb": "En la web tu sesión dura mientras la pestaña esté abierta.",
+  "@perfilSesionWeb": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "contrasenaActual": "Contraseña actual",
+  "@contrasenaActual": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "contrasenaNueva": "Contraseña nueva",
+  "@contrasenaNueva": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "contrasenaConfirmar": "Confirma la contraseña nueva",
+  "@contrasenaConfirmar": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "contrasenaNuevaAyuda": "De 18 a 128 caracteres. Una frase larga es más segura y más fácil de recordar.",
+  "@contrasenaNuevaAyuda": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "contrasenaActualIncorrecta": "La contraseña actual no es correcta.",
+  "@contrasenaActualIncorrecta": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "contrasenaCambiar": "Cambiar",
+  "@contrasenaCambiar": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadSubtitulo": "Tus datos son tuyos",
+  "@privacidadSubtitulo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadDerechos": "Tus derechos ARCO",
+  "@privacidadDerechos": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadAcceso": "Acceso",
+  "@privacidadAcceso": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadAccesoTexto": "Descarga en un archivo JSON todo lo que Kaizen guarda de ti: cuenta, hábitos, check-ins, niveles, sugerencias, señales y cápsulas (de las selladas, sin el mensaje).",
+  "@privacidadAccesoTexto": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadDescargar": "Descargar mis datos",
+  "@privacidadDescargar": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadRectificacion": "Rectificación",
+  "@privacidadRectificacion": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadRectificacionTexto": "Corrige tu nombre en tu perfil.",
+  "@privacidadRectificacionTexto": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadIrPerfil": "Ir a mi perfil",
+  "@privacidadIrPerfil": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadCancelacion": "Cancelación",
+  "@privacidadCancelacion": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadCancelacionTexto": "Elimina tu cuenta y todo lo tuyo (al final de esta página).",
+  "@privacidadCancelacionTexto": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadOposicion": "Oposición",
+  "@privacidadOposicion": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadOposicionTexto": "Activa o retira tu consentimiento para la señal del día.",
+  "@privacidadOposicionTexto": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadSenal": "Señal del día",
+  "@privacidadSenal": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadSenalTexto": "Tu ánimo y tu energía (de 1 a 5), una vez al día, para buscar asociaciones con tus hábitos en el Laboratorio. Es opcional.",
+  "@privacidadSenalTexto": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadSenalInterruptor": "Guardar mi ánimo y energía",
+  "@privacidadSenalInterruptor": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadSenalActiva": "Activa desde el {fecha}",
+  "@privacidadSenalActiva": {
+    "description": "Paso 16 · Cuenta",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "privacidadSenalActivaSinFecha": "Activa",
+  "@privacidadSenalActivaSinFecha": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadSenalInactiva": "Desactivada",
+  "@privacidadSenalInactiva": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadRetirarTitulo": "¿Retirar tu consentimiento?",
+  "@privacidadRetirarTitulo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadRetirarMensaje": "Se borran todas tus señales de ánimo y energía, y el Laboratorio deja de pedirlas. Tus hábitos y rachas no cambian.",
+  "@privacidadRetirarMensaje": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadRetirar": "Retirar y borrar",
+  "@privacidadRetirar": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadRetirado": "Consentimiento retirado. {n, plural, =0{No había señales guardadas.} =1{Se borró 1 señal.} other{Se borraron {n} señales.}}",
+  "@privacidadRetirado": {
+    "description": "Paso 16 · Cuenta",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "privacidadExportada": "Listo: tus datos van en kaizen-mis-datos.json.",
+  "@privacidadExportada": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "privacidadGuardadoEn": "Tus datos se guardaron en {ruta}",
+  "@privacidadGuardadoEn": {
+    "description": "Paso 16 · Cuenta",
+    "placeholders": {
+      "ruta": {
+        "type": "String"
+      }
+    }
+  },
+  "privacidadExportarFallo": "No se pudo guardar el archivo. Intenta de nuevo.",
+  "@privacidadExportarFallo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarTitulo": "Eliminar tu cuenta",
+  "@cuentaEliminarTitulo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarTexto": "Se borran para siempre tus hábitos, check-ins, rachas, niveles, señales, cápsulas y logros. No se puede deshacer. Si quieres conservarlos, primero descarga tus datos.",
+  "@cuentaEliminarTexto": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarBoton": "Eliminar mi cuenta",
+  "@cuentaEliminarBoton": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarConfirmarTitulo": "¿Eliminar tu cuenta?",
+  "@cuentaEliminarConfirmarTitulo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarConfirmarMensaje": "Vas a borrar tu cuenta de Kaizen y todo lo tuyo. No se puede deshacer.",
+  "@cuentaEliminarConfirmarMensaje": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarContinuar": "Continuar",
+  "@cuentaEliminarContinuar": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarDialogoTitulo": "Confirma con tu contraseña",
+  "@cuentaEliminarDialogoTitulo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarContrasena": "Contraseña",
+  "@cuentaEliminarContrasena": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarEntiendo": "Entiendo que se borra todo y no se puede deshacer",
+  "@cuentaEliminarEntiendo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarDefinitivo": "Eliminar para siempre",
+  "@cuentaEliminarDefinitivo": {
+    "description": "Paso 16 · Cuenta"
+  },
+  "cuentaEliminarHecho": "Tu cuenta se eliminó. Gracias por usar Kaizen.",
+  "@cuentaEliminarHecho": {
+    "description": "Paso 16 · Cuenta"
   }
 }

@@ -9,6 +9,8 @@ import 'package:kaizen/ui/core/adaptativo/busqueda.dart';
 import 'package:kaizen/ui/habitos/widgets/pantalla_habitos.dart';
 import 'package:kaizen/ui/hoy/widgets/pantalla_hoy.dart';
 
+import 'ayuda_perfil.dart';
+
 /// Flujo del Paso 3 en la app real (escritorio): entrar → secciones → Ctrl+K → perfil → salir.
 /// `flutter test integration_test/navegacion_test.dart -d linux`
 void main() {
@@ -50,8 +52,7 @@ void main() {
     expect(find.byType(PantallaProgreso), findsOneWidget, reason: 'Paso 15');
 
     await buscarEIr(tester, 'perfil');
-    await tester.tap(find.text('Cerrar sesión'));
-    await tester.pumpAndSettle();
+    await cerrarSesionDesdePerfil(tester);
     expect(find.text('Iniciar sesión'), findsOneWidget);
   });
 }
