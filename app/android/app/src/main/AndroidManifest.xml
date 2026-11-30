@@ -9,10 +9,14 @@
          la app lo pide desde Notificaciones ("Permitir hora exacta"). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Sin respaldo automático de Android (Google Drive): las fotos de las cápsulas y la base local se quedan solo
+         en este teléfono (Paso 14). -->
     <application
         android:label="Kaizen"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false">
         <!-- Recordatorios programados de flutter_local_notifications (Paso 7) -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">

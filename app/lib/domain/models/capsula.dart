@@ -29,7 +29,7 @@ class Capsula {
   final String habitoId;
   final String habitoNombre;
 
-  /// 7, 21 o 66.
+  /// 7, 30 o 66.
   final int rachaObjetivo;
 
   /// Racha máxima desde que se selló.
@@ -45,6 +45,23 @@ class Capsula {
   final DateTime? abiertaEn;
 
   Map<String, dynamic> toJson() => _$CapsulaToJson(this);
+
+  /// La misma cápsula después de abrirla (como la devolvería `GET /capsulas`).
+  Capsula abierta(DateTime cuando) => Capsula(
+    id: id,
+    habitoId: habitoId,
+    habitoNombre: habitoNombre,
+    rachaObjetivo: rachaObjetivo,
+    progreso: progreso,
+    sePuedeAbrir: true,
+    estado: EstadoCapsula.abierta,
+    tieneFoto: tieneFoto,
+    creadaEn: creadaEn,
+    abiertaEn: abiertaEn ?? cuando,
+  );
+
+  /// Días de racha que faltan para abrirla (0 si ya se puede).
+  int get faltan => sePuedeAbrir ? 0 : (rachaObjetivo - progreso).clamp(0, rachaObjetivo);
 }
 
 /// Cuerpo de `POST /capsulas`.

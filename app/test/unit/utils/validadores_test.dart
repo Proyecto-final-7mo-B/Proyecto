@@ -68,7 +68,7 @@ void main() {
     expect(Validadores.valorRegistro('2.555'), ErrorValidacion.maximoDosDecimales);
   });
 
-  test('ánimo y energía 1–5; días 1–127; veces 1–7; objetivo 7/21/66', () {
+  test('ánimo y energía 1–5; días 1–127; veces 1–7; objetivo 7/30/66', () {
     expect(Validadores.animoEnergia(null), ErrorValidacion.requerido);
     expect(Validadores.animoEnergia(0), ErrorValidacion.fueraDeRango);
     expect(Validadores.animoEnergia(1), isNull);
@@ -81,18 +81,22 @@ void main() {
     expect(Validadores.vecesSemana(null), ErrorValidacion.requerido);
     expect(Validadores.vecesSemana(7), isNull);
     expect(Validadores.vecesSemana(8), ErrorValidacion.fueraDeRango);
-    expect(Validadores.rachaObjetivo(21), isNull);
-    expect(Validadores.rachaObjetivo(30), ErrorValidacion.fueraDeRango);
+    expect(Validadores.rachaObjetivo(30), isNull);
+    expect(Validadores.rachaObjetivo(21), ErrorValidacion.fueraDeRango, reason: 'contrato v1.7: el 21 pasó a 30');
   });
 
-  test('mensaje de cápsula: 4096 BYTES en UTF-8 (un emoji ocupa 4)', () {
+  test('mensaje de cápsula: 500 caracteres (como los cuenta una persona) y nunca más de 4096 bytes', () {
     expect(Validadores.bytesUtf8('😀'), 4);
     expect(Validadores.bytesUtf8('ñ'), 2);
+    expect(Validadores.caracteres('Año 😀'), 5);
+    expect(Validadores.caracteres('👨‍👩‍👧'), 1, reason: 'una familia es un solo emoji en pantalla');
     expect(Validadores.mensajeCapsula(' '), ErrorValidacion.requerido);
-    expect(Validadores.mensajeCapsula('a' * 4096), isNull);
-    expect(Validadores.mensajeCapsula('a' * 4097), ErrorValidacion.mensajeMuyLargo);
-    expect(Validadores.mensajeCapsula('😀' * 1024), isNull);
-    expect(Validadores.mensajeCapsula('${'😀' * 1024}a'), ErrorValidacion.mensajeMuyLargo);
+    expect(Validadores.mensajeCapsula('a' * 500), isNull);
+    expect(Validadores.mensajeCapsula('a' * 501), ErrorValidacion.mensajeMuyLargo);
+    expect(Validadores.mensajeCapsula('😀' * 500), isNull, reason: '2000 bytes: cabe en lo que acepta la API');
+    // 200 familias son 200 caracteres pero 3600 bytes; 230 pasan de 4096: también se avisa.
+    expect(Validadores.mensajeCapsula('👨‍👩‍👧' * 200), isNull);
+    expect(Validadores.mensajeCapsula('👨‍👩‍👧' * 230), ErrorValidacion.mensajeMuyLargo);
   });
 
   test('rango de fechas: desde ≤ hasta y máximo 366 días', () {

@@ -12,6 +12,7 @@ import '../data/repositories/auth/auth_repository_fake.dart';
 import '../data/repositories/capsulas/capsulas_repository.dart';
 import '../data/repositories/capsulas/capsulas_repository_api.dart';
 import '../data/repositories/capsulas/capsulas_repository_fake.dart';
+import '../data/repositories/capsulas/capsulas_repository_local.dart';
 import '../data/repositories/logros/logros_repository.dart';
 import '../data/repositories/logros/logros_repository_api.dart';
 import '../data/repositories/logros/logros_repository_fake.dart';
@@ -44,6 +45,8 @@ import '../data/repositories/senales/senales_repository_api.dart';
 import '../data/repositories/senales/senales_repository_fake.dart';
 import '../data/repositories/senales/senales_repository_local.dart';
 import '../data/services/almacen_seguro.dart';
+import '../data/services/fotos/fotos_plataforma.dart';
+import '../data/services/fotos/servicio_fotos.dart';
 import '../data/services/api/cliente_api.dart';
 import '../data/services/api/interceptor_zona_horaria.dart';
 import '../data/services/gestor_tokens.dart';
@@ -88,6 +91,7 @@ class Dependencias {
     required this.admin,
     required this.recordatorios,
     required this.avisos,
+    required this.fotos,
     required this.base,
     required this.almacenLocal,
     required this.monitor,
@@ -109,6 +113,7 @@ class Dependencias {
     BaseLocal? base,
     MonitorConexion? monitor,
     Duration? reintento,
+    ServicioFotos? fotos,
   }) {
     final d = datos ?? DatosDemo(latencia: latencia, catalogo: catalogo);
     d.catalogo ??= catalogo;
@@ -132,6 +137,8 @@ class Dependencias {
       admin: AdminRepositoryFake(d),
       recordatorios: recordatorios,
       notificador: notificador ?? NotificadorEnMemoria(),
+      // Sin cámara ni galería salvo que la prueba (o la app en el teléfono) pase su servicio.
+      fotos: fotos ?? ServicioFotosEnMemoria(),
       base: base ?? BaseLocal.enMemoria(),
       monitor: red,
       reintento: reintento,
@@ -150,6 +157,7 @@ class Dependencias {
     Notificador? notificador,
     BaseLocal? base,
     MonitorConexion? monitor,
+    ServicioFotos? fotos,
   }) {
     final tokens = GestorTokens(almacen ?? crearAlmacenSeguro());
     final api = ClienteApi(
@@ -173,6 +181,7 @@ class Dependencias {
       admin: AdminRepositoryApi(api),
       recordatorios: recordatorios,
       notificador: notificador ?? notificadorDeLaPlataforma(),
+      fotos: fotos ?? crearServicioFotos(),
       base: base ?? BaseLocal.abrir(),
       monitor: monitor ?? MonitorConexionPlus(),
       reintento: const Duration(minutes: 1),
@@ -198,6 +207,7 @@ class Dependencias {
     required AdminRepository admin,
     required ServicioRecordatorios? recordatorios,
     required Notificador notificador,
+    required ServicioFotos fotos,
     required BaseLocal base,
     required MonitorConexion monitor,
     required Duration? reintento,
@@ -236,7 +246,8 @@ class Dependencias {
       // Laboratorio (Paso 13): señales y perspectivas con copia local; la del 503 se muestra como "lo último guardado".
       senales: SenalesRepositoryLocal(remoto: senales, almacen: almacenLocal, reportar: reportar),
       laboratorio: LaboratorioRepositoryLocal(remoto: laboratorio, almacen: almacenLocal, reportar: reportar),
-      capsulas: capsulas,
+      // Cápsulas (Paso 14): lista con copia local y la ruta de la foto en la base del dispositivo.
+      capsulas: CapsulasRepositoryLocal(remoto: capsulas, almacen: almacenLocal, fotos: fotos, reportar: reportar),
       logros: LogrosRepositoryLocal(remoto: logros, almacen: almacenLocal, reportar: reportar),
       novedadesLogros: NovedadesLogros(almacenLocal),
       cuenta: cuenta,
@@ -244,6 +255,7 @@ class Dependencias {
       // Las pruebas pueden pasar su propio servicio; en la app, la hora se guarda y el aviso lo programa el gestor.
       recordatorios: recordatorios ?? ServicioRecordatoriosAdaptativo(gestor: avisos, almacen: almacenLocal),
       avisos: avisos,
+      fotos: fotos,
       base: base,
       almacenLocal: almacenLocal,
       monitor: monitor,
@@ -262,6 +274,7 @@ class Dependencias {
           catalogo: catalogo,
           latencia: const Duration(milliseconds: 300),
           notificador: notificadorDeLaPlataforma(),
+          fotos: crearServicioFotos(),
           // Base real en el dispositivo y red real: en el teléfono, el modo avión deja al "servidor" sin contestar.
           base: base ?? BaseLocal.abrir(),
           monitor: MonitorConexionPlus(),
@@ -293,6 +306,9 @@ class Dependencias {
 
   /// Avisos locales (Paso 10): arma y programa recordatorios, "Mis avisos", racha en riesgo, micro-pasos y resumen.
   final GestorAvisos avisos;
+
+  /// La foto de la cápsula (Paso 14): cámara y galería en Android e iOS; en escritorio y web no hay.
+  final ServicioFotos fotos;
 
   /// Notificaciones del sistema en Android e iOS; en escritorio y web no hay (el plan se arma, pero no se programa).
   static Notificador notificadorDeLaPlataforma() =>
@@ -353,6 +369,7 @@ class Dependencias {
     Provider<CatalogoRegiones?>.value(value: catalogo),
     Provider<Reloj>.value(value: reloj),
     Provider<ServicioRecordatorios>.value(value: recordatorios),
+    Provider<ServicioFotos>.value(value: fotos),
     ChangeNotifierProvider<GestorAvisos>.value(value: avisos),
     ChangeNotifierProvider<Sincronizador>.value(value: sincronizador),
   ];

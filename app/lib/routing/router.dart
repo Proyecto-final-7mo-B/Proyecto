@@ -13,6 +13,7 @@ import '../ui/habitos/widgets/pantalla_detalle_habito.dart';
 import '../ui/habitos/widgets/pantalla_formulario_habito.dart';
 import '../ui/habitos/widgets/pantalla_habitos.dart';
 import '../ui/habitos/widgets/pantalla_recomendados.dart';
+import '../ui/capsulas/widgets/pantalla_capsulas.dart';
 import '../ui/escalera/widgets/pantalla_escalera.dart';
 import '../ui/laboratorio/widgets/pantalla_laboratorio.dart';
 import '../ui/hoy/widgets/pantalla_hoy.dart';
@@ -133,14 +134,18 @@ GoRouter crearRouter({
           ),
           GoRoute(
             path: Rutas.capsulas,
-            pageBuilder: provisional((t) => t.tituloCapsulas, 11),
+            pageBuilder: (context, estado) =>
+                NoTransitionPage<void>(key: estado.pageKey, child: const PantallaCapsulas()),
             routes: [
               GoRoute(
                 path: 'nueva',
-                pageBuilder: provisional(
-                  (t) => t.tituloNuevaCapsula,
-                  11,
-                  detalle: (e) => e.uri.queryParameters['habito'],
+                // Después de crear un hábito con cápsula: el hábito y el objetivo ya vienen elegidos (Paso 14).
+                pageBuilder: (context, estado) => NoTransitionPage<void>(
+                  key: estado.pageKey,
+                  child: PantallaCapsulas(
+                    habitoId: estado.uri.queryParameters['habito'],
+                    objetivo: int.tryParse(estado.uri.queryParameters['objetivo'] ?? ''),
+                  ),
                 ),
               ),
             ],

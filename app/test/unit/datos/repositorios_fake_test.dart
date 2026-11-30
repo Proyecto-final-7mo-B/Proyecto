@@ -462,7 +462,7 @@ void main() {
       expect(tipo(await d.capsulas.abrir('no-existe')), TipoError.noEncontrado);
     });
 
-    test('crear: 4096 bytes y objetivo 7/21/66; nunca guarda la foto, solo tiene_foto', () async {
+    test('crear: 4096 bytes y objetivo 7/30/66; nunca guarda la foto, solo tiene_foto', () async {
       await entrar('demo@kaizen.test');
       final h = datos.habitos.values.firstWhere((x) => x.usuarioId == 'u-demo');
       final c = await d.capsulas.crear(
@@ -479,9 +479,17 @@ void main() {
         TipoError.validacion,
       );
       expect(
-        tipo(await d.capsulas.crear(NuevaCapsula(habitoId: h.id, mensaje: 'x', rachaObjetivo: 30, tieneFoto: false))),
+        tipo(await d.capsulas.crear(NuevaCapsula(habitoId: h.id, mensaje: 'x', rachaObjetivo: 21, tieneFoto: false))),
         TipoError.validacion,
       );
+      expect(
+        (await d.capsulas.crear(
+          NuevaCapsula(habitoId: h.id, mensaje: 'x', rachaObjetivo: 30, tieneFoto: false),
+          rutaFoto: 'capsulas/no-viaja.jpg',
+        )).valorONulo!.rachaObjetivo,
+        30,
+      );
+      expect(await d.capsulas.foto(c.valorONulo!.id), isNull, reason: 'solo la capa local sabe la ruta');
     });
   });
 

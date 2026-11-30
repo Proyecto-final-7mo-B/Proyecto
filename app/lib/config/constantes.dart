@@ -18,7 +18,13 @@ abstract final class Limites {
   static const int vecesSemanaMax = 7;
   static const int escalaMin = 1; // ánimo y energía
   static const int escalaMax = 5;
+
+  /// Lo que acepta la API (`capsula.mensaje`, contrato §4): 4096 bytes en UTF-8.
   static const int mensajeCapsulaMaxBytes = 4096;
+
+  /// Lo que ve el usuario: 500 caracteres. Aun si todos fueran emojis (4 bytes), caben en los 4096 bytes.
+  static const int mensajeCapsulaMaxCaracteres = 500;
+
   /// 7, 30 y 66 días (el 21 es un mito sin estudio detrás; 66 es la mediana para formar un hábito, doc. 01).
   static const List<int> rachasObjetivo = [7, 30, 66];
   static const int intencionMax = 120;

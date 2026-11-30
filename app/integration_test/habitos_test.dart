@@ -97,7 +97,9 @@ void main() {
     await tocar(tester, find.text('30 días'));
     await tocar(tester, find.text('Guardar hábito'));
     final meditar = deps.datosDemo!.habitosDe('u-demo').firstWhere((h) => h.nombre == 'Meditar');
+    // La pantalla de la cápsula (Paso 14) con el nombre del hábito bajo el título, nunca su id.
     expect(find.text('Nueva cápsula'), findsWidgets);
-    expect(find.text(meditar.id), findsOneWidget);
+    expect(find.text('Meditar'), findsWidgets);
+    expect(find.text(meditar.id), findsNothing);
   });
 }
