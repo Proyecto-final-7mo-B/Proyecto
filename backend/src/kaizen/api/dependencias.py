@@ -9,6 +9,7 @@ from fastapi import Depends, Header, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from kaizen.aplicacion.puertos import UsuarioActual
+from kaizen.aplicacion.servicios.admin import ServicioAdmin
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.capsulas import ServicioCapsulas
@@ -94,6 +95,11 @@ def servicio_logros(request: Request) -> ServicioLogros:
 
 def servicio_cuenta(request: Request) -> ServicioCuenta:
     servicio: ServicioCuenta = request.app.state.servicio_cuenta
+    return servicio
+
+
+def servicio_admin(request: Request) -> ServicioAdmin:
+    servicio: ServicioAdmin = request.app.state.servicio_admin
     return servicio
 
 

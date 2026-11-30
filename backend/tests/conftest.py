@@ -18,6 +18,7 @@ from kaizen.aplicacion.puertos import (
     Credenciales,
     CuentaLogin,
     DeshacerRegistro,
+    FiltroUsuarios,
     HabitoDesdeRecomendacion,
     NuevaCapsula,
     NuevaCuenta,
@@ -29,6 +30,7 @@ from kaizen.aplicacion.puertos import (
     SesionGuardada,
     UsuarioActual,
 )
+from kaizen.aplicacion.servicios.admin import ServicioAdmin
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
 from kaizen.aplicacion.servicios.capsulas import ServicioCapsulas
@@ -52,6 +54,7 @@ from kaizen.dominio.excepciones import (
     RecomendacionNoDisponible,
     RegionInvalida,
     RegistroRechazado,
+    RolInsuficiente,
     SugerenciaResuelta,
     ValidacionError,
 )
@@ -839,6 +842,80 @@ class RepoCuentaFalso:
         del self.cuentas[usuario.id]
 
 
+class RepoAdminFalso:
+    """Implementa RepositorioAdmin: filas como las de v_usuario_admin y las reglas del SP."""
+
+    def __init__(self) -> None:
+        self.usuarios_por_id: dict[UUID, dict[str, Any]] = {}
+        self.metricas: list[Objeto] = []
+        self.categorias = 5
+        self.filtros: list[FiltroUsuarios] = []
+        self.correos: dict[str, UUID] = {}  # email_hmac -> usuario (directorio_usuarios)
+
+    def agregar(self, correo: str = "", **cambios: Any) -> dict[str, Any]:
+        u = {
+            "id": uuid.uuid4(),
+            "region": "MX-NORTE",
+            "pais": "MX",
+            "rol": "usuario",
+            "fecha_registro": datetime(2026, 11, 1, 12, tzinfo=UTC)
+            + timedelta(minutes=len(self.usuarios_por_id)),
+            "nombre_mascara": "D******",
+            "email_mascara": "d***@***.test",
+            "bloqueado": False,
+            "consiente_senales": True,
+            "suspendido": False,
+            "suspendido_en": None,
+            "suspension_motivo": None,
+        } | cambios
+        self.usuarios_por_id[u["id"]] = u
+        if correo:
+            self.correos[GeneradorHmac(HMAC_HEX).correo(correo)] = u["id"]
+        return u
+
+    def usuarios(self, admin: UsuarioActual, filtro: FiltroUsuarios) -> tuple[list[Objeto], int]:
+        self.filtros.append(filtro)
+        filas = [
+            u
+            for u in self.usuarios_por_id.values()
+            if (filtro.region is None or u["region"] == filtro.region)
+            and (filtro.rol is None or u["rol"] == filtro.rol)
+            and (filtro.suspendido is None or u["suspendido"] == filtro.suspendido)
+            and (filtro.email_hmac is None or self.correos.get(filtro.email_hmac) == u["id"])
+        ]
+        filas.sort(key=lambda u: u["fecha_registro"], reverse=True)
+        inicio = (filtro.pagina - 1) * filtro.por_pagina
+        return filas[inicio : inicio + filtro.por_pagina], len(filas)
+
+    def usuario(self, admin: UsuarioActual, usuario_id: UUID) -> Objeto | None:
+        return self.usuarios_por_id.get(usuario_id)
+
+    def suspender(
+        self,
+        admin: UsuarioActual,
+        usuario_id: UUID,
+        suspender: bool,
+        motivo: str | None,
+        ip: str | None,
+    ) -> None:
+        u = self.usuarios_por_id.get(usuario_id)
+        if u is None:
+            raise NoEncontrado("Usuario no encontrado")  # KZ004
+        if u["rol"] == "admin":
+            raise RolInsuficiente("A un administrador solo lo suspende el DBA")  # KZ010
+        u |= {
+            "suspendido": suspender,
+            "suspendido_en": datetime.now(UTC) if suspender else None,
+            "suspension_motivo": motivo if suspender else None,
+        }
+
+    def metricas_region(self, admin: UsuarioActual) -> list[Objeto]:
+        return self.metricas
+
+    def categorias_activas(self, admin: UsuarioActual) -> int:
+        return self.categorias
+
+
 class Reloj:
     """Reloj controlable para probar el bloqueo de 15 minutos sin esperar."""
 
@@ -957,6 +1034,11 @@ def repo_cuenta() -> RepoCuentaFalso:
 
 
 @pytest.fixture
+def repo_admin() -> RepoAdminFalso:
+    return RepoAdminFalso()
+
+
+@pytest.fixture
 def servicios(
     servicio: ServicioAutenticacion,
     servicio_habitos: ServicioHabitos,
@@ -968,6 +1050,7 @@ def servicios(
     repo_capsulas: RepoCapsulasFalso,
     repo_logros: RepoLogrosFalso,
     repo_cuenta: RepoCuentaFalso,
+    repo_admin: RepoAdminFalso,
     reloj: Reloj,
 ) -> Servicios:
     return Servicios(
@@ -981,6 +1064,7 @@ def servicios(
         capsulas=ServicioCapsulas(repo_capsulas, CifradorCapsulas(bytes(range(32)))),
         logros=ServicioLogros(repo_logros),
         cuenta=ServicioCuenta(repo_cuenta, _hasher, CifradorCapsulas(bytes(range(32))), reloj),
+        admin=ServicioAdmin(repo_admin, GeneradorHmac(HMAC_HEX), servicio_analitica),
     )
 
 

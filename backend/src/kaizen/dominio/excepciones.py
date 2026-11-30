@@ -132,5 +132,9 @@ class RecomendacionNoDisponible(ErrorDominio):
 # ---- Servicios externos ----
 
 
+class ServicioNoDisponible(KaizenError):
+    """Algo que la API todavía no puede consultar, como el estado del clúster (HTTP 503)."""
+
+
 class AnaliticaNoDisponible(KaizenError):
     """MongoDB del HomeLab no responde en 2 s o el ETL todavía no ha corrido (HTTP 503)."""

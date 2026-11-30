@@ -425,3 +425,41 @@ class RepositorioCuenta(Protocol):
         ...
 
     def eliminar(self, usuario: UsuarioActual, ip: str | None) -> None: ...
+
+
+# ---------------------------------------------------------------- Administración (§6.10)
+
+
+@dataclass(frozen=True, slots=True)
+class FiltroUsuarios:
+    """Filtros de GET /admin/usuarios. El correo se busca exacto, por su HMAC."""
+
+    region: str | None = None
+    rol: str | None = None
+    suspendido: bool | None = None
+    email_hmac: str | None = None
+    pagina: int = 1
+    por_pagina: int = 20
+
+
+class RepositorioAdmin(Protocol):
+    def usuarios(self, admin: UsuarioActual, filtro: FiltroUsuarios) -> tuple[list[Objeto], int]:
+        """(la página de v_usuario_admin, total de usuarios que cumplen el filtro)."""
+        ...
+
+    def usuario(self, admin: UsuarioActual, usuario_id: UUID) -> Objeto | None: ...
+
+    def suspender(
+        self,
+        admin: UsuarioActual,
+        usuario_id: UUID,
+        suspender: bool,
+        motivo: str | None,
+        ip: str | None,
+    ) -> None:
+        """CALL sp_admin_suspender_usuario: KZ010 (a sí mismo o a otro admin), KZ004, KZ011."""
+        ...
+
+    def metricas_region(self, admin: UsuarioActual) -> list[Objeto]: ...
+
+    def categorias_activas(self, admin: UsuarioActual) -> int: ...
