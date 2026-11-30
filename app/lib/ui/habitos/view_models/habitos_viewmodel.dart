@@ -9,7 +9,8 @@ import '../../../utils/fechas.dart';
 import '../../../utils/reloj.dart';
 import '../../../utils/result.dart';
 
-/// `/habitos`: los activos y los archivados (una sola llamada con `archivados=true`), ordenados por nombre.
+/// `/habitos`: los hábitos activos, por prioridad y después por nombre. Desde la v1.9 la app ya no archiva (elimina),
+/// así que no hay vista de archivados.
 class HabitosViewModel extends ChangeNotifier {
   HabitosViewModel({
     required HabitosRepository habitos,
@@ -29,30 +30,20 @@ class HabitosViewModel extends ChangeNotifier {
 
   List<Habito> _todos = const [];
   Set<String> _conCapsula = const {};
-  bool _verArchivados = false;
   bool _cargado = false;
 
   bool get cargado => _cargado;
-  bool get verArchivados => _verArchivados;
 
   List<Habito> get activos => _todos.where((h) => h.activo).toList();
-  List<Habito> get archivados => _todos.where((h) => !h.activo).toList();
 
-  /// Lo que muestra la pestaña elegida.
-  List<Habito> get visibles => _verArchivados ? archivados : activos;
+  /// Lo que muestra la lista.
+  List<Habito> get visibles => activos;
 
   bool tieneCapsula(String habitoId) => _conCapsula.contains(habitoId);
 
-  set verArchivados(bool valor) {
-    if (valor != _verArchivados) {
-      _verArchivados = valor;
-      notifyListeners();
-    }
-  }
-
   Future<Result<void>> _cargar() async {
     final resultados = await Future.wait<Result<Object?>>([
-      _repoHabitos.listar(fecha: Fechas.soloFecha(_relojLista()), archivados: true),
+      _repoHabitos.listar(fecha: Fechas.soloFecha(_relojLista())),
       _repoCapsulas.listar(estado: EstadoCapsula.sellada),
     ]);
     switch (resultados[0]) {

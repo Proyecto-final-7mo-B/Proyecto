@@ -169,6 +169,16 @@ void main() {
     await repo.actualizar('h 1', const CambiosHabito(activo: false));
     expect(red.rutas.last, 'PATCH /habitos/h%201');
     expect(ultima().data, {'activo': false});
+    // v1.9: meta y frecuencia en el PATCH; eliminar con DELETE (204).
+    await repo.actualizar('h 1', const CambiosHabito(meta: 15, frecuencia: NPorSemana(4)));
+    expect(ultima().data, {
+      'meta': 15.0,
+      'frecuencia': {'tipo': 'n_por_semana', 'dias_semana': null, 'veces_semana': 4},
+    });
+    responde(null, 204);
+    expect((await repo.eliminar('h 1')).esExito, isTrue);
+    expect(red.rutas.last, 'DELETE /habitos/h%201');
+    responde(habito);
 
     responde([
       {

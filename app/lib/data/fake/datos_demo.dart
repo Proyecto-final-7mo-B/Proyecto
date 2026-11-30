@@ -734,7 +734,7 @@ class HabitoDemo {
   String categoriaId;
   int prioridad;
   String? intencion;
-  final Frecuencia frecuencia;
+  Frecuencia frecuencia;
   bool escaleraActiva;
   bool activo;
   final DateTime fechaCreacion;

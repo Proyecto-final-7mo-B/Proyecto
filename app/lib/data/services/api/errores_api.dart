@@ -24,6 +24,9 @@ enum TipoError {
   sugerenciaResuelta,
   operacionNoPermitida,
   habitoArchivado,
+
+  /// v1.9 (KZ019): un hábito recomendado conserva su categoría, subcategoría y unidad.
+  habitoRecomendado,
   nombreDuplicado,
   cuentaBloqueada,
   demasiadasPeticiones,
@@ -64,6 +67,7 @@ enum TipoError {
     'sugerencia-resuelta': sugerenciaResuelta,
     'operacion-no-permitida': operacionNoPermitida,
     'habito-archivado': habitoArchivado,
+    'habito-recomendado': habitoRecomendado,
     'nombre-duplicado': nombreDuplicado,
     'cuenta-bloqueada': cuentaBloqueada,
     'demasiadas-peticiones': demasiadasPeticiones,

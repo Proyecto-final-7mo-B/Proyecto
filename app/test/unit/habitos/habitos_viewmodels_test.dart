@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaizen/config/dependencias.dart';
 import 'package:kaizen/data/fake/datos_demo.dart';
+import 'package:kaizen/domain/models/categoria.dart';
+import 'package:kaizen/data/sync/monitor_conexion.dart';
 import 'package:kaizen/data/repositories/habitos/habitos_repository.dart';
 import 'package:kaizen/data/services/api/errores_api.dart';
 import 'package:kaizen/data/services/recordatorios/servicio_recordatorios.dart';
@@ -43,6 +45,14 @@ class _HabitosEspia implements HabitosRepository {
   Future<Result<Habito>> actualizar(String id, CambiosHabito cambios) {
     actualizaciones.add(cambios);
     return _real.actualizar(id, cambios);
+  }
+
+  final List<String> eliminados = [];
+
+  @override
+  Future<Result<void>> eliminar(String id) {
+    eliminados.add(id);
+    return _real.eliminar(id);
   }
 
   @override
@@ -91,16 +101,13 @@ void main() {
   );
 
   group('lista', () {
-    test('activos y archivados por separado, por prioridad y después por nombre', () async {
-      datos.habitos[idDe('Dormir 7 h')]!.activo = false;
+    test('solo los activos (v1.9: ya no hay archivados en la app), por prioridad y después por nombre', () async {
+      datos.habitos[idDe('Dormir 7 h')]!.activo = false; // un archivado de antes (por la API) no se muestra
       final vm = HabitosViewModel(habitos: habitos, capsulas: d.capsulas, reloj: () => _ahora);
       await vm.cargar.ejecutar();
       // Ejercicio es de prioridad alta; Estudiar inglés, de baja.
       expect(vm.activos.map((h) => h.nombre), ['Ejercicio', 'Leer', 'Tomar agua', 'Estudiar inglés']);
-      expect(vm.archivados.map((h) => h.nombre), ['Dormir 7 h']);
       expect(vm.visibles, vm.activos);
-      vm.verArchivados = true;
-      expect(vm.visibles.single.nombre, 'Dormir 7 h');
       expect(vm.tieneCapsula(idDe('Tomar agua')), isTrue);
       expect(vm.tieneCapsula(idDe('Leer')), isFalse);
       vm.dispose();
@@ -356,7 +363,7 @@ void main() {
       expect(vm.recordatorio, (hora: 21, minuto: 0));
     });
 
-    test('solo manda lo que cambió y nunca meta ni frecuencia', () async {
+    test('solo manda lo que cambió', () async {
       vm
         ..nombre = 'Leer novelas'
         ..escaleraActiva = false;
@@ -372,14 +379,16 @@ void main() {
       expect(recordatorios.programados[leer]!.cuerpo, 'Antes de dormir: Leer novelas');
     });
 
-    test('la subcategoría solo cambia a una con la misma unidad; prioridad e intención se pueden quitar', () async {
-      expect(vm.opcionesSubcategoria.map((s) => s.clave), ['lectura', 'estudio', 'idiomas']);
-      expect(vm.opcionesCategoria.map((c) => c.clave), isNot(contains('finanzas')), reason: 'Finanzas no usa min');
+    test('personalizado: cualquier categoría; con la misma unidad se conserva; prioridad e intención se quitan', () async {
+      expect(vm.esRecomendado, isFalse);
+      expect(vm.opcionesCategoria, hasLength(5), reason: 'antes se filtraban por unidad y "a veces" no dejaba');
+      expect(vm.opcionesCategoria.map((c) => c.clave), contains('finanzas'));
       vm
         ..subcategoriaId = sub('idiomas')
         ..prioridad = Prioridad.baja
         ..intencion = '';
-      expect(vm.unidad, 'min', reason: 'al editar la unidad no cambia');
+      expect(vm.unidad, 'min', reason: 'idiomas acepta min: se conserva con su meta');
+      expect(vm.meta, 10);
       await vm.guardar.ejecutar();
       expect(habitos.actualizaciones.single.toJson(), {
         'subcategoria_id': sub('idiomas'),
@@ -391,10 +400,44 @@ void main() {
       expect(datos.habitos[leer]!.intencion, isNull);
     });
 
-    test('al editar no hay "Usar X": la meta solo cambia con la Escalera', () {
-      final antes = vm.meta;
-      vm.usarSugerida();
-      expect(vm.meta, antes);
+    test('personalizado: una subcategoría que no acepta la unidad propone la suya con su meta recomendada', () async {
+      final ahorro = datos.subcategoriaPorClave('ahorro');
+      vm.categoriaId = datos.categorias.categoriaDe(ahorro.id)!.id;
+      vm.subcategoriaId = ahorro.id;
+      expect(vm.unidad, ahorro.unidades.first.unidad);
+      await vm.guardar.ejecutar();
+      final json = habitos.actualizaciones.single.toJson();
+      expect(json['subcategoria_id'], ahorro.id);
+      expect(json['unidad'], ahorro.unidades.first.unidad);
+      expect(datos.habitos[leer]!.unidad, ahorro.unidades.first.unidad);
+    });
+
+    test('meta y frecuencia se editan (v1.9): van en el PATCH y la meta abre un nivel nuevo desde hoy', () async {
+      final niveles = datos.niveles[leer]!.length;
+      vm
+        ..meta = 15
+        ..tipo = TipoFrecuencia.veces
+        ..veces = 5;
+      expect(vm.metaCambio, isTrue);
+      await vm.guardar.ejecutar();
+      expect(habitos.actualizaciones.single.toJson(), {
+        'meta': 15.0,
+        'frecuencia': {'tipo': 'n_por_semana', 'dias_semana': null, 'veces_semana': 5},
+      });
+      final h = datos.habitos[leer]!;
+      expect((h.meta, h.frecuencia, datos.niveles[leer]!.length), (15.0, const NPorSemana(5), niveles + 1));
+      expect(datos.niveles[leer]!.last.desde, DateTime.utc(2026, 11, 25));
+    });
+
+    test('al editar también está "Usar X" (Ejercicio con una meta de más)', () async {
+      final ejercicio = formulario(id: idDe('Ejercicio'));
+      await ejercicio.cargar.ejecutar();
+      ejercicio.meta = ejercicio.metaMaxima;
+      final sugerida = ejercicio.evaluacion!.metaSugerida;
+      expect(sugerida, isNotNull);
+      ejercicio.usarSugerida();
+      expect(ejercicio.meta, sugerida);
+      ejercicio.dispose();
     });
 
     test('sin cambios no llama a la API', () async {
@@ -403,24 +446,61 @@ void main() {
       expect(habitos.actualizaciones, isEmpty);
     });
 
+    test('recomendado: categoría, subcategoría y unidad fijas; meta y frecuencia sí; la base da 409 si se fuerzan', () async {
+      final rec = datos.recomendados.first;
+      final h = (await d.habitos.crearRecomendado(rec.id)).valorONulo!;
+      final otro = formulario(id: h.id);
+      await otro.cargar.ejecutar();
+      expect((otro.esRecomendado, otro.catalogoEditable), (true, false));
+      expect(otro.opcionesCategoria.single.id, h.categoria.id);
+      expect(otro.opcionesSubcategoria.single.id, h.subcategoria.id);
+      final otraSub = datos.subcategoriaPorClave('ahorro').id;
+      otro
+        ..subcategoriaId = otraSub
+        ..unidad = 'pesos'
+        ..tipo = TipoFrecuencia.diaria
+        ..nombre = 'Mi versión';
+      expect((otro.subcategoriaId, otro.unidad), (h.subcategoria.id, h.unidad), reason: 'se ignoran');
+      await otro.guardar.ejecutar();
+      expect(otro.guardar.resultado!.esExito, isTrue);
+      final json = habitos.actualizaciones.last.toJson();
+      expect(json.keys, isNot(contains('subcategoria_id')));
+      expect(json.keys, isNot(contains('unidad')));
+      otro.dispose();
+      final forzado = await d.habitos.actualizar(h.id, CambiosHabito(subcategoriaId: otraSub, unidad: 'pesos'));
+      expect((forzado.errorONulo!.tipo, forzado.errorONulo!.status), (TipoError.habitoRecomendado, 409));
+    });
+
     test('quitar el recordatorio lo cancela', () async {
       vm.recordatorio = null;
       await vm.guardar.ejecutar();
       expect(recordatorios.programados, isNot(contains(leer)));
     });
 
-    test('archivar: PATCH activo=false y se apaga el recordatorio', () async {
-      await vm.archivar.ejecutar();
-      expect(habitos.actualizaciones.single.toJson(), {'activo': false});
-      expect(datos.habitos[leer]!.activo, isFalse);
+    test('eliminar (v1.9): DELETE, se va con sus check-ins, niveles y cápsulas; los logros se quedan', () async {
+      final logrosAntes = (await d.logros.listar()).valorONulo!.where((l) => l.obtenido).length;
+      await vm.eliminar.ejecutar();
+      expect(vm.eliminar.resultado!.esExito, isTrue);
+      expect(habitos.eliminados, [leer]);
+      expect(habitos.actualizaciones, isEmpty, reason: 'ya no se archiva');
+      expect(datos.habitos[leer], isNull);
+      expect(datos.registros[leer], isNull);
+      expect(datos.niveles[leer], isNull);
+      expect(datos.capsulas.values.where((c) => c.habitoId == leer), isEmpty);
       expect(recordatorios.programados, isNot(contains(leer)));
+      expect((await d.logros.listar()).valorONulo!.where((l) => l.obtenido).length, logrosAntes);
+      expect(await d.almacenLocal.habito(leer), isNull, reason: 'también sale de la copia local');
     });
 
-    test('archivar sin hábito no hace nada', () async {
+    test('eliminar sin hábito no hace nada; sin red da el error y no borra', () async {
       final nuevo = formulario();
-      await nuevo.archivar.ejecutar();
-      expect(nuevo.archivar.error!.tipo, TipoError.noEncontrado);
+      await nuevo.eliminar.ejecutar();
+      expect(nuevo.eliminar.error!.tipo, TipoError.noEncontrado);
       nuevo.dispose();
+      (d.monitor as MonitorConexionManual).hayRed = false;
+      await vm.eliminar.ejecutar();
+      expect(vm.eliminar.error!.tipo, TipoError.sinConexion);
+      expect(datos.habitos[leer], isNotNull);
     });
 
     test('hábito que no existe: la carga falla', () async {

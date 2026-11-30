@@ -247,13 +247,18 @@ class HoyViewModel extends ChangeNotifier {
   ///
   /// La pantalla cambia al instante (racha incluida) y, si el servidor falla, vuelve a como estaba y devuelve el
   /// error para avisarlo. Reusa el `id` del check-in de hoy si ya existe: reenviarlo no duplica (idempotente).
+  ///
+  /// **Desmarcar** (v1.9) **borra** el check-in (`DELETE …/registros/{id}`, o `"deshacer"` en la cola sin conexión):
+  /// el día vuelve a estar pendiente. Nunca se manda `cumplido: false`, que la base cuenta como "no lo hice" y gasta
+  /// el protector o rompe la racha.
   Future<ErrorApp?> alternar(Habito habito) async {
     if (_enviando.contains(habito.id)) {
       return null;
     }
     final anterior = habito;
     final cumplido = !(habito.hoy?.cumplido ?? false);
-    final id = habito.hoy?.registro?.id ?? _generadorId.v4();
+    final existente = habito.hoy?.registro?.id;
+    final id = existente == null || existente.isEmpty ? _generadorId.v4() : existente;
     final estimada = max(0, habito.racha.actual + (cumplido ? 1 : -1));
     _reemplazar(
       habito.copyWith(
@@ -265,23 +270,25 @@ class HoyViewModel extends ChangeNotifier {
         hoy: HoyHabito(
           fecha: hoy,
           programado: habito.hoy?.programado ?? false,
-          registro: RegistroDeHoy(id: id, cumplido: cumplido, valor: cumplido ? habito.meta : null),
+          registro: cumplido ? RegistroDeHoy(id: id, cumplido: true, valor: habito.meta) : null,
         ),
       ),
     );
     _enviando.add(habito.id);
     notifyListeners();
 
-    final resultado = await _repoRegistros.registrar(
-      NuevoRegistro(
-        id: id,
-        habitoId: habito.id,
-        fecha: hoy,
-        cumplido: cumplido,
-        valor: cumplido ? habito.meta : null,
-        origen: OrigenRegistro.rapido,
-      ),
-    );
+    final resultado = cumplido
+        ? await _repoRegistros.registrar(
+            NuevoRegistro(
+              id: id,
+              habitoId: habito.id,
+              fecha: hoy,
+              cumplido: true,
+              valor: habito.meta,
+              origen: OrigenRegistro.rapido,
+            ),
+          )
+        : await _repoRegistros.deshacer(NuevoRegistro.deshacer(id: id, habitoId: habito.id, fecha: hoy));
     _enviando.remove(habito.id);
     switch (resultado) {
       case Exito(:final valor):

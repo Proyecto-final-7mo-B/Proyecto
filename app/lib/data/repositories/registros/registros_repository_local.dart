@@ -39,18 +39,49 @@ class RegistrosRepositoryLocal implements RegistrosRepository {
         return Result.exito(ResultadoCheckin(id: registro.id, rachaActual: await _rachaEstimada(registro)));
       case Fallo():
         reportar?.call(true);
-        await almacen.deshacer(registro, anterior);
+        await almacen.revertir(registro, anterior);
         return r;
     }
   }
 
-  /// La racha que tendría el hábito con este check-in, a partir de la última copia del servidor.
+  /// Desmarcar (v1.9) con la misma mecánica que marcar: se borra el check-in local y se encola el "deshacer" en una
+  /// sola transacción; si no hay red, se manda después en el lote (`"deshacer": true`). Un marcado de ese día que
+  /// seguía en la cola se reemplaza (gana el último).
+  @override
+  Future<Result<ResultadoCheckin>> deshacer(NuevoRegistro registro) async {
+    assert(registro.deshacer, 'Usa NuevoRegistro.deshacer');
+    final anterior = await almacen.guardarYEncolar(registro);
+    final r = await remoto.deshacer(registro);
+    switch (r) {
+      case Exito(:final valor):
+        reportar?.call(true);
+        await almacen.desencolar(registro.id);
+        await almacen.confirmarCheckin(registro, valor.rachaActual);
+        return r;
+      case Fallo(:final error) when Sincronizador.esDeRed(error):
+        reportar?.call(false);
+        return Result.exito(ResultadoCheckin(id: registro.id, rachaActual: await _rachaEstimada(registro)));
+      case Fallo():
+        reportar?.call(true);
+        await almacen.revertir(registro, anterior);
+        return r;
+    }
+  }
+
+  /// La racha que tendría el hábito con este check-in (o sin él, al desmarcar), a partir de la última copia del
+  /// servidor.
   Future<int> _rachaEstimada(NuevoRegistro r) async {
     final h = await almacen.habito(r.habitoId);
     if (h == null) {
       return 0;
     }
-    return AlmacenLocal.conCheckinLocal(h, fecha: r.fecha, cumplido: r.cumplido, id: r.id, valor: r.valor).racha.actual;
+    return AlmacenLocal.conCheckinLocal(
+      h,
+      fecha: r.fecha,
+      cumplido: r.deshacer ? null : r.cumplido,
+      id: r.id,
+      valor: r.valor,
+    ).racha.actual;
   }
 
   /// El lote lo usa el [Sincronizador] directamente contra el servidor; aquí solo se pasa.

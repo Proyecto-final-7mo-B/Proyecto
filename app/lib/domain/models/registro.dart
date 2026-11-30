@@ -1,5 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../utils/fechas.dart';
 import 'conversores.dart';
 import 'problema.dart';
 
@@ -41,6 +42,9 @@ class Registro {
 
 /// Cuerpo de `POST /registros` y de cada elemento de `POST /registros/lote`.
 /// El `id` (UUID v4) lo genera la app **antes** de guardarlo: reenviar el mismo `id` no duplica.
+///
+/// Con [deshacer] (v1.9) es "desmarcar": borra el check-in [id] de ese día y el día vuelve a estar pendiente. En el
+/// lote viaja como `{"id", "habito_id", "fecha", "deshacer": true}`; solo, como `DELETE /habitos/{h}/registros/{id}`.
 @JsonSerializable()
 class NuevoRegistro {
   const NuevoRegistro({
@@ -50,7 +54,18 @@ class NuevoRegistro {
     required this.cumplido,
     required this.origen,
     this.valor,
+    this.deshacer = false,
   });
+
+  /// Desmarcar el check-in [id] de [habitoId] en [fecha].
+  const NuevoRegistro.deshacer({
+    required this.id,
+    required this.habitoId,
+    required this.fecha,
+    this.origen = OrigenRegistro.rapido,
+  }) : cumplido = false,
+       valor = null,
+       deshacer = true;
 
   factory NuevoRegistro.fromJson(Map<String, dynamic> json) => _$NuevoRegistroFromJson(json);
 
@@ -62,7 +77,13 @@ class NuevoRegistro {
   final double? valor;
   final OrigenRegistro origen;
 
-  Map<String, dynamic> toJson() => _$NuevoRegistroToJson(this);
+  /// `true` = desmarcar (v1.9). Nunca se manda `cumplido: false` para desmarcar: la base lo cuenta como "no lo hice".
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final bool deshacer;
+
+  Map<String, dynamic> toJson() => deshacer
+      ? {'id': id, 'habito_id': habitoId, 'fecha': Fechas.iso(fecha), 'deshacer': true}
+      : _$NuevoRegistroToJson(this);
 }
 
 /// Respuesta de `POST /registros`.

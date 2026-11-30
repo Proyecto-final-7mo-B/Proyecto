@@ -34,6 +34,9 @@ class HabitosRepositoryApi implements HabitosRepository {
       _api.patch(_ruta(id), _habito, datos: cambios.toJson());
 
   @override
+  Future<Result<void>> eliminar(String id) => _api.delete(_ruta(id), ClienteApi.sinCuerpo);
+
+  @override
   Future<Result<List<Registro>>> registros(String id, {required DateTime desde, required DateTime hasta}) => _api.get(
     '${_ruta(id)}/registros',
     (d) => [for (final r in d as List<dynamic>) Registro.fromJson(r as Map<String, dynamic>)],
@@ -58,7 +61,9 @@ class HabitosRepositoryApi implements HabitosRepository {
   Future<Result<Set<DateTime>>> diasProtegidos(String id, {required DateTime desde, required DateTime hasta}) =>
       _api.get(
         '${_ruta(id)}/protegidos',
-        (d) => {for (final f in (d as Map<String, dynamic>)['fechas'] as List<dynamic>) DateTime.parse('${f}T00:00:00Z')},
+        (d) => {
+          for (final f in (d as Map<String, dynamic>)['fechas'] as List<dynamic>) DateTime.parse('${f}T00:00:00Z'),
+        },
         parametros: {'desde': Fechas.iso(desde), 'hasta': Fechas.iso(hasta)},
       );
 }

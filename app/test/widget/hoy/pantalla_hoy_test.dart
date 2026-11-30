@@ -164,15 +164,14 @@ void main() {
     });
   });
 
-  testWidgets('al volver a Hoy por la barra después de archivar, "N de M" se actualiza', (tester) async {
+  testWidgets('al volver a Hoy por la barra después de eliminar un hábito, "N de M" se actualiza', (tester) async {
     await montarApp(tester);
     expect(find.text('2 de 5'), findsOneWidget);
     // "Leer" también está en "Próximo hito" (es la racha más larga): se toca su fila.
     await tocar(tester, fila('Leer'));
     await tocar(tester, find.byTooltip('Editar'));
-    await tocar(tester, find.text('Archivar hábito'));
-    await tocar(tester, find.text('Archivar'));
-    expect(find.byType(PantallaDetalleHabito), findsOneWidget);
+    await tocar(tester, find.text('Eliminar hábito'));
+    await tocar(tester, find.widgetWithText(FilledButton, 'Eliminar'));
     await tester.tap(find.descendant(of: find.byType(BarraInferior), matching: find.text('Hoy')));
     await tester.pumpAndSettle();
     await verArriba(tester);

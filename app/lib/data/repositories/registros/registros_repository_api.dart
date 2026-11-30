@@ -15,6 +15,12 @@ class RegistrosRepositoryApi implements RegistrosRepository {
       _api.post('/registros', (d) => ResultadoCheckin.fromJson(d as Map<String, dynamic>), datos: registro.toJson());
 
   @override
+  Future<Result<ResultadoCheckin>> deshacer(NuevoRegistro registro) => _api.delete(
+    '/habitos/${Uri.encodeComponent(registro.habitoId)}/registros/${Uri.encodeComponent(registro.id)}',
+    (d) => ResultadoCheckin.fromJson(d as Map<String, dynamic>),
+  );
+
+  @override
   Future<Result<ResultadoLote>> registrarLote(List<NuevoRegistro> registros) {
     assert(registros.length <= maximoPorLote, 'Máximo $maximoPorLote por lote');
     return _api.post(

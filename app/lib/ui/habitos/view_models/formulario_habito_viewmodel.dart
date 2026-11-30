@@ -32,9 +32,12 @@ typedef TextosRecordatorio = ({String titulo, String Function(String habito) cue
 /// - **Crear:** nombre, categoría → subcategoría, unidad (solo las permitidas), meta (arranca en lo recomendado y se
 ///   evalúa en vivo contra la evidencia, con "Usar X" si se pasa del máximo), frecuencia, prioridad, intención
 ///   "Después de ___", Escalera, cápsula 7/30/66 y recordatorio (solo en el teléfono).
-/// - **Editar:** meta, frecuencia y unidad de solo lectura (la meta cambia con la Escalera; cambiar la unidad sin
-///   cambiar la meta le quitaría sentido). La subcategoría solo puede cambiar a una que acepte la misma unidad. Se
-///   manda solo lo que cambió. También se archiva.
+/// - **Editar (v1.9):** nombre, meta, frecuencia, prioridad, intención y Escalera en todos los hábitos. En los
+///   **recomendados**, categoría, subcategoría y unidad son de solo lectura (la base responde 409
+///   `habito-recomendado`); en los **personalizados** también se cambian: si la subcategoría nueva no acepta la
+///   unidad, se propone su primera unidad permitida con la meta recomendada. Cambiar la meta abre un nivel nuevo de la
+///   Escalera desde hoy. Se manda solo lo que cambió.
+/// - **Eliminar (v1.9)** en lugar de archivar: `DELETE /habitos/{id}` y se quita su recordatorio.
 class FormularioHabitoViewModel extends ChangeNotifier {
   FormularioHabitoViewModel({
     required HabitosRepository habitos,
@@ -49,7 +52,7 @@ class FormularioHabitoViewModel extends ChangeNotifier {
        _relojFormulario = reloj {
     cargar = Command0<void>(_cargar);
     guardar = Command0<Guardado>(_guardar);
-    archivar = Command0<Habito>(_archivar);
+    eliminar = Command0<void>(_eliminar);
   }
 
   final HabitosRepository _repoHabitos;
@@ -67,12 +70,18 @@ class FormularioHabitoViewModel extends ChangeNotifier {
 
   late final Command0<void> cargar;
   late final Command0<Guardado> guardar;
-  late final Command0<Habito> archivar;
+  late final Command0<void> eliminar;
 
   static const double metaSinSubcategoria = 5;
   static const int vecesInicial = 3;
 
   bool get editando => habitoId != null;
+
+  /// Se edita un hábito que salió de una recomendación: categoría, subcategoría y unidad no cambian (KZ019).
+  bool get esRecomendado => _original?.recomendacionId != null;
+
+  /// Categoría, subcategoría y unidad se pueden cambiar (al crear y en los personalizados).
+  bool get catalogoEditable => !editando || !esRecomendado;
 
   List<Categoria> _categorias = const [];
   Habito? _original;
@@ -118,24 +127,25 @@ class FormularioHabitoViewModel extends ChangeNotifier {
   /// La subcategoría elegida, con su catálogo completo (unidades y referencia).
   Subcategoria? get subcategoria => _subcategoriaId == null ? null : _categorias.subcategoria(_subcategoriaId!);
 
-  /// Subcategorías que se pueden elegir: las de la categoría elegida; al editar, solo las que aceptan la unidad.
+  /// Subcategorías que se pueden elegir: las de la categoría elegida (en un recomendado, solo la suya).
   List<Subcategoria> get opcionesSubcategoria {
     final lista = categoria?.subcategorias ?? const <Subcategoria>[];
-    return editando
-        ? [
+    return catalogoEditable
+        ? lista
+        : [
             for (final s in lista)
-              if (s.unidad(_unidad) != null) s,
-          ]
-        : lista;
+              if (s.id == _subcategoriaId) s,
+          ];
   }
 
-  /// Al editar, solo las categorías que tienen alguna subcategoría con la misma unidad.
-  List<Categoria> get opcionesCategoria => editando
-      ? [
+  /// Todas las categorías (en un recomendado, solo la suya). Antes, al editar, solo salían las que tenían una
+  /// subcategoría con la misma unidad: por eso "a veces sí y a veces no" dejaba cambiarla.
+  List<Categoria> get opcionesCategoria => catalogoEditable
+      ? _categorias
+      : [
           for (final c in _categorias)
-            if (c.subcategorias.any((s) => s.unidad(_unidad) != null)) c,
-        ]
-      : _categorias;
+            if (c.id == _categoriaId) c,
+        ];
 
   List<UnidadPermitida> get unidades => subcategoria?.unidades ?? const [];
   UnidadPermitida? get unidadPermitida => subcategoria?.unidad(_unidad);
@@ -198,27 +208,39 @@ class FormularioHabitoViewModel extends ChangeNotifier {
 
   /// Elegir categoría. Si la subcategoría elegida no es de ella, se quita.
   set categoriaId(String? id) => _cambiar(() {
+    if (!catalogoEditable) {
+      return;
+    }
     _categoriaId = id;
     if (subcategoria != null && !(categoria?.subcategorias.any((s) => s.id == _subcategoriaId) ?? false)) {
       _subcategoriaId = null;
     }
   });
 
-  /// Elegir subcategoría: al crear, la unidad pasa a la primera permitida y la meta a la recomendada.
+  /// Elegir subcategoría: al crear, la unidad pasa a la primera permitida y la meta a la recomendada. Al editar un
+  /// personalizado se conserva la unidad (y la meta) si la nueva subcategoría la acepta; si no, se propone su primera
+  /// unidad permitida.
   set subcategoriaId(String? id) => _cambiar(() {
+    if (!catalogoEditable) {
+      return;
+    }
     _subcategoriaId = id;
     final sub = subcategoria;
     if (sub == null) {
       return;
     }
     _categoriaId = _categorias.categoriaDe(sub.id)?.id ?? _categoriaId;
-    if (!editando) {
+    if (!editando || sub.unidad(_unidad) == null) {
       _ponerUnidad(sub.unidades.firstOrNull?.unidad ?? '');
     }
   });
 
-  /// Cambiar de unidad (solo al crear): la meta vuelve a la recomendada en esa unidad.
-  set unidad(String u) => _cambiar(() => _ponerUnidad(u));
+  /// Cambiar de unidad (al crear y en los personalizados): la meta vuelve a la recomendada en esa unidad.
+  set unidad(String u) => _cambiar(() {
+    if (catalogoEditable) {
+      _ponerUnidad(u);
+    }
+  });
 
   void _ponerUnidad(String u) {
     _unidad = u;
@@ -240,10 +262,13 @@ class FormularioHabitoViewModel extends ChangeNotifier {
   /// "Usar X": pone la meta que sugiere la evidencia (el máximo si se pasa; el inicio del óptimo si está bajo).
   void usarSugerida() {
     final sugerida = evaluacion?.metaSugerida;
-    if (sugerida != null && !editando) {
+    if (sugerida != null) {
       meta = sugerida;
     }
   }
+
+  /// Al editar: la meta cambió (la base abrirá un nivel nuevo desde hoy).
+  bool get metaCambio => editando && _original != null && _meta != _original!.meta;
 
   /// Activa o apaga un día (1 = lunes … 7 = domingo).
   void alternarDia(int dia) => _cambiar(() => _mascara ^= 1 << (dia - 1));
@@ -303,22 +328,25 @@ class FormularioHabitoViewModel extends ChangeNotifier {
 
   // ───────────────────────── Guardar ─────────────────────────
 
-  /// Lo que se mandaría en `PATCH`: solo los campos que cambiaron (nunca meta, frecuencia ni categoría). La unidad
-  /// no cambia al editar, pero el contrato (§6.4) pide mandarla junto con una subcategoría nueva.
+  /// Lo que se mandaría en `PATCH`: solo los campos que cambiaron (nunca la categoría: sigue a la subcategoría). Con
+  /// una subcategoría nueva también va la unidad, como pide el contrato (§6.4).
   CambiosHabito get cambios {
     final o = _original!;
     final otraSubcategoria = _subcategoriaId != o.subcategoria.id;
+    final otraUnidad = _unidad != o.unidad;
     final n = nombre.trim();
     final i = intencion.trim();
     final intencionAntes = o.intencion ?? '';
     return CambiosHabito(
       nombre: n != o.nombre ? n : null,
       subcategoriaId: otraSubcategoria ? _subcategoriaId : null,
-      unidad: otraSubcategoria ? o.unidad : null,
+      unidad: otraSubcategoria || otraUnidad ? _unidad : null,
       prioridad: _prioridad != o.prioridad ? _prioridad : null,
       intencion: i != intencionAntes && i.isNotEmpty ? i : null,
       quitarIntencion: i.isEmpty && intencionAntes.isNotEmpty,
       escaleraActiva: _escalera != o.escaleraActiva ? _escalera : null,
+      meta: _meta != o.meta ? _meta : null,
+      frecuencia: frecuencia != o.frecuencia ? frecuencia : null,
     );
   }
 
@@ -330,7 +358,9 @@ class FormularioHabitoViewModel extends ChangeNotifier {
       !faltaSubcategoria &&
       unidadPermitida != null &&
       !faltanDias &&
-      (editando || (Validadores.meta(_meta.toString()) == null && _meta >= metaMinima && _meta <= metaMaxima));
+      Validadores.meta(_meta.toString()) == null &&
+      _meta >= metaMinima &&
+      _meta <= metaMaxima;
 
   Future<Result<Guardado>> _guardar() async {
     _intentoGuardar = true;
@@ -417,15 +447,16 @@ class FormularioHabitoViewModel extends ChangeNotifier {
     }
   }
 
-  // ───────────────────────── Archivar ─────────────────────────
+  // ───────────────────────── Eliminar (v1.9) ─────────────────────────
 
-  /// `PATCH {"activo": false}` y se apaga el recordatorio. El historial se conserva.
-  Future<Result<Habito>> _archivar() async {
+  /// `DELETE /habitos/{id}` y se quita el recordatorio. Se borran su historial, racha, niveles y cápsulas; los logros
+  /// se quedan.
+  Future<Result<void>> _eliminar() async {
     final id = habitoId;
     if (id == null) {
       return const Result.fallo(ErrorApp(TipoError.noEncontrado));
     }
-    final r = await _repoHabitos.actualizar(id, const CambiosHabito(activo: false));
+    final r = await _repoHabitos.eliminar(id);
     if (r.esExito && _servicioRecordatorios.disponible) {
       await _servicioRecordatorios.cancelar(id);
     }
@@ -436,7 +467,7 @@ class FormularioHabitoViewModel extends ChangeNotifier {
   void dispose() {
     cargar.dispose();
     guardar.dispose();
-    archivar.dispose();
+    eliminar.dispose();
     super.dispose();
   }
 }

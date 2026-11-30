@@ -196,8 +196,9 @@ class NuevoHabito {
   Map<String, dynamic> toJson() => _$NuevoHabitoToJson(this);
 }
 
-/// Cuerpo de `PATCH /habitos/{id}`: solo los campos que cambian. **No** acepta `meta`, `frecuencia` ni
-/// `categoria_id` (la categoría sigue a la subcategoría).
+/// Cuerpo de `PATCH /habitos/{id}`: solo los campos que cambian. Desde la v1.9 acepta `meta` y `frecuencia`; nunca
+/// `categoria_id` (la categoría sigue a la subcategoría). En un hábito recomendado, cambiar `subcategoria_id` o
+/// `unidad` da 409 `habito-recomendado`.
 class CambiosHabito {
   const CambiosHabito({
     this.nombre,
@@ -208,6 +209,8 @@ class CambiosHabito {
     this.quitarIntencion = false,
     this.escaleraActiva,
     this.activo,
+    this.meta,
+    this.frecuencia,
   });
 
   final String? nombre;
@@ -220,8 +223,14 @@ class CambiosHabito {
   final bool quitarIntencion;
   final bool? escaleraActiva;
 
-  /// `false` = archivar.
+  /// `false` = archivar (la API lo conserva; la app ya no lo usa: elimina, v1.9).
   final bool? activo;
+
+  /// v1.9: la base abre un nivel nuevo desde hoy (`sp_cambiar_meta`) y expira la sugerencia pendiente.
+  final double? meta;
+
+  /// v1.9: la base recalcula la racha con la frecuencia nueva.
+  final Frecuencia? frecuencia;
 
   bool get vacio => toJson().isEmpty;
 
@@ -234,5 +243,7 @@ class CambiosHabito {
     if (intencion != null) 'intencion': intencion else if (quitarIntencion) 'intencion': null,
     if (escaleraActiva != null) 'escalera_activa': escaleraActiva,
     if (activo != null) 'activo': activo,
+    if (meta != null) 'meta': meta,
+    if (frecuencia != null) 'frecuencia': frecuencia!.toJson(),
   };
 }
