@@ -165,8 +165,13 @@ void main() {
       await tocar(tester, find.text('30 días'));
       await tocar(tester, find.text('Guardar hábito'));
       final h = p.deps.datosDemo!.habitosDe('u-demo').firstWhere((h) => h.nombre == 'Meditar');
+      // La pantalla de la cápsula (Paso 14): el nombre del hábito bajo el título (nunca su id) y 30 días ya elegido.
       expect(find.text('Nueva cápsula'), findsWidgets);
-      expect(find.text(h.id), findsOneWidget, reason: 'la pantalla provisional muestra el hábito de la cápsula');
+      expect(find.text('Meditar'), findsWidgets);
+      expect(find.text(h.id), findsNothing);
+      final semantica = tester.ensureSemantics();
+      expect(tester.getSemantics(find.text('30 días').last), isSemantics(isSelected: true));
+      semantica.dispose();
     });
 
     testWidgets('si el servidor falla, avisa y se queda en el formulario', (tester) async {

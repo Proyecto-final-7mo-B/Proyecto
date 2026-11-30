@@ -78,8 +78,10 @@ void main() {
       await tester.pumpAndSettle();
       final h = deps.datosDemo!.habitosDe('u-demo').firstWhere((h) => h.nombre == 'Meditar 10 minutos');
       expect((h.prioridad, h.intencion, h.meta), (Prioridad.alta, 'Al despertar', 10.0));
+      // La pantalla de la cápsula (Paso 14) con ese hábito elegido: su nombre bajo el título, nunca su id.
       expect(find.text('Nueva cápsula'), findsWidgets);
-      expect(find.text(h.id), findsOneWidget, reason: 'la cápsula de ese hábito');
+      expect(find.text('Meditar 10 minutos'), findsWidgets);
+      expect(find.text(h.id), findsNothing);
     });
 
     testWidgets('sin cápsula regresa a la lista y aparece; sin rango lo dice', (tester) async {

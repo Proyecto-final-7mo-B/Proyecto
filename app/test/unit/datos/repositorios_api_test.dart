@@ -63,7 +63,7 @@ void main() {
     'id': 'c1',
     'habito_id': 'h1',
     'habito_nombre': 'Agua',
-    'racha_objetivo': 21,
+    'racha_objetivo': 30,
     'progreso': 9,
     'se_puede_abrir': false,
     'estado': 'sellada',
@@ -350,8 +350,15 @@ void main() {
   test('cápsulas: crear, listar con filtro y abrir', () async {
     final repo = CapsulasRepositoryApi(api);
     responde(capsula, 201);
-    await repo.crear(const NuevaCapsula(habitoId: 'h1', mensaje: 'm', rachaObjetivo: 21, tieneFoto: false));
+    await repo.crear(
+      const NuevaCapsula(habitoId: 'h1', mensaje: 'm', rachaObjetivo: 30, tieneFoto: true),
+      rutaFoto: '/datos/kaizen/capsulas/pendiente-1.jpg',
+    );
     expect(red.rutas.last, 'POST /capsulas');
+    // La foto nunca viaja: ni la ruta ni los bytes, solo `tiene_foto` (contrato §6.9).
+    expect(ultima().data, {'habito_id': 'h1', 'mensaje': 'm', 'racha_objetivo': 30, 'tiene_foto': true});
+    expect(ultima().data.toString(), isNot(contains('capsulas/')));
+    expect(await repo.foto('c1'), isNull, reason: 'la ruta la guarda la capa local');
     responde([capsula]);
     await repo.listar(estado: EstadoCapsula.sellada);
     expect(ultima().queryParameters, {'estado': 'sellada'});

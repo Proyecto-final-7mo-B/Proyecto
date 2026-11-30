@@ -11,11 +11,11 @@ class CapsulasRepositoryFake implements CapsulasRepository {
   final DatosDemo _datos;
 
   @override
-  Future<Result<Capsula>> crear(NuevaCapsula n) => _datos.ejecutar(() {
+  Future<Result<Capsula>> crear(NuevaCapsula n, {String? rutaFoto}) => _datos.ejecutar(() {
     final h = _datos.habitoPropio(n.habitoId);
     final campos = <String, String>{};
     if (Validadores.mensajeCapsula(n.mensaje) != null) campos['mensaje'] = 'De 1 a 4096 bytes';
-    if (Validadores.rachaObjetivo(n.rachaObjetivo) != null) campos['racha_objetivo'] = '7, 21 o 66';
+    if (Validadores.rachaObjetivo(n.rachaObjetivo) != null) campos['racha_objetivo'] = '7, 30 o 66';
     if (campos.isNotEmpty) {
       throw DatosDemo.validacion(campos);
     }
@@ -65,4 +65,7 @@ class CapsulasRepositoryFake implements CapsulasRepository {
     }
     return CapsulaAbierta(id: c.id, mensaje: c.mensaje, abiertaEn: c.abiertaEn!);
   });
+
+  @override
+  Future<String?> foto(String id) async => null;
 }

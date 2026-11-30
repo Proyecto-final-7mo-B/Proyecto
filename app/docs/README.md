@@ -86,3 +86,4 @@ flutter build windows                             # en la máquina Windows
 | 11 · Logros | [11_logros.md](modulos/11_logros.md) |
 | 12 · Escalera Kaizen y menú lateral del teléfono | [12_escalera.md](modulos/12_escalera.md) |
 | 13 · Laboratorio personal | [13_laboratorio.md](modulos/13_laboratorio.md) |
+| 14 · Cápsula Kaizen (cámara y galería) | [14_capsulas.md](modulos/14_capsulas.md) |

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 
+import '../../../domain/models/capsula.dart';
 import '../../../domain/models/categoria.dart';
 import '../../../domain/models/conversores.dart';
 import '../../../domain/models/habito.dart';
@@ -325,6 +326,31 @@ class AlmacenLocal {
       ),
     );
   }
+
+  // ───────────────────────── Cápsulas (Paso 14) ─────────────────────────
+
+  /// La cápsula recién sellada con la ruta de su foto en la carpeta privada. **Nunca el mensaje.**
+  Future<void> guardarFotoCapsula(Capsula c, String rutaFoto) => base
+      .into(base.capsulas)
+      .insertOnConflictUpdate(
+        CapsulasCompanion.insert(
+          id: c.id,
+          habitoId: c.habitoId,
+          rachaObjetivo: c.rachaObjetivo,
+          estado: c.estado.name,
+          creadaEn: c.creadaEn,
+          rutaFoto: Value(rutaFoto),
+        ),
+      );
+
+  /// La ruta de la foto de la cápsula [id], si se guardó en este dispositivo.
+  Future<String?> fotoCapsula(String id) async =>
+      (await (base.select(base.capsulas)..where((c) => c.id.equals(id))).getSingleOrNull())?.rutaFoto;
+
+  /// La cápsula se abrió: se actualiza su estado (la foto se queda).
+  Future<void> marcarCapsulaAbierta(String id) => (base.update(
+    base.capsulas,
+  )..where((c) => c.id.equals(id))).write(CapsulasCompanion(estado: Value(EstadoCapsula.abierta.name)));
 
   // ───────────────────────── Recordatorios ─────────────────────────
 

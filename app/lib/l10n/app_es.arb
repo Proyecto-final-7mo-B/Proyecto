@@ -480,7 +480,7 @@
   "@validacionFueraDeRango": {
     "description": "Validación"
   },
-  "validacionMensajeLargo": "El mensaje es demasiado largo (máximo 4096 bytes).",
+  "validacionMensajeLargo": "El mensaje es demasiado largo (máximo 500 caracteres).",
   "@validacionMensajeLargo": {
     "description": "Validación"
   },
@@ -3269,5 +3269,219 @@
         "type": "String"
       }
     }
+  },
+  "subtituloCapsulas": "Un mensaje para tu yo futuro",
+  "@subtituloCapsulas": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capMisCapsulas": "Mis cápsulas",
+  "@capMisCapsulas": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capElegirHabito": "¿Para qué hábito?",
+  "@capElegirHabito": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capTuMensaje": "Tu mensaje",
+  "@capTuMensaje": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capMensajePista": "Por qué empezaste, qué esperas sentir cuando lo logres…",
+  "@capMensajePista": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capCaracteres": "{n} de {maximo} caracteres",
+  "@capCaracteres": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "maximo": {
+        "type": "int"
+      }
+    }
+  },
+  "capCamara": "Cámara",
+  "@capCamara": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capGaleria": "Galería",
+  "@capGaleria": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capQuitarFoto": "Quitar foto",
+  "@capQuitarFoto": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capFotoAgregada": "Foto agregada.",
+  "@capFotoAgregada": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capFotoSoloTelefono": "La foto solo se agrega desde el teléfono, con cámara o galería.",
+  "@capFotoSoloTelefono": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capSeAbreAl": "Se abre al llegar a",
+  "@capSeAbreAl": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capSellar": "Sellar cápsula",
+  "@capSellar": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capSellada": "Cápsula sellada. Se abre cuando llegues a {n} días de racha.",
+  "@capSellada": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "capCuentaDesdeHoy": "La racha se cuenta desde el día que la sellas.",
+  "@capCuentaDesdeHoy": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capRachaActual": "Racha actual: {dias}",
+  "@capRachaActual": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "dias": {
+        "type": "String"
+      }
+    }
+  },
+  "capSinHabitos": "Crea un hábito para sellar una cápsula",
+  "@capSinHabitos": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capSinHabitosDetalle": "La cápsula se abre al llegar a una racha de 7, 30 o 66 días en ese hábito.",
+  "@capSinHabitosDetalle": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capHabitoNoEncontrado": "Ese hábito ya no está entre tus hábitos activos.",
+  "@capHabitoNoEncontrado": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capSinCapsulas": "Aún no tienes cápsulas",
+  "@capSinCapsulas": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capSinCapsulasDetalle": "Sella un mensaje y léelo cuando llegues a 7, 30 o 66 días de racha.",
+  "@capSinCapsulasDetalle": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capProgreso": "{progreso} de {objetivo} días",
+  "@capProgreso": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "progreso": {
+        "type": "int"
+      },
+      "objetivo": {
+        "type": "int"
+      }
+    }
+  },
+  "capLista": "Lista: {objetivo} días alcanzados",
+  "@capLista": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "objetivo": {
+        "type": "int"
+      }
+    }
+  },
+  "capSeAbreEn": "{n, plural, =1{Se abre en 1 día} other{Se abre en {n} días}}",
+  "@capSeAbreEn": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "capAbiertaEl": "Abierta el {fecha}",
+  "@capAbiertaEl": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "capAbrir": "Abrir",
+  "@capAbrir": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capLeer": "Leer",
+  "@capLeer": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capVerSiSePuede": "Toca para ver si ya se puede abrir",
+  "@capVerSiSePuede": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capEncabezadoLeida": "Abierta · {habito} · racha de {objetivo} días",
+  "@capEncabezadoLeida": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "habito": {
+        "type": "String"
+      },
+      "objetivo": {
+        "type": "int"
+      }
+    }
+  },
+  "capEscritaEl": "Escrita el {fecha}",
+  "@capEscritaEl": {
+    "description": "Cápsulas (Paso 14)",
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "capFotoDeCapsula": "Foto de tu cápsula",
+  "@capFotoDeCapsula": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capPermisoCamaraTitulo": "¿Usar la cámara?",
+  "@capPermisoCamaraTitulo": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capPermisoCamaraMensaje": "Kaizen usa la cámara solo para la foto de tu cápsula. La foto se guarda en tu teléfono y nunca se sube al servidor.",
+  "@capPermisoCamaraMensaje": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capPermisoGaleriaTitulo": "¿Abrir tu galería?",
+  "@capPermisoGaleriaTitulo": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capPermisoGaleriaMensaje": "Kaizen abre tu galería solo para que elijas la foto de tu cápsula. La copia se guarda en tu teléfono y nunca se sube al servidor.",
+  "@capPermisoGaleriaMensaje": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capPermisoContinuar": "Continuar",
+  "@capPermisoContinuar": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capSinPermiso": "Sin el permiso no podemos agregar la foto. Puedes sellar la cápsula solo con el mensaje.",
+  "@capSinPermiso": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capPermisoNegadoTitulo": "El permiso está desactivado",
+  "@capPermisoNegadoTitulo": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capPermisoNegadoMensaje": "Para agregar una foto, activa el permiso en los Ajustes del teléfono. También puedes sellar la cápsula solo con el mensaje.",
+  "@capPermisoNegadoMensaje": {
+    "description": "Cápsulas (Paso 14)"
+  },
+  "capAbrirAjustes": "Abrir ajustes",
+  "@capAbrirAjustes": {
+    "description": "Cápsulas (Paso 14)"
   }
 }

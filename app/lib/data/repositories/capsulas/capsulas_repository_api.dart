@@ -11,7 +11,8 @@ class CapsulasRepositoryApi implements CapsulasRepository {
   static Capsula _capsula(dynamic d) => Capsula.fromJson(d as Map<String, dynamic>);
 
   @override
-  Future<Result<Capsula>> crear(NuevaCapsula nueva) => _api.post('/capsulas', _capsula, datos: nueva.toJson());
+  Future<Result<Capsula>> crear(NuevaCapsula nueva, {String? rutaFoto}) =>
+      _api.post('/capsulas', _capsula, datos: nueva.toJson());
 
   @override
   Future<Result<List<Capsula>>> listar({EstadoCapsula? estado}) => _api.get(
@@ -25,4 +26,7 @@ class CapsulasRepositoryApi implements CapsulasRepository {
     '/capsulas/${Uri.encodeComponent(id)}/abrir',
     (d) => CapsulaAbierta.fromJson(d as Map<String, dynamic>),
   );
+
+  @override
+  Future<String?> foto(String id) async => null;
 }

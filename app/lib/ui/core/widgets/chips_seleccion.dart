@@ -4,7 +4,7 @@ import '../tema/colores.dart';
 import '../tema/medidas.dart';
 import 'selector_segmentado.dart';
 
-/// Chips en píldora para elegir una opción (categoría, cápsula 7/21/66) o varias (días de la semana).
+/// Chips en píldora para elegir una opción (categoría, cápsula 7/30/66) o varias (días de la semana).
 /// El elegido va en `marino800` con texto blanco.
 class ChipsSeleccion<T> extends StatelessWidget {
   const ChipsSeleccion({

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 import '../config/constantes.dart';
 
 /// Por qué un valor no es válido. La pantalla lo convierte en texto con `mensajeValidacion` (ui/core/mensajes.dart).
@@ -145,18 +147,24 @@ abstract final class Validadores {
   /// Bytes que ocupa un texto en UTF-8 (un emoji ocupa 4).
   static int bytesUtf8(String texto) => utf8.encode(texto).length;
 
-  /// Mensaje de la cápsula: 1 a 4,096 **bytes** en UTF-8.
+  /// Caracteres como los cuenta una persona (un emoji o una "ñ" es uno).
+  static int caracteres(String texto) => texto.characters.length;
+
+  /// Mensaje de la cápsula: de 1 a 500 **caracteres**. La API acepta hasta 4096 bytes; con 500 caracteres casi
+  /// siempre caben (un emoji ocupa 4 bytes), y si no, también se avisa.
   static ErrorValidacion? mensajeCapsula(String? valor) {
     final texto = valor ?? '';
     if (texto.trim().isEmpty) {
       return ErrorValidacion.requerido;
     }
-    return bytesUtf8(texto) > 4096 ? ErrorValidacion.mensajeMuyLargo : null;
+    return caracteres(texto) > Limites.mensajeCapsulaMaxCaracteres || bytesUtf8(texto) > Limites.mensajeCapsulaMaxBytes
+        ? ErrorValidacion.mensajeMuyLargo
+        : null;
   }
 
-  /// Racha objetivo de la cápsula: 7, 21 o 66.
+  /// Racha objetivo de la cápsula: 7, 30 o 66 (contrato v1.7: el 21 no tiene sustento científico).
   static ErrorValidacion? rachaObjetivo(int? valor) =>
-      const {7, 21, 66}.contains(valor) ? null : ErrorValidacion.fueraDeRango;
+      Limites.rachasObjetivo.contains(valor) ? null : ErrorValidacion.fueraDeRango;
 
   /// `desde` ≤ `hasta` y máximo 366 días entre ambos.
   static ErrorValidacion? rangoFechas(DateTime desde, DateTime hasta) {
