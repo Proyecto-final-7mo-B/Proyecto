@@ -22,4 +22,31 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$nombre.png'));
     });
   }
+
+  testWidgets('admin_indicadores_matplotlib_escritorio', (tester) async {
+    await montarApp(
+      tester,
+      plataforma: Plataforma.escritorio,
+      tamano: const Size(1440, 1300),
+      usuario: adminPrueba,
+      ubicacion: Rutas.indicadores,
+    );
+    await tester.tap(find.text('Matplotlib (servidor)'));
+    // Las PNG se leen de los recursos y se decodifican fuera del reloj de la prueba.
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.pump();
+    }
+    final imagenes = tester.widgetList<Image>(find.byType(Image)).map((i) => i.image).toList();
+    await tester.runAsync(() async {
+      for (final imagen in imagenes) {
+        await precacheImage(imagen, tester.element(find.byType(MaterialApp)));
+      }
+    });
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/admin_indicadores_matplotlib_escritorio.png'),
+    );
+  });
 }

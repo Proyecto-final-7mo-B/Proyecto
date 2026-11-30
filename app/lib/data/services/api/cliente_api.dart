@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -73,6 +74,13 @@ class ClienteApi {
 
   Future<Result<T>> delete<T>(String ruta, T Function(dynamic datos) convertir, {Object? datos}) =>
       _enviar(() => dio.delete<dynamic>(ruta, data: datos), convertir);
+
+  /// Una respuesta binaria (la PNG de `GET /admin/analitica/graficas/{codigo}`, v1.11). Los errores siguen llegando
+  /// como `problem+json` y [ErrorApp.desdeDio] los lee aunque vengan en bytes.
+  Future<Result<Uint8List>> getBytes(String ruta) => _enviar(
+    () => dio.get<List<int>>(ruta, options: Options(responseType: ResponseType.bytes)),
+    (d) => d is Uint8List ? d : Uint8List.fromList(d as List<int>),
+  );
 
   /// Para respuestas sin cuerpo (204).
   static void sinCuerpo(dynamic _) {}

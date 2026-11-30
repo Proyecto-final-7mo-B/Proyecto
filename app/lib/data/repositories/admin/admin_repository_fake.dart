@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import '../../../domain/models/admin.dart';
 import '../../../domain/models/analitica.dart';
 import '../../../domain/models/categoria.dart';
@@ -10,9 +12,15 @@ import '../../services/api/errores_api.dart';
 import 'admin_repository.dart';
 
 class AdminRepositoryFake implements AdminRepository {
-  AdminRepositoryFake(this._datos);
+  AdminRepositoryFake(this._datos, {Future<Uint8List> Function(String ruta)? cargarRecurso})
+    : _cargar = cargarRecurso ?? _desdeRecursos;
 
   final DatosDemo _datos;
+
+  /// Lee las PNG de `assets/graficas_demo/` (las pruebas pueden pasar otra fuente).
+  final Future<Uint8List> Function(String ruta) _cargar;
+
+  static Future<Uint8List> _desdeRecursos(String ruta) async => (await rootBundle.load(ruta)).buffer.asUint8List();
 
   UsuarioDemo _admin() {
     final u = _datos.usuarioDeSesion();
@@ -191,6 +199,29 @@ class AdminRepositoryFake implements AdminRepository {
     }
     return PanelAnalitica.fromJson(analiticaDemo(_datos.ahora));
   });
+
+  /// Las PNG de `assets/graficas_demo/` son las del Matplotlib del backend (`kaizen.reportes.graficas.png`) con los
+  /// mismos datos de [analiticaDemo]; se regeneran con `tool/exportar_analitica_demo.dart` (ver el doc. del Paso 17).
+  @override
+  Future<Result<Uint8List>> grafica(String codigo) async {
+    final permiso = await _datos.ejecutar(() {
+      _admin();
+      if (!_datos.analiticaDisponible) {
+        throw DatosDemo.error(TipoError.analiticaNoDisponible, 503, 'La analítica no está disponible');
+      }
+      if (!RegExp(r'^I[1-8]$').hasMatch(codigo)) {
+        throw DatosDemo.noEncontrado();
+      }
+    });
+    if (permiso case Fallo(:final error)) {
+      return Result.fallo(error);
+    }
+    try {
+      return Result.exito(await _cargar('assets/graficas_demo/$codigo.png'));
+    } on Object {
+      return const Result.fallo(ErrorApp(TipoError.noEncontrado));
+    }
+  }
 
   @override
   Future<Result<EstadoCluster>> cluster() => _datos.ejecutar(() {

@@ -7,7 +7,7 @@ comprobar que quien llama es admin activo (KZ010) y deja todo en la bitácora.
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from kaizen.api.dependencias import (
     ip_cliente,
@@ -159,3 +159,22 @@ def analitica(
 ) -> Objeto:
     """Todo el panel (resumen, I1-I8 y estado del ETL) tal como lo deja el ETL en MongoDB."""
     return servicio.panel(usuario)
+
+
+@router.get(
+    "/analitica/graficas/{codigo}",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {}}, "description": "La gráfica como PNG"}},
+)
+def grafica(
+    usuario: Usuario,
+    servicio: Annotated[ServicioAnalitica, Depends(servicio_analitica)],
+    codigo: Annotated[str, Path(pattern=r"^I[1-9]$")],
+) -> Response:
+    """La gráfica de Matplotlib de un indicador (v1.11): las mismas clases del ETL, con los datos
+    del panel. 404 si no hay ese indicador; 503 si la analítica no responde."""
+    return Response(
+        content=servicio.grafica(usuario, codigo),
+        media_type="image/png",
+        headers={"Cache-Control": "private, max-age=60"},
+    )

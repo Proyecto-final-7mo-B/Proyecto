@@ -67,3 +67,66 @@ def test_el_panel_se_guarda_60_segundos() -> None:
     fuente.panel_admin = {"generado_en": reloj.ahora, "resumen": {"dia": None}, "indicadores": []}
     reloj.ahora += timedelta(seconds=2)
     assert servicio.panel(ADMIN)["resumen"] == {"dia": None}
+
+
+# ---------------------------------------------------------------- gráficas (v1.11)
+
+
+def _panel_con_i3(generado: datetime) -> dict[str, object]:
+    return {
+        "generado_en": generado,
+        "resumen": {},
+        "indicadores": [
+            {
+                "codigo": "I3",
+                "titulo": "Usuarios activos por región",
+                "grafica": "barras",
+                "series": [{"etiqueta": "MX-NORTE", "valor": 265.6}],
+            }
+        ],
+    }
+
+
+def test_la_grafica_se_dibuja_una_vez_por_corrida_del_etl() -> None:
+    fuente, reloj = FuenteAnaliticaFalsa(), Reloj()
+    dibujos: list[str] = []
+
+    def graficador(indicador: dict[str, object]) -> bytes:
+        dibujos.append(str(indicador["codigo"]))
+        return b"\x89PNG-" + str(len(dibujos)).encode()
+
+    servicio = ServicioAnalitica(
+        fuente, RepoLaboratorioFalso(), GeneradorHmac(HMAC_HEX), reloj, graficador=graficador
+    )
+    fuente.panel_admin = _panel_con_i3(datetime(2026, 11, 28, 18, 0, tzinfo=UTC))
+    assert servicio.grafica(ADMIN, "I3") == b"\x89PNG-1"
+    assert servicio.grafica(ADMIN, "I3") == b"\x89PNG-1"
+    reloj.ahora += timedelta(minutes=5)  # pasa la caché del panel, pero es la misma corrida
+    assert servicio.grafica(ADMIN, "I3") == b"\x89PNG-1"
+    assert dibujos == ["I3"]
+
+    fuente.panel_admin = _panel_con_i3(datetime(2026, 11, 28, 21, 0, tzinfo=UTC))  # corrida nueva
+    reloj.ahora += timedelta(minutes=5)
+    assert servicio.grafica(ADMIN, "I3") == b"\x89PNG-2"
+    assert dibujos == ["I3", "I3"]
+
+
+def test_grafica_de_un_indicador_que_no_existe_o_sin_tipo_conocido() -> None:
+    import pytest
+
+    from kaizen.dominio.excepciones import NoEncontrado, RolInsuficiente
+
+    fuente = FuenteAnaliticaFalsa()
+    servicio = ServicioAnalitica(fuente, RepoLaboratorioFalso(), GeneradorHmac(HMAC_HEX), Reloj())
+    panel = _panel_con_i3(datetime(2026, 11, 28, 18, 0, tzinfo=UTC))
+    panel["indicadores"].append({"codigo": "I9", "titulo": "?", "grafica": "pastel", "series": []})  # type: ignore[attr-defined]
+    fuente.panel_admin = panel
+    with pytest.raises(NoEncontrado):
+        servicio.grafica(ADMIN, "I5")
+    with pytest.raises(NoEncontrado):
+        servicio.grafica(ADMIN, "I9")
+    with pytest.raises(RolInsuficiente):
+        servicio.grafica(UsuarioActual(id=uuid.uuid4(), region="LATAM", rol="usuario"), "I3")
+    assert servicio.grafica(ADMIN, "I3").startswith(b"\x89PNG\r\n\x1a\n"), (
+        "con Matplotlib de verdad"
+    )

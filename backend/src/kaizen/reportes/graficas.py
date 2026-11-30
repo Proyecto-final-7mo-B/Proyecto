@@ -1,11 +1,13 @@
 """Las gráficas del reporte: una clase por tipo de gráfica con el patrón de método plantilla.
 
-`GraficaBase.generar` fija los pasos (lienzo, estilo, dibujo, títulos, pie con la fuente y "datos
-sintéticos", guardar) y cada subclase solo implementa `dibujar`. Los colores son los de la app
-(marino, azul, verde de progreso, teal de bienestar) y cada serie se distingue también por forma o
-etiqueta, no solo por color.
+`GraficaBase` fija los pasos (lienzo, estilo, dibujo, títulos, pie con la fuente y "datos
+sintéticos") y cada subclase solo implementa `dibujar`. La misma figura se guarda como archivo
+(`generar`, el ETL en el HomeLab) o se devuelve como PNG en memoria (`png`, la API para la app).
+Los colores son los de la app (marino, azul, verde de progreso, teal de bienestar) y cada serie se
+distingue también por forma o etiqueta, no solo por color.
 """
 
+import io
 import textwrap
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
@@ -43,6 +45,13 @@ COLORES_ZONA = {
 
 
 def _fecha(valor: Any) -> str:
+    """dd-mm-aaaa. Acepta el datetime del ETL o el texto ISO que devuelve la API ("2026-11-27",
+    "2026-11-28T18:20:04Z")."""
+    if isinstance(valor, str):
+        try:
+            return datetime.fromisoformat(valor).strftime("%d-%m-%Y")
+        except ValueError:
+            return valor
     return valor.strftime("%d-%m-%Y") if isinstance(valor, datetime) else str(valor)
 
 
@@ -51,7 +60,27 @@ class GraficaBase(ABC):
     tamano: ClassVar[tuple[float, float]] = (10, 5.6)
 
     def generar(self, indicador: dict[str, Any], carpeta: Path) -> Path:
-        """Método plantilla: los pasos son siempre los mismos; solo `dibujar` cambia."""
+        """Guarda la gráfica como `<carpeta>/<codigo>.png` (el ETL, para el reporte técnico)."""
+        carpeta.mkdir(parents=True, exist_ok=True)
+        destino = carpeta / f"{indicador['codigo']}.png"
+        destino.write_bytes(self.png(indicador))
+        return destino
+
+    def png(self, indicador: dict[str, Any]) -> bytes:
+        """La misma gráfica como PNG en memoria (GET /admin/analitica/graficas/{codigo})."""
+        fig = self.figura(indicador)
+        try:
+            salida = io.BytesIO()
+            fig.savefig(salida, format="png", bbox_inches="tight", facecolor="white")
+            return salida.getvalue()
+        finally:
+            plt.close(fig)
+
+    def figura(self, indicador: dict[str, Any]) -> Figure:
+        """Método plantilla: los pasos son siempre los mismos; solo `dibujar` cambia.
+
+        Quien la pide la cierra (`plt.close`) después de guardarla.
+        """
         fig, ax = plt.subplots(figsize=self.tamano, dpi=120)
         try:
             self._estilo(fig, ax)
@@ -82,12 +111,10 @@ class GraficaBase(ABC):
                     bbox={"boxstyle": "round", "facecolor": "#FFF4DB", "edgecolor": "none"},
                 )
             self._titulos(fig, ax, indicador)
-            carpeta.mkdir(parents=True, exist_ok=True)
-            destino = carpeta / f"{indicador['codigo']}.png"
-            fig.savefig(destino, bbox_inches="tight", facecolor="white")
-            return destino
-        finally:
+        except Exception:
             plt.close(fig)
+            raise
+        return fig
 
     @abstractmethod
     def dibujar(self, ax: Axes, indicador: dict[str, Any]) -> None: ...
@@ -310,6 +337,11 @@ GRAFICAS: dict[str, GraficaBase] = {
         GraficaBarrasApiladas(),
     )
 }
+
+
+def png(indicador: dict[str, Any]) -> bytes:
+    """El PNG de un indicador con la gráfica que dice su campo `grafica` (KeyError si no existe)."""
+    return GRAFICAS[indicador["grafica"]].png(indicador)
 
 
 def generar_todas(indicadores: Iterable[dict[str, Any]], carpeta: Path) -> list[Path]:

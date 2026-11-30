@@ -56,6 +56,32 @@ usuarios se omite: k ≥ 5).
   El rojo se queda para los errores (documento 04).
 - Sin analítica (503), la pantalla lo explica y deja reintentar.
 
+## Gráficas de Matplotlib en la app (30-nov, contrato v1.11)
+
+El ETL ya dibujaba los 8 indicadores con **Matplotlib** (`backend/src/kaizen/reportes/graficas.py`, lineamiento de
+Programación Python: "al menos tres gráficas con Matplotlib construidas con datos extraídos del propio sistema"), pero
+esas PNG solo quedaban en el HomeLab, para el reporte técnico. Ahora también se ven en la app:
+
+- **En "Indicadores"**, el selector **"Gráficas de la app | Matplotlib (servidor)"**. Con Matplotlib, cada tarjeta
+  muestra la PNG del servidor (con su título, pregunta, ejes, fuente, periodo y "DATOS SINTÉTICOS"); tocarla la abre
+  en grande con zoom (`InteractiveViewer`). A lo más dos por fila, porque traen texto chico.
+- **La API** (`GET /admin/analitica/graficas/{I1…I8}`, nuevo) dibuja la PNG con **las mismas clases del ETL** y los
+  datos del mismo panel que ya lee de MongoDB. No hizo falta tocar el HomeLab: Matplotlib ya estaba en las
+  dependencias de la API. Se dibuja una vez por corrida del ETL y se guarda en memoria.
+  - `graficas.py`: la figura se arma una vez (`figura`) y se guarda como archivo (`generar`, el ETL) o como PNG en
+    memoria (`png`, la API). El pie acepta fechas en texto (las del panel ya vienen como `"2026-11-27"`).
+- **En la app:** `AdminRepository.grafica(codigo)` (los bytes con `ClienteApi.getBytes`; un error en `problem+json`
+  que llega en bytes se lee igual) e `IndicadoresViewModel.vista` / `imagen(codigo)` (cada PNG se pide una vez; si
+  falla se vuelve a pedir; al recargar se olvidan).
+- **Modo *fake*:** las PNG de `assets/graficas_demo/` son **las del Matplotlib del backend** dibujadas con los mismos
+  datos de `analitica_demo.dart` (452 KB en total). Si cambian esos datos, se regeneran:
+  `dart run tool/exportar_analitica_demo.dart > demo.json` y, en el backend,
+  `kaizen.reportes.graficas.png(indicador)` por cada indicador del JSON.
+- **Pruebas:** backend +19 (la API devuelve una PNG de verdad para cada tipo de gráfica, 403, 401, 404, 422 y 503;
+  el servicio dibuja una vez por corrida); app: el repositorio API (bytes y errores en bytes), el *fake*, el
+  ViewModel, 2 de widget (el selector, ampliar, regresar; la analítica caída) y la golden
+  `admin_indicadores_matplotlib_escritorio`.
+
 ## Cambios respecto a los bosquejos
 
 | Bosquejo | Ahora | Por qué |

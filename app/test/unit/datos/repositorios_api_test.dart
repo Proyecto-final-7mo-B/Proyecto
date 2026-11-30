@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaizen/data/repositories/admin/admin_repository_api.dart';
@@ -16,6 +18,7 @@ import 'package:kaizen/data/services/almacen_seguro.dart';
 import 'package:kaizen/data/services/api/cliente_api.dart';
 import 'package:kaizen/data/services/api/interceptor_zona_horaria.dart';
 import 'package:kaizen/data/services/gestor_tokens.dart';
+import 'package:kaizen/data/services/api/errores_api.dart';
 import 'package:kaizen/domain/models/admin.dart';
 import 'package:kaizen/domain/models/analitica.dart';
 import 'package:kaizen/domain/models/capsula.dart';
@@ -540,5 +543,15 @@ void main() {
     expect((await repo.actualizarSubcategoria('s1', activa: false)).valorONulo!.activa, isFalse);
     expect(ultima().data, {'activa': false});
     expect(red.rutas.last, 'PATCH /admin/subcategorias/s1');
+
+    // v1.11: la gráfica de Matplotlib como PNG; los errores (problem+json) llegan en bytes y se leen igual.
+    final png = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
+    responde(png);
+    expect((await repo.grafica('I3')).valorONulo, png);
+    expect(red.rutas.last, 'GET /admin/analitica/graficas/I3');
+    red.responder = (_) => RespuestaFalsa.problema(503, 'analitica-no-disponible');
+    expect((await repo.grafica('I3')).errorONulo!.tipo, TipoError.analiticaNoDisponible);
+    red.responder = (_) => RespuestaFalsa.problema(404, 'no-encontrado');
+    expect((await repo.grafica('I9')).errorONulo!.tipo, TipoError.noEncontrado);
   });
 }

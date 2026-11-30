@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../domain/models/admin.dart';
 import '../../../domain/models/analitica.dart';
 import '../../../domain/models/categoria.dart';
@@ -56,6 +58,10 @@ class AdminRepositoryApi implements AdminRepository {
   @override
   Future<Result<PanelAnalitica>> analitica() =>
       _api.get('/admin/analitica', (d) => PanelAnalitica.fromJson(d as Map<String, dynamic>));
+
+  @override
+  Future<Result<Uint8List>> grafica(String codigo) =>
+      _api.getBytes('/admin/analitica/graficas/${Uri.encodeComponent(codigo)}');
 
   @override
   Future<Result<EstadoCluster>> cluster() =>

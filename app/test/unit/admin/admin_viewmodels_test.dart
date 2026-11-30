@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaizen/config/dependencias.dart';
 import 'package:kaizen/data/fake/datos_demo.dart';
+import 'package:kaizen/data/repositories/admin/admin_repository_fake.dart';
 import 'package:kaizen/data/services/api/errores_api.dart';
 import 'package:kaizen/domain/models/analitica.dart';
 import 'package:kaizen/ui/admin/view_models/indicadores_viewmodel.dart';
@@ -168,6 +171,65 @@ void main() {
       expect(vm.analitica, isNull);
       expect(vm.indicadores, isEmpty);
     });
+  });
+
+  group('gráficas de Matplotlib (v1.11)', () {
+    test('el fake: la PNG del recurso; 404 con un código que no existe; 503 sin analítica; 403 a un usuario', () async {
+      final leidas = <String>[];
+      final repo = AdminRepositoryFake(
+        datos,
+        cargarRecurso: (ruta) async {
+          leidas.add(ruta);
+          return Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]);
+        },
+      );
+      expect((await repo.grafica('I5')).valorONulo, [0x89, 0x50, 0x4E, 0x47]);
+      expect(leidas, ['assets/graficas_demo/I5.png']);
+      expect((await repo.grafica('I9')).errorONulo!.tipo, TipoError.noEncontrado);
+      datos.analiticaDisponible = false;
+      expect((await repo.grafica('I1')).errorONulo!.tipo, TipoError.analiticaNoDisponible);
+      datos
+        ..analiticaDisponible = true
+        ..usuarioActual = 'u-demo';
+      expect((await repo.grafica('I1')).errorONulo!.tipo, TipoError.rolInsuficiente);
+    });
+
+    test(
+      'la vista empieza en la app; cada PNG se pide una vez; si falla, se vuelve a pedir; recargar la olvida',
+      () async {
+        var pedidas = 0;
+        var falla = true;
+        final repo = AdminRepositoryFake(
+          datos,
+          cargarRecurso: (ruta) async {
+            pedidas++;
+            if (falla) {
+              throw StateError('sin recurso');
+            }
+            return Uint8List.fromList([1]);
+          },
+        );
+        final vm = IndicadoresViewModel(admin: repo);
+        await vm.cargar.ejecutar();
+        expect(vm.vista, VistaGraficas.app);
+        var avisos = 0;
+        vm.addListener(() => avisos++);
+        vm
+          ..elegirVista(VistaGraficas.matplotlib)
+          ..elegirVista(VistaGraficas.matplotlib);
+        expect(vm.vista, VistaGraficas.matplotlib);
+        expect(avisos, 1, reason: 'elegir la misma vista no avisa');
+
+        expect((await vm.imagen('I1')).esExito, isFalse);
+        falla = false;
+        expect((await vm.imagen('I1')).esExito, isTrue, reason: 'tras un error se vuelve a pedir');
+        await vm.imagen('I1');
+        expect(pedidas, 2, reason: 'la que sí llegó se guarda');
+        await vm.cargar.ejecutar();
+        await vm.imagen('I1');
+        expect(pedidas, 3, reason: 'otra corrida del ETL: se vuelve a pedir');
+      },
+    );
   });
 
   group('lectura tolerante de la analítica', () {

@@ -4450,5 +4450,34 @@
         "type": "String"
       }
     }
+  },
+  "indicadoresVistaApp": "Gráficas de la app",
+  "@indicadoresVistaApp": {
+    "description": "Gráficas de Matplotlib (v1.11)"
+  },
+  "indicadoresVistaMatplotlib": "Matplotlib (servidor)",
+  "@indicadoresVistaMatplotlib": {
+    "description": "Gráficas de Matplotlib (v1.11)"
+  },
+  "indicadoresVistaAyuda": "Las de Matplotlib las dibuja el servidor con Python, con las mismas clases del reporte técnico y los mismos datos.",
+  "@indicadoresVistaAyuda": {
+    "description": "Gráficas de Matplotlib (v1.11)"
+  },
+  "indicadoresMatplotlibError": "No se pudo traer la gráfica de Matplotlib.",
+  "@indicadoresMatplotlibError": {
+    "description": "Gráficas de Matplotlib (v1.11)"
+  },
+  "indicadoresMatplotlibDescripcion": "{titulo}: gráfica de Matplotlib dibujada en el servidor. Tócala para ampliarla.",
+  "@indicadoresMatplotlibDescripcion": {
+    "description": "Gráficas de Matplotlib (v1.11)",
+    "placeholders": {
+      "titulo": {
+        "type": "String"
+      }
+    }
+  },
+  "indicadoresAmpliar": "Toca para ampliar",
+  "@indicadoresAmpliar": {
+    "description": "Gráficas de Matplotlib (v1.11)"
   }
 }
