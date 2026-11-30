@@ -84,6 +84,15 @@ class SugerenciaResuelta(ErrorDominio):
     """La sugerencia de la Escalera ya se aceptó, rechazó o expiró (HTTP 409, KZ005)."""
 
 
+class CapsulaSellada(ErrorDominio):
+    """La racha todavía no llega al objetivo de la cápsula (HTTP 409, KZ005 al abrir)."""
+
+    def __init__(self, racha: int, objetivo: int) -> None:
+        super().__init__(f"Racha {racha} de {objetivo}")
+        self.racha = racha
+        self.objetivo = objetivo
+
+
 class HabitoArchivado(ErrorDominio):
     """El hábito está archivado (KZ007)."""
 

@@ -13,10 +13,13 @@ from fastapi.testclient import TestClient
 
 from kaizen.api.main import Servicios, construir_app
 from kaizen.aplicacion.puertos import (
+    CapsulaAbierta,
     ConsultaEvaluacion,
+    Credenciales,
     CuentaLogin,
     DeshacerRegistro,
     HabitoDesdeRecomendacion,
+    NuevaCapsula,
     NuevaCuenta,
     NuevoHabito,
     NuevoRegistro,
@@ -28,13 +31,17 @@ from kaizen.aplicacion.puertos import (
 )
 from kaizen.aplicacion.servicios.analitica import ServicioAnalitica
 from kaizen.aplicacion.servicios.autenticacion import ServicioAutenticacion
+from kaizen.aplicacion.servicios.capsulas import ServicioCapsulas
+from kaizen.aplicacion.servicios.cuenta import ServicioCuenta
 from kaizen.aplicacion.servicios.escalera import ServicioEscalera
 from kaizen.aplicacion.servicios.habitos import ServicioHabitos
+from kaizen.aplicacion.servicios.logros import ServicioLogros
 from kaizen.aplicacion.servicios.progreso import ServicioProgreso
 from kaizen.aplicacion.servicios.registros import ServicioRegistros
 from kaizen.aplicacion.servicios.senales import ServicioSenales
 from kaizen.dominio.excepciones import (
     AnaliticaNoDisponible,
+    CapsulaSellada,
     ConsentimientoRequerido,
     EnlaceInvalido,
     FechaFueraDeRango,
@@ -50,6 +57,7 @@ from kaizen.dominio.excepciones import (
 )
 from kaizen.dominio.reglas.laboratorio import HabitoLaboratorio
 from kaizen.dominio.reglas.progreso import DatosProgreso
+from kaizen.infraestructura.seguridad.cifrado import CifradorCapsulas
 from kaizen.infraestructura.seguridad.contrasenas import HasherContrasenas
 from kaizen.infraestructura.seguridad.seudonimos import GeneradorHmac
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens, ParTokens
@@ -673,6 +681,164 @@ class RepoSenalesFalso:
         ]
 
 
+class RepoCapsulasFalso:
+    """Implementa RepositorioCapsulas en memoria, con las reglas de sp_abrir_capsula y T7."""
+
+    def __init__(self) -> None:
+        self.habitos: dict[UUID, tuple[UUID, str, bool]] = {}  # id -> (dueño, nombre, activo)
+        self.capsulas: dict[UUID, dict[str, Any]] = {}
+        self.cifrados: dict[UUID, bytes] = {}  # lo que guarda la columna mensaje_cifrado
+        self.rachas: dict[UUID, int] = {}  # hábito -> racha máxima desde que se selló
+
+    def habito(self, usuario_id: UUID, nombre: str = "Tomar agua", activo: bool = True) -> UUID:
+        habito_id = uuid.uuid4()
+        self.habitos[habito_id] = (usuario_id, nombre, activo)
+        return habito_id
+
+    def _vista(self, c: dict[str, Any]) -> Objeto:
+        progreso = self.rachas.get(c["habito_id"], 0)
+        abierta = c["estado"] == "abierta"
+        return {k: v for k, v in c.items() if k != "usuario_id"} | {
+            "progreso": progreso,
+            "se_puede_abrir": abierta or progreso >= c["racha_objetivo"],
+        }
+
+    def crear(self, usuario: UsuarioActual, zona: str, capsula: NuevaCapsula) -> Objeto:
+        habito = self.habitos.get(capsula.habito_id)
+        if habito is None or habito[0] != usuario.id:
+            raise NoEncontrado("Hábito no encontrado")
+        if not habito[2]:
+            raise HabitoArchivado("El hábito está archivado")
+        self.cifrados[capsula.id] = capsula.mensaje_cifrado
+        self.capsulas[capsula.id] = {
+            "id": capsula.id,
+            "usuario_id": usuario.id,
+            "habito_id": capsula.habito_id,
+            "habito_nombre": habito[1],
+            "racha_objetivo": capsula.racha_objetivo,
+            "estado": "sellada",
+            "tiene_foto": capsula.tiene_foto,
+            "creada_en": datetime.now(UTC),
+            "abierta_en": None,
+        }
+        return self._vista(self.capsulas[capsula.id])
+
+    def listar(self, usuario: UsuarioActual, zona: str, estado: str | None) -> list[Objeto]:
+        suyas = [c for c in self.capsulas.values() if c["usuario_id"] == usuario.id]
+        suyas.sort(key=lambda c: c["creada_en"], reverse=True)
+        return [self._vista(c) for c in suyas if estado is None or c["estado"] == estado]
+
+    def abrir(self, usuario: UsuarioActual, zona: str, capsula_id: UUID) -> CapsulaAbierta:
+        c = self.capsulas.get(capsula_id)
+        if c is None or c["usuario_id"] != usuario.id:
+            raise NoEncontrado("Cápsula no encontrada")  # KZ004
+        if c["estado"] == "sellada":
+            racha = self.rachas.get(c["habito_id"], 0)
+            if racha < c["racha_objetivo"]:
+                raise CapsulaSellada(racha, c["racha_objetivo"])  # KZ005 de T7
+            c["estado"], c["abierta_en"] = "abierta", datetime.now(UTC)
+        return CapsulaAbierta(self.cifrados[capsula_id], 1, c["abierta_en"])
+
+
+class RepoLogrosFalso:
+    """Implementa RepositorioLogros: lo que devolvería fn_logros_usuario para cada usuario."""
+
+    def __init__(self) -> None:
+        self.por_usuario: dict[UUID, list[Objeto]] = {}
+
+    def logros(self, usuario: UsuarioActual, zona: str) -> list[Objeto]:
+        return self.por_usuario.get(usuario.id, [])
+
+
+class RepoCuentaFalso:
+    """Implementa RepositorioCuenta en memoria (una cuenta por usuario, como la RLS)."""
+
+    def __init__(self) -> None:
+        self.cuentas: dict[UUID, dict[str, Any]] = {}
+        self.sesiones: dict[
+            UUID, list[dict[str, Any]]
+        ] = {}  # usuario -> [{jti, familia, revocada}]
+        self.senales: dict[UUID, int] = {}
+        self.exportes: dict[UUID, Objeto] = {}
+        self.bitacora: list[tuple[str, str]] = []
+
+    def agregar(self, usuario_id: UUID, **cambios: Any) -> dict[str, Any]:
+        cuenta = {
+            "id": usuario_id,
+            "nombre": "Daniela",
+            "email": "daniela@kaizen.test",
+            "pais": "MX",
+            "region": "MX-NORTE",
+            "rol": "usuario",
+            "fecha_registro": datetime(2026, 11, 1, 12, tzinfo=UTC),
+            "consentimiento_senales_en": None,
+            "password_hash": _hash_demo,
+            "intentos_fallidos": 0,
+            "bloqueado_hasta": None,
+        } | cambios
+        self.cuentas[usuario_id] = cuenta
+        return cuenta
+
+    def cuenta(self, usuario: UsuarioActual, zona: str) -> Objeto | None:
+        c = self.cuentas.get(usuario.id)
+        if c is None:
+            return None
+        visibles = {k: v for k, v in c.items() if k not in ("password_hash", "intentos_fallidos")}
+        return visibles | {"consentimiento_senales": c["consentimiento_senales_en"] is not None}
+
+    def cambiar_nombre(self, usuario: UsuarioActual, zona: str, nombre: str) -> None:
+        self.cuentas[usuario.id]["nombre"] = nombre
+
+    def credenciales(self, usuario: UsuarioActual) -> Credenciales | None:
+        c = self.cuentas.get(usuario.id)
+        if c is None:
+            return None
+        return Credenciales(
+            c["email"], c["password_hash"], c["intentos_fallidos"], c["bloqueado_hasta"]
+        )
+
+    def registrar_fallo(
+        self,
+        usuario: UsuarioActual,
+        intentos: int,
+        bloqueado_hasta: datetime | None,
+        accion: str,
+        ip: str | None,
+    ) -> None:
+        self.cuentas[usuario.id] |= {
+            "intentos_fallidos": intentos,
+            "bloqueado_hasta": bloqueado_hasta,
+        }
+        self.bitacora.append((accion, "fallo"))
+
+    def cambiar_contrasena(self, usuario: UsuarioActual, password_hash: str, ip: str | None) -> int:
+        self.cuentas[usuario.id] |= {
+            "password_hash": password_hash,
+            "intentos_fallidos": 0,
+            "bloqueado_hasta": None,
+        }
+        sesiones = self.sesiones.get(usuario.id, [])
+        actual = next((s["familia"] for s in sesiones if s["jti"] == usuario.sesion), None)
+        otras = [s for s in sesiones if s["familia"] != actual and not s["revocada"]]
+        for s in otras:
+            s["revocada"] = True
+        return len(otras)
+
+    def consentir_senales(self, usuario: UsuarioActual, zona: str) -> None:
+        c = self.cuentas[usuario.id]
+        c["consentimiento_senales_en"] = c["consentimiento_senales_en"] or datetime.now(UTC)
+
+    def retirar_senales(self, usuario: UsuarioActual, zona: str) -> int:
+        self.cuentas[usuario.id]["consentimiento_senales_en"] = None
+        return self.senales.pop(usuario.id, 0)
+
+    def exportar(self, usuario: UsuarioActual, zona: str) -> Objeto:
+        return {"cuenta": self.cuenta(usuario, zona)} | self.exportes.get(usuario.id, {})
+
+    def eliminar(self, usuario: UsuarioActual, ip: str | None) -> None:
+        del self.cuentas[usuario.id]
+
+
 class Reloj:
     """Reloj controlable para probar el bloqueo de 15 minutos sin esperar."""
 
@@ -776,6 +942,21 @@ def repo_senales() -> RepoSenalesFalso:
 
 
 @pytest.fixture
+def repo_capsulas() -> RepoCapsulasFalso:
+    return RepoCapsulasFalso()
+
+
+@pytest.fixture
+def repo_logros() -> RepoLogrosFalso:
+    return RepoLogrosFalso()
+
+
+@pytest.fixture
+def repo_cuenta() -> RepoCuentaFalso:
+    return RepoCuentaFalso()
+
+
+@pytest.fixture
 def servicios(
     servicio: ServicioAutenticacion,
     servicio_habitos: ServicioHabitos,
@@ -784,6 +965,9 @@ def servicios(
     servicio_analitica: ServicioAnalitica,
     repo_escalera: RepoEscaleraFalso,
     repo_senales: RepoSenalesFalso,
+    repo_capsulas: RepoCapsulasFalso,
+    repo_logros: RepoLogrosFalso,
+    repo_cuenta: RepoCuentaFalso,
     reloj: Reloj,
 ) -> Servicios:
     return Servicios(
@@ -794,6 +978,9 @@ def servicios(
         analitica=servicio_analitica,
         escalera=ServicioEscalera(repo_escalera),
         senales=ServicioSenales(repo_senales, reloj),
+        capsulas=ServicioCapsulas(repo_capsulas, CifradorCapsulas(bytes(range(32)))),
+        logros=ServicioLogros(repo_logros),
+        cuenta=ServicioCuenta(repo_cuenta, _hasher, CifradorCapsulas(bytes(range(32))), reloj),
     )
 
 
