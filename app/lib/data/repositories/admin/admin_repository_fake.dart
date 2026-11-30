@@ -1,11 +1,10 @@
-import 'dart:math';
-
 import '../../../domain/models/admin.dart';
+import '../../../domain/models/analitica.dart';
 import '../../../domain/models/categoria.dart';
 import '../../../domain/models/usuario.dart';
-import '../../../utils/fechas.dart';
 import '../../../utils/result.dart';
 import '../../../utils/validadores.dart';
+import '../../fake/analitica_demo.dart';
 import '../../fake/datos_demo.dart';
 import '../../services/api/errores_api.dart';
 import 'admin_repository.dart';
@@ -98,13 +97,14 @@ class AdminRepositoryFake implements AdminRepository {
   @override
   Future<Result<MetricasAdmin>> metricas() => _datos.ejecutar(() {
     _admin();
-    final activos = _datos.usuarios.values.where((u) => !u.suspendido).length;
     final regiones = {for (final u in _datos.usuarios.values) u.region};
+    // Como la API: usuarios activos, variación y cumplimiento salen de la analítica (`null` si no responde).
+    final resumen = _datos.analiticaDisponible ? PanelAnalitica.fromJson(analiticaDemo(_datos.ahora)).resumen : null;
     return MetricasAdmin(
       resumen: ResumenMetricas(
-        usuariosActivos: activos,
-        variacion: 8,
-        cumplimientoGlobal: 76,
+        usuariosActivos: resumen?.usuariosActivos,
+        variacion: resumen?.variacion,
+        cumplimientoGlobal: resumen?.cumplimientoGlobal,
         categoriasActivas: _datos.categorias.where((c) => c.activa).length,
       ),
       porRegion: [
@@ -161,93 +161,43 @@ class AdminRepositoryFake implements AdminRepository {
   });
 
   @override
-  Future<Result<Indicador>> indicador(String codigo) => _datos.ejecutar(() {
+  Future<Result<Subcategoria>> actualizarSubcategoria(String id, {String? nombre, bool? activa}) => _datos.ejecutar(() {
+    _admin();
+    for (final (i, c) in _datos.categorias.indexed) {
+      final j = c.subcategorias.indexWhere((s) => s.id == id);
+      if (j < 0) {
+        continue;
+      }
+      final sub = c.subcategorias[j].copyWith(activa: activa);
+      _datos.categorias[i] = Categoria(
+        id: c.id,
+        clave: c.clave,
+        nombre: c.nombre,
+        color: c.color,
+        icono: c.icono,
+        activa: c.activa,
+        subcategorias: [...c.subcategorias]..[j] = sub,
+      );
+      return sub;
+    }
+    throw DatosDemo.noEncontrado();
+  });
+
+  @override
+  Future<Result<PanelAnalitica>> analitica() => _datos.ejecutar(() {
     _admin();
     if (!_datos.analiticaDisponible) {
       throw DatosDemo.error(TipoError.analiticaNoDisponible, 503, 'La analítica no está disponible');
     }
-    final serie = _series[codigo];
-    if (serie == null) {
-      throw DatosDemo.noEncontrado();
-    }
-    return Indicador(
-      codigo: codigo,
-      titulo: serie.$1,
-      grafica: serie.$2,
-      origen: serie.$3,
-      datosSinteticos: true,
-      periodo: PeriodoIndicador(desde: _datos.hoy.subtract(const Duration(days: 89)), hasta: _datos.hoy),
-      series: serie.$4(_datos.hoy),
-      generadoEn: _datos.hoy.add(const Duration(hours: 9, minutes: 4)),
-    );
+    return PanelAnalitica.fromJson(analiticaDemo(_datos.ahora));
   });
 
-  /// Indicadores I1–I6 con la forma de la sección 6 del documento de MongoDB.
-  static final Map<String, (String, String, String, List<Map<String, dynamic>> Function(DateTime))> _series = {
-    'I1': (
-      'Cumplimiento diario y semanal',
-      'lineas',
-      'resumen_diario vía ETL',
-      (hoy) => [
-        for (var i = 89; i >= 0; i--)
-          {
-            'etiqueta': Fechas.iso(hoy.subtract(Duration(days: i))),
-            'valor': 60 + 15 * sin(i / 9),
-            'semanal': 64 + 8 * sin(i / 14),
-          },
-      ],
-    ),
-    'I2': (
-      'Distribución de rachas por categoría',
-      'boxplot',
-      'PostgreSQL (racha, habito, categoria) vía ETL',
-      (_) => [
-        {'etiqueta': 'Salud', 'min': 0, 'q1': 4, 'mediana': 9, 'q3': 16, 'max': 61, 'n': 412},
-        {'etiqueta': 'Aprendizaje', 'min': 0, 'q1': 3, 'mediana': 7, 'q3': 12, 'max': 44, 'n': 380},
-        {'etiqueta': 'Ejercicio', 'min': 0, 'q1': 2, 'mediana': 6, 'q3': 11, 'max': 39, 'n': 455},
-        {'etiqueta': 'Sueño', 'min': 0, 'q1': 2, 'mediana': 4, 'q3': 8, 'max': 30, 'n': 298},
-      ],
-    ),
-    'I3': (
-      'Usuarios activos por región',
-      'barras',
-      'metricas_globales',
-      (_) => [
-        {'etiqueta': 'MX-CENTRO-SUR', 'valor': 655},
-        {'etiqueta': 'MX-NORTE', 'valor': 331},
-        {'etiqueta': 'LATAM', 'valor': 118},
-      ],
-    ),
-    'I4': (
-      'Efecto de la Escalera',
-      'barras_agrupadas',
-      'PostgreSQL (sugerencia_ajuste, nivel_habito, registro) vía ETL',
-      (_) => [
-        {'etiqueta': 'Salud', 'antes': 62.0, 'despues': 78.5, 'n': 120},
-        {'etiqueta': 'Aprendizaje', 'antes': 48.0, 'despues': 69.0, 'n': 96},
-        {'etiqueta': 'Ejercicio', 'antes': 66.0, 'despues': 81.0, 'n': 140},
-      ],
-    ),
-    'I5': (
-      'Hábito y energía',
-      'mapa_calor',
-      'resumen_diario',
-      (_) => [
-        {'etiqueta': 'Ejercicio', 'variable': 'energia', 'valor': 0.8, 'n': 310},
-        {'etiqueta': 'Hidratación', 'variable': 'energia', 'valor': 0.3, 'n': 280},
-        {'etiqueta': 'Lectura', 'variable': 'animo', 'valor': 0.1, 'n': 190},
-        {'etiqueta': 'Sueño', 'variable': 'energia', 'valor': 0.8, 'n': 260},
-      ],
-    ),
-    'I6': (
-      'Retención con cápsula',
-      'barras_agrupadas',
-      'resumen_diario',
-      (_) => [
-        {'etiqueta': '30 días', 'con_capsula': 74.0, 'sin_capsula': 51.3},
-        {'etiqueta': '60 días', 'con_capsula': 63.0, 'sin_capsula': 40.0},
-        {'etiqueta': '90 días', 'con_capsula': 55.0, 'sin_capsula': 31.0},
-      ],
-    ),
-  };
+  @override
+  Future<Result<EstadoCluster>> cluster() => _datos.ejecutar(() {
+    _admin();
+    if (!_datos.clusterDisponible) {
+      throw DatosDemo.error(TipoError.servicioNoDisponible, 503, 'El estado del clúster no está disponible');
+    }
+    return EstadoCluster.fromJson(clusterDemo(_datos.ahora));
+  });
 }

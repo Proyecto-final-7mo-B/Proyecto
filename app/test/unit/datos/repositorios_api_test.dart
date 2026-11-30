@@ -17,6 +17,7 @@ import 'package:kaizen/data/services/api/cliente_api.dart';
 import 'package:kaizen/data/services/api/interceptor_zona_horaria.dart';
 import 'package:kaizen/data/services/gestor_tokens.dart';
 import 'package:kaizen/domain/models/admin.dart';
+import 'package:kaizen/domain/models/analitica.dart';
 import 'package:kaizen/domain/models/capsula.dart';
 import 'package:kaizen/domain/models/evidencia.dart';
 import 'package:kaizen/domain/models/frecuencia.dart';
@@ -481,19 +482,63 @@ void main() {
     expect(ultima().data, {'activa': false});
     expect(red.rutas.last, 'PATCH /admin/categorias/c1');
 
+    // v1.8: toda la analítica de una vez (antes, /admin/indicadores/{I1…I6}).
     responde({
-      'codigo': 'I3',
-      'titulo': 't',
-      'grafica': 'barras',
-      'origen': 'o',
+      'generado_en': '2026-11-28T18:20:04Z',
+      'proxima_corrida': '2026-11-28T21:20:04Z',
       'datos_sinteticos': true,
-      'periodo': {'desde': '2026-11-01', 'hasta': '2026-11-23'},
-      'series': [
-        {'etiqueta': 'LATAM', 'valor': 118},
+      'resumen': {
+        'dia': '2026-11-27',
+        'usuarios_activos': 542,
+        'variacion': null,
+        'por_region': [
+          {'region': 'LATAM', 'registrados': 212, 'usuarios_activos': 117, 'cumplimiento': null},
+        ],
+      },
+      'indicadores': [
+        {
+          'codigo': 'I3',
+          'titulo': 't',
+          'grafica': 'barras',
+          'periodo': {'desde': '2026-11-20', 'hasta': '2026-11-27'},
+          'series': [
+            {'etiqueta': 'LATAM', 'valor': 118, 'registrados': 212},
+          ],
+          'nota': null,
+        },
       ],
-      'generado_en': '2026-11-24T09:04:40Z',
+      'etl': {'version': '0.3.0', 'completa': true, 'duracion_s': 95.2},
     });
-    expect((await repo.indicador('I3')).valorONulo!.series.single['valor'], 118);
-    expect(red.rutas.last, 'GET /admin/indicadores/I3');
+    final a = (await repo.analitica()).valorONulo!;
+    expect(red.rutas.last, 'GET /admin/analitica');
+    expect(a.resumen.usuariosActivos, 542);
+    expect(a.resumen.variacion, isNull);
+    expect(a.resumen.porRegion.single.cumplimiento, isNull);
+    expect(a.indicador('I3')!.series.single['valor'], 118);
+    expect(a.indicador('I3')!.hasta, DateTime.utc(2026, 11, 27));
+    expect(a.etl!.version, '0.3.0');
+
+    responde({
+      'scope': 'kaizen',
+      'en_linea': 2,
+      'total': 3,
+      'primario': null,
+      'nodos': [
+        {'nombre': 'nodo1', 'rol': 'sincrona', 'estado': 'streaming', 'timeline': 11, 'retraso_bytes': 0},
+        {'nombre': 'nodo2', 'rol': 'primario', 'estado': 'stopped', 'timeline': 11, 'retraso_bytes': null},
+      ],
+      'consultado_en': '2026-11-30T03:00:00Z',
+    });
+    final c = (await repo.cluster()).valorONulo!;
+    expect(red.rutas.last, 'GET /admin/cluster');
+    expect(c.enLinea, 2);
+    expect(c.primario, isNull);
+    expect(c.nodos.last.enLinea, isFalse);
+    expect(c.nodos.first.rol, RolNodo.sincrona);
+
+    responde({'id': 's1', 'clave': 'pasos', 'nombre': 'Pasos', 'icono': 'directions_walk', 'activa': false});
+    expect((await repo.actualizarSubcategoria('s1', activa: false)).valorONulo!.activa, isFalse);
+    expect(ultima().data, {'activa': false});
+    expect(red.rutas.last, 'PATCH /admin/subcategorias/s1');
   });
 }

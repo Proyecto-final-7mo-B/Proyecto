@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaizen/domain/models/admin.dart';
+import 'package:kaizen/domain/models/analitica.dart';
 import 'package:kaizen/domain/models/capsula.dart';
 import 'package:kaizen/domain/models/categoria.dart';
 import 'package:kaizen/domain/models/conversores.dart';
@@ -402,15 +403,33 @@ void main() {
       expect(Categoria.fromJson({'id': 'c', 'nombre': 'Música', 'activa': false}).activa, isFalse);
       expect(Categoria.fromJson({'id': 'c', 'nombre': 'Música'}).activa, isTrue);
 
-      final i = Indicador.fromJson(
-        json('''{"codigo": "I2", "titulo": "Rachas", "grafica": "boxplot", "origen": "ETL", "datos_sinteticos": true,
-                 "periodo": {"desde": "2026-08-26", "hasta": "2026-11-23"},
-                 "series": [{"etiqueta": "Ejercicio", "min": 0, "q1": 2, "mediana": 6, "q3": 14, "max": 61, "n": 412}],
-                 "generado_en": "2026-11-24T09:04:40Z"}'''),
+      // Con la analítica caída, la API manda nulos (Paso 17).
+      final sinAnalitica = MetricasAdmin.fromJson(
+        json('''{"resumen": {"usuarios_activos": null, "variacion": null, "cumplimiento_global": null,
+                 "categorias_activas": 5},
+                 "por_region": [{"region": "LATAM", "categoria": "Salud", "usuarios": 10, "habitos": 30,
+                                 "racha_promedio": null}]}'''),
       );
-      expect(i.series.single['mediana'], 6);
-      expect(i.periodo.hasta, DateTime.utc(2026, 11, 23));
-      expect(i.toJson()['periodo'], {'desde': '2026-08-26', 'hasta': '2026-11-23'});
+      expect(sinAnalitica.resumen.usuariosActivos, isNull);
+      expect(sinAnalitica.resumen.cumplimientoGlobal, isNull);
+      expect(sinAnalitica.porRegion.single.rachaPromedio, isNull);
+
+      final a = PanelAnalitica.fromJson(
+        json('''{"generado_en": "2026-11-28T18:20:04Z", "resumen": {},
+                 "indicadores": [{"codigo": "I2", "titulo": "Rachas", "grafica": "boxplot",
+                   "periodo": {"desde": "2026-08-26T00:00:00Z", "hasta": "2026-11-23"},
+                   "series": [{"etiqueta": "Ejercicio", "min": 0, "q1": 2, "mediana": 6, "q3": 14, "max": 61, "n": 412}],
+                   "nota": "Finanzas: menos de 5 usuarios"}]}'''),
+      );
+      final i = a.indicador('I2')!;
+      expect(IndicadorAnalitica.valor(i.series.single, 'mediana'), 6);
+      expect(IndicadorAnalitica.valor(i.series.single, 'no-existe'), isNull);
+      expect(i.desde, DateTime.utc(2026, 8, 26), reason: 'acepta el instante de MongoDB');
+      expect(i.hasta, DateTime.utc(2026, 11, 23));
+      expect(i.nota, 'Finanzas: menos de 5 usuarios');
+      expect(a.resumen.usuariosActivos, 0, reason: 'un resumen vacío no truena');
+      expect(a.etl, isNull);
+      expect(a.indicador('I9'), isNull);
     });
 
     test('FiltroUsuarios: solo los filtros puestos; correo normalizado', () {

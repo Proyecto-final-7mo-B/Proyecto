@@ -803,21 +803,55 @@ void main() {
       );
     });
 
-    test('métricas e indicadores I1–I6 con su forma; 404 y 503', () async {
+    test('métricas, analítica I1–I8 con su forma y clúster; 503 de cada uno', () async {
       await entrar('admin@kaizen.test');
       expect((await d.admin.metricas()).valorONulo!.resumen.categoriasActivas, 5);
-      for (final c in ['I1', 'I2', 'I3', 'I4', 'I5', 'I6']) {
-        final i = (await d.admin.indicador(c)).valorONulo!;
-        expect(i.datosSinteticos, isTrue);
-        expect(i.series, isNotEmpty, reason: c);
-      }
+      final a = (await d.admin.analitica()).valorONulo!;
+      expect(a.datosSinteticos, isTrue);
+      expect([for (final i in a.indicadores) i.codigo], ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8']);
       expect(
-        (await d.admin.indicador('I2')).valorONulo!.series.first.keys,
-        containsAll(['min', 'q1', 'mediana', 'q3', 'max', 'n']),
+        [for (final i in a.indicadores) i.grafica],
+        [
+          'lineas',
+          'boxplot',
+          'barras',
+          'barras_agrupadas',
+          'mapa_calor',
+          'barras_agrupadas',
+          'barras_apiladas',
+          'barras',
+        ],
       );
-      expect(tipo(await d.admin.indicador('I9')), TipoError.noEncontrado);
+      expect(a.indicador('I1')!.series, hasLength(90));
+      expect(a.indicador('I2')!.series.first.keys, containsAll(['min', 'q1', 'mediana', 'q3', 'max', 'n']));
+      expect(
+        a.indicador('I7')!.series.first.keys,
+        containsAll(['bajo', 'optimo', 'alto', 'excesivo', 'sin_referencia']),
+      );
+      expect(a.resumen.porRegion, hasLength(3));
+      expect((await d.admin.cluster()).valorONulo!.enLinea, 3);
+
       datos.analiticaDisponible = false;
-      expect(tipo(await d.admin.indicador('I1')), TipoError.analiticaNoDisponible);
+      expect(tipo(await d.admin.analitica()), TipoError.analiticaNoDisponible);
+      datos.clusterDisponible = false;
+      expect(tipo(await d.admin.cluster()), TipoError.servicioNoDisponible);
+    });
+
+    test('subcategorías: desactivar y volver a activar', () async {
+      await entrar('admin@kaizen.test');
+      final pasos = (await d.admin.categorias()).valorONulo!
+          .expand((c) => c.subcategorias)
+          .firstWhere((s) => s.clave == 'pasos');
+      expect((await d.admin.actualizarSubcategoria(pasos.id, activa: false)).valorONulo!.activa, isFalse);
+      expect(
+        (await d.admin.categorias()).valorONulo!
+            .expand((c) => c.subcategorias)
+            .firstWhere((s) => s.id == pasos.id)
+            .activa,
+        isFalse,
+      );
+      expect((await d.admin.actualizarSubcategoria(pasos.id, activa: true)).valorONulo!.activa, isTrue);
+      expect(tipo(await d.admin.actualizarSubcategoria('no-existe', activa: true)), TipoError.noEncontrado);
     });
   });
 

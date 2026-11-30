@@ -75,17 +75,17 @@ ResumenMetricas _$ResumenMetricasFromJson(Map<String, dynamic> json) =>
       json,
       ($checkedConvert) {
         final val = ResumenMetricas(
-          usuariosActivos: $checkedConvert(
-            'usuarios_activos',
-            (v) => (v as num).toInt(),
-          ),
-          cumplimientoGlobal: $checkedConvert(
-            'cumplimiento_global',
-            (v) => (v as num).toDouble(),
-          ),
           categoriasActivas: $checkedConvert(
             'categorias_activas',
             (v) => (v as num).toInt(),
+          ),
+          usuariosActivos: $checkedConvert(
+            'usuarios_activos',
+            (v) => (v as num?)?.toInt(),
+          ),
+          cumplimientoGlobal: $checkedConvert(
+            'cumplimiento_global',
+            (v) => (v as num?)?.toDouble(),
           ),
           variacion: $checkedConvert(
             'variacion',
@@ -95,9 +95,9 @@ ResumenMetricas _$ResumenMetricasFromJson(Map<String, dynamic> json) =>
         return val;
       },
       fieldKeyMap: const {
+        'categoriasActivas': 'categorias_activas',
         'usuariosActivos': 'usuarios_activos',
         'cumplimientoGlobal': 'cumplimiento_global',
-        'categoriasActivas': 'categorias_activas',
       },
     );
 
@@ -118,7 +118,7 @@ MetricaRegion _$MetricaRegionFromJson(Map<String, dynamic> json) =>
         habitos: $checkedConvert('habitos', (v) => (v as num).toInt()),
         rachaPromedio: $checkedConvert(
           'racha_promedio',
-          (v) => (v as num).toDouble(),
+          (v) => (v as num?)?.toDouble(),
         ),
       );
       return val;
@@ -155,67 +155,3 @@ Map<String, dynamic> _$MetricasAdminToJson(MetricasAdmin instance) =>
       'resumen': instance.resumen.toJson(),
       'por_region': instance.porRegion.map((e) => e.toJson()).toList(),
     };
-
-PeriodoIndicador _$PeriodoIndicadorFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('PeriodoIndicador', json, ($checkedConvert) {
-      final val = PeriodoIndicador(
-        desde: $checkedConvert(
-          'desde',
-          (v) => const FechaConverter().fromJson(v as String),
-        ),
-        hasta: $checkedConvert(
-          'hasta',
-          (v) => const FechaConverter().fromJson(v as String),
-        ),
-      );
-      return val;
-    });
-
-Map<String, dynamic> _$PeriodoIndicadorToJson(PeriodoIndicador instance) =>
-    <String, dynamic>{
-      'desde': const FechaConverter().toJson(instance.desde),
-      'hasta': const FechaConverter().toJson(instance.hasta),
-    };
-
-Indicador _$IndicadorFromJson(Map<String, dynamic> json) => $checkedCreate(
-  'Indicador',
-  json,
-  ($checkedConvert) {
-    final val = Indicador(
-      codigo: $checkedConvert('codigo', (v) => v as String),
-      titulo: $checkedConvert('titulo', (v) => v as String),
-      grafica: $checkedConvert('grafica', (v) => v as String),
-      origen: $checkedConvert('origen', (v) => v as String),
-      datosSinteticos: $checkedConvert('datos_sinteticos', (v) => v as bool),
-      periodo: $checkedConvert(
-        'periodo',
-        (v) => PeriodoIndicador.fromJson(v as Map<String, dynamic>),
-      ),
-      series: $checkedConvert(
-        'series',
-        (v) =>
-            (v as List<dynamic>).map((e) => e as Map<String, dynamic>).toList(),
-      ),
-      generadoEn: $checkedConvert(
-        'generado_en',
-        (v) => const InstanteConverter().fromJson(v as String),
-      ),
-    );
-    return val;
-  },
-  fieldKeyMap: const {
-    'datosSinteticos': 'datos_sinteticos',
-    'generadoEn': 'generado_en',
-  },
-);
-
-Map<String, dynamic> _$IndicadorToJson(Indicador instance) => <String, dynamic>{
-  'codigo': instance.codigo,
-  'titulo': instance.titulo,
-  'grafica': instance.grafica,
-  'origen': instance.origen,
-  'datos_sinteticos': instance.datosSinteticos,
-  'periodo': instance.periodo.toJson(),
-  'series': instance.series,
-  'generado_en': const InstanteConverter().toJson(instance.generadoEn),
-};

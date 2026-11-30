@@ -241,9 +241,11 @@ void main() {
       await tester.tap(find.text('Progreso'));
       await tester.pumpAndSettle();
       expect(find.byType(PantallaProgreso), findsOneWidget, reason: 'Paso 15');
-      await tester.tap(find.widgetWithText(FilledButton, 'Nuevo hábito'));
+      // Con Admin (9 secciones), "Nuevo hábito" va solo con su ícono para que quepan las pestañas (Paso 17).
+      expect(find.widgetWithText(FilledButton, 'Nuevo hábito'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('nuevo-habito-compacto')));
       await tester.pumpAndSettle();
-      expect(find.text('Nuevo hábito'), findsNWidgets(2), reason: 'botón y título');
+      expect(find.text('Nuevo hábito'), findsOneWidget, reason: 'el título de la pantalla');
       await tester.tap(find.byType(AvatarUsuario));
       await tester.pumpAndSettle();
       expect(find.byType(PantallaPerfil), findsOneWidget, reason: 'Paso 16');

@@ -1,4 +1,5 @@
 import '../../../domain/models/admin.dart';
+import '../../../domain/models/analitica.dart';
 import '../../../domain/models/categoria.dart';
 import '../../../utils/result.dart';
 import '../../services/api/cliente_api.dart';
@@ -46,8 +47,17 @@ class AdminRepositoryApi implements AdminRepository {
   );
 
   @override
-  Future<Result<Indicador>> indicador(String codigo) => _api.get(
-    '/admin/indicadores/${Uri.encodeComponent(codigo)}',
-    (d) => Indicador.fromJson(d as Map<String, dynamic>),
+  Future<Result<Subcategoria>> actualizarSubcategoria(String id, {String? nombre, bool? activa}) => _api.patch(
+    '/admin/subcategorias/${Uri.encodeComponent(id)}',
+    (d) => Subcategoria.fromJson(d as Map<String, dynamic>),
+    datos: {'nombre': ?nombre?.trim(), 'activa': ?activa},
   );
+
+  @override
+  Future<Result<PanelAnalitica>> analitica() =>
+      _api.get('/admin/analitica', (d) => PanelAnalitica.fromJson(d as Map<String, dynamic>));
+
+  @override
+  Future<Result<EstadoCluster>> cluster() =>
+      _api.get('/admin/cluster', (d) => EstadoCluster.fromJson(d as Map<String, dynamic>));
 }

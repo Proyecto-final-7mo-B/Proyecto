@@ -1,9 +1,9 @@
-import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config/entorno.dart';
-import '../l10n/gen/app_localizations.dart';
 import '../ui/acerca/widgets/pantalla_acerca.dart';
+import '../ui/admin/widgets/pantalla_indicadores.dart';
+import '../ui/admin/widgets/pantalla_panel_admin.dart';
 import '../ui/auth/widgets/pantalla_entrar.dart';
 import '../ui/auth/widgets/pantalla_restablecer.dart';
 import '../ui/core/adaptativo/plataforma.dart';
@@ -37,24 +37,6 @@ GoRouter crearRouter({
   required bool herramientasDev,
   String ubicacionInicial = Rutas.hoy,
 }) {
-  /// Página sin animación: cambiar de sección no debe "deslizar" toda la pantalla.
-  GoRouterPageBuilder provisional(
-    String Function(AppLocalizations t) titulo,
-    int paso, {
-    String? Function(GoRouterState estado)? detalle,
-    List<Widget> Function()? acciones,
-  }) {
-    return (context, estado) => NoTransitionPage<void>(
-      key: estado.pageKey,
-      child: PantallaProvisional(
-        titulo: titulo(AppLocalizations.of(context)),
-        paso: paso,
-        detalle: detalle?.call(estado),
-        acciones: acciones?.call() ?? const [],
-      ),
-    );
-  }
-
   return GoRouter(
     initialLocation: ubicacionInicial,
     refreshListenable: sesion,
@@ -190,8 +172,15 @@ GoRouter crearRouter({
           ),
           GoRoute(
             path: Rutas.admin,
-            pageBuilder: provisional((t) => t.tituloAdmin, 14),
-            routes: [GoRoute(path: 'indicadores', pageBuilder: provisional((t) => t.tituloIndicadores, 14))],
+            pageBuilder: (context, estado) =>
+                NoTransitionPage<void>(key: estado.pageKey, child: const PantallaPanelAdmin()),
+            routes: [
+              GoRoute(
+                path: 'indicadores',
+                pageBuilder: (context, estado) =>
+                    NoTransitionPage<void>(key: estado.pageKey, child: const PantallaIndicadores()),
+              ),
+            ],
           ),
         ],
       ),

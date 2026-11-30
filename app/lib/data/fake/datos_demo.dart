@@ -48,6 +48,9 @@ class DatosDemo {
   /// Con `false`, el Laboratorio y los indicadores responden 503 `analitica-no-disponible` (HomeLab apagado).
   bool analiticaDisponible = true;
 
+  /// Con `false`, `GET /admin/cluster` responde 503 (como mientras no existía el certificado de Patroni).
+  bool clusterDisponible = true;
+
   /// Para validar país y estado en el registro (igual que `fn_region`).
   CatalogoRegiones? catalogo;
 
