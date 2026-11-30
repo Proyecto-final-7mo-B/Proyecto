@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../../domain/models/problema.dart';
@@ -106,7 +108,7 @@ class ErrorApp implements Exception {
       };
     }
     final reintentar = _retryAfter(respuesta.headers.value('retry-after'));
-    final datos = respuesta.data;
+    final datos = _comoJson(respuesta.data);
     if (datos is Map<String, dynamic> && datos['type'] is String) {
       return ErrorApp.desdeProblema(Problema.fromJson(datos), reintentarEn: reintentar);
     }
@@ -121,6 +123,18 @@ class ErrorApp implements Exception {
       _ => TipoError.desconocido,
     };
     return ErrorApp(tipo, status: status, reintentarEn: reintentar);
+  }
+
+  /// Si se pidió en bytes (una imagen), el `problem+json` del error también llega en bytes: se decodifica.
+  static Object? _comoJson(Object? datos) {
+    if (datos is! List<int>) {
+      return datos;
+    }
+    try {
+      return jsonDecode(utf8.decode(datos));
+    } on FormatException {
+      return null;
+    }
   }
 
   final TipoError tipo;

@@ -48,6 +48,16 @@ class AdaptadorFalso implements HttpClientAdapter {
     if (r.sinRed) {
       throw DioException.connectionError(requestOptions: options, reason: 'sin red (prueba)');
     }
+    if (r.cuerpo case final Uint8List bytes) {
+      // Una imagen (GET /admin/analitica/graficas/{codigo}, v1.11).
+      return ResponseBody.fromBytes(
+        bytes,
+        r.status,
+        headers: {
+          Headers.contentTypeHeader: ['image/png'],
+        },
+      );
+    }
     final tipo = r.status >= 400 ? 'application/problem+json' : 'application/json';
     return ResponseBody.fromString(
       r.cuerpo == null ? '' : jsonEncode(r.cuerpo),

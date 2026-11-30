@@ -222,7 +222,7 @@
   "@tituloAdmin": {
     "description": "Título de pantalla"
   },
-  "tituloIndicadores": "Dashboard de indicadores",
+  "tituloIndicadores": "Indicadores",
   "@tituloIndicadores": {
     "description": "Título de pantalla"
   },
@@ -4363,92 +4363,25 @@
       }
     }
   },
-  "indicadoresSinDatos": "Sin datos suficientes todavía.",
-  "@indicadoresSinDatos": {
-    "description": "Paso 17 · Admin"
-  },
   "indicadoresNoDisponible": "La analítica no está disponible ahora (el HomeLab o MongoDB no responden). Intenta más tarde.",
   "@indicadoresNoDisponible": {
     "description": "Paso 17 · Admin"
   },
-  "indicadoresAntes": "Antes",
-  "@indicadoresAntes": {
-    "description": "Paso 17 · Admin"
+  "indicadoresMatplotlibError": "No se pudo traer la gráfica de Matplotlib.",
+  "@indicadoresMatplotlibError": {
+    "description": "Gráficas de Matplotlib (v1.11)"
   },
-  "indicadoresDespues": "Después",
-  "@indicadoresDespues": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresConCapsula": "Con cápsula",
-  "@indicadoresConCapsula": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresSinCapsula": "Sin cápsula",
-  "@indicadoresSinCapsula": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresDiario": "Diario",
-  "@indicadoresDiario": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresSemanal": "Promedio de 7 días",
-  "@indicadoresSemanal": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresAnimo": "Ánimo",
-  "@indicadoresAnimo": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresEnergia": "Energía",
-  "@indicadoresEnergia": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresZonaBajo": "Baja",
-  "@indicadoresZonaBajo": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresZonaOptimo": "En el óptimo",
-  "@indicadoresZonaOptimo": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresZonaAlto": "Alta",
-  "@indicadoresZonaAlto": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresZonaExcesivo": "Excesiva",
-  "@indicadoresZonaExcesivo": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresZonaSinReferencia": "Sin referencia",
-  "@indicadoresZonaSinReferencia": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresAsociacion": "Asociación, no causa.",
-  "@indicadoresAsociacion": {
-    "description": "Paso 17 · Admin"
-  },
-  "indicadoresPeriodo": "{desde} al {hasta}",
-  "@indicadoresPeriodo": {
-    "description": "Paso 17 · Admin",
-    "placeholders": {
-      "desde": {
-        "type": "String"
-      },
-      "hasta": {
-        "type": "String"
-      }
-    }
-  },
-  "indicadoresDescripcion": "{titulo}: {resumen}",
-  "@indicadoresDescripcion": {
-    "description": "Paso 17 · Admin",
+  "indicadoresMatplotlibDescripcion": "{titulo}: gráfica de Matplotlib dibujada en el servidor. Tócala para ampliarla.",
+  "@indicadoresMatplotlibDescripcion": {
+    "description": "Gráficas de Matplotlib (v1.11)",
     "placeholders": {
       "titulo": {
         "type": "String"
-      },
-      "resumen": {
-        "type": "String"
       }
     }
+  },
+  "indicadoresAmpliar": "Toca para ampliar",
+  "@indicadoresAmpliar": {
+    "description": "Gráficas de Matplotlib (v1.11)"
   }
 }

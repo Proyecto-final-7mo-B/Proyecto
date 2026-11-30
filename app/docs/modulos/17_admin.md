@@ -1,9 +1,9 @@
 # Paso 17 · Panel de administración e indicadores
 
-**Estado:** terminado · **Fecha:** 30-nov-2026 · **Contrato:** v1.10 (§6.10) · **IA:** asistido (Claude), revisado por Samuel Rizo
+**Estado:** terminado · **Fecha:** 30-nov-2026 · **Contrato:** v1.11 (§6.10) · **IA:** asistido (Claude), revisado por Samuel Rizo
 
-Las pantallas de los bosquejos 09 (`/admin`, **Panel de administración**) y 10 (`/admin/indicadores`, **Dashboard de
-indicadores**). Solo en escritorio y web, y solo con rol admin: la guarda del router lo revisa y la API lo vuelve a
+Las pantallas de los bosquejos 09 (`/admin`, **Panel de administración**) y 10 (`/admin/indicadores`,
+**Indicadores**; el bosquejo lo llama "Dashboard de indicadores"). Solo en escritorio y web, y solo con rol admin: la guarda del router lo revisa y la API lo vuelve a
 verificar (403 `rol-insuficiente`; en la base, KZ010). Antes eran provisionales; con este paso **ya no queda ninguna
 pantalla provisional**. Va encima del Paso 16.
 
@@ -35,26 +35,52 @@ pantalla provisional**. Va encima del Paso 16.
 ## Indicadores (bosquejo 10)
 
 `GET /admin/analitica` (v1.8): lo que el ETL del HomeLab dejó en MongoDB. Arriba: "Datos sintéticos", cuándo se
-calculó, la próxima corrida y la versión y duración del ETL. Luego una tarjeta por indicador, con su pregunta, la
-gráfica, el periodo y, si hace falta, la **nota** que explica por qué falta un grupo (todo grupo con menos de 5
-usuarios se omite: k ≥ 5).
+calculó, la próxima corrida y la versión y duración del ETL. Luego una tarjeta por indicador con **la gráfica de
+Matplotlib que dibuja el servidor** (desde el 30-nov, contrato v1.11; ver abajo): la misma del reporte técnico, con su
+título, pregunta, ejes, fuente, periodo, la **nota** que explica por qué falta un grupo (todo grupo con menos de 5
+usuarios se omite: k ≥ 5) y "DATOS SINTÉTICOS". Dos por fila (una en una ventana angosta); tocar una la abre en
+grande con zoom.
 
-| Indicador | Gráfica | Cómo se dibuja |
-|---|---|---|
-| I1 Cumplimiento diario | `lineas` | El valor diario (claro) y el promedio de 7 días (marino), 90 días |
-| I2 Rachas por categoría | `boxplot` | Una caja por categoría (q1–q3, la mediana marcada, bigotes de mínimo a máximo). Widget propio (`CustomPainter`) |
-| I3 Usuarios activos por región | `barras` | Promedio diario de 7 días |
-| I4 Efecto de la Escalera | `barras_agrupadas` | Antes y después de aceptar un micro-paso, por tipo y motivo |
-| I5 Hábitos, ánimo y energía | `mapa_calor` | `MapaCalor` del Paso 2, con la leyenda "Asociación, no causa" |
-| I6 Retención con cápsula | `barras_agrupadas` | Sin y con cápsula a 30, 60 y 90 días |
-| I7 Metas y evidencia | `barras_apiladas` | Por subcategoría, cuántas metas son bajas, óptimas, altas, excesivas o sin referencia |
-| I8 Retención y logros | `barras` | Con y sin logros en las primeras 2 semanas |
+| Indicador | Gráfica de Matplotlib |
+|---|---|
+| I1 Cumplimiento diario | Líneas: el valor diario y el promedio de 7 días, 90 días |
+| I2 Rachas por categoría | Boxplot: una caja por categoría |
+| I3 Usuarios activos por región | Barras: el **promedio diario de 7 días** (por eso lleva decimales: 351.4) contra los registrados |
+| I4 Efecto de la Escalera | Barras agrupadas: antes y después de aceptar un micro-paso, por tipo y motivo |
+| I5 Hábitos, ánimo y energía | Mapa de calor (asociación, no causa) |
+| I6 Retención con cápsula | Barras agrupadas: con y sin cápsula a 30, 60 y 90 días |
+| I7 Metas y evidencia | Barras apiladas: cuántas metas de cada subcategoría son bajas, óptimas, altas, excesivas o sin referencia |
+| I8 Retención y logros | Barras: con y sin logros en las primeras 2 semanas |
 
-- Cada gráfica tiene su descripción para lectores de pantalla (por ejemplo, "Usuarios activos por región: MX
-  Centro-Sur: 351.4, …").
-- Colores: marino y azul claro, como los bosquejos; en I7, el verde del óptimo y los ámbar y naranja de las rachas.
-  El rojo se queda para los errores (documento 04).
-- Sin analítica (503), la pantalla lo explica y deja reintentar.
+- Cada gráfica tiene su descripción para lectores de pantalla ("Retención y logros: gráfica de Matplotlib dibujada en
+  el servidor. Tócala para ampliarla.").
+- Sin analítica (503), la pantalla lo explica y deja reintentar; si una PNG no llega, solo su tarjeta lo dice.
+
+## Gráficas de Matplotlib en la app (30-nov, contrato v1.11)
+
+El ETL ya dibujaba los 8 indicadores con **Matplotlib** (`backend/src/kaizen/reportes/graficas.py`, lineamiento de
+Programación Python: "al menos tres gráficas con Matplotlib construidas con datos extraídos del propio sistema"), pero
+esas PNG solo quedaban en el HomeLab, para el reporte técnico. Ahora son las gráficas de la app:
+
+- **La API** (`GET /admin/analitica/graficas/{I1…I8}`, nuevo) dibuja la PNG con **las mismas clases del ETL** y los
+  datos del mismo panel que ya lee de MongoDB. No hizo falta tocar el HomeLab: Matplotlib ya estaba en las
+  dependencias de la API. Se dibuja una vez por corrida del ETL y se guarda en memoria.
+  - `graficas.py`: la figura se arma una vez (`figura`) y se guarda como archivo (`generar`, el ETL) o como PNG en
+    memoria (`png`, la API). El pie acepta fechas en texto (las del panel ya vienen como `"2026-11-27"`).
+- **En la app:** `AdminRepository.grafica(codigo)` (los bytes con `ClienteApi.getBytes`; un error en `problem+json`
+  que llega en bytes se lee igual) e `IndicadoresViewModel.imagen(codigo)` (cada PNG se pide una vez; si falla se
+  vuelve a pedir; al recargar se olvidan).
+- **Antes** (primera versión del 30-nov) la app también dibujaba los indicadores con `fl_chart` y había un selector
+  entre las dos vistas. Jael decidió dejar **solo las del servidor**: se quitaron el selector y
+  `graficas_indicadores.dart`.
+- **Modo *fake*:** las PNG de `assets/graficas_demo/` son **las del Matplotlib del backend** dibujadas con los mismos
+  datos de `analitica_demo.dart` (452 KB en total). Si cambian esos datos, se regeneran:
+  `dart run tool/exportar_analitica_demo.dart > demo.json` y, en el backend,
+  `kaizen.reportes.graficas.png(indicador)` por cada indicador del JSON.
+- **Pruebas:** backend +19 (la API devuelve una PNG de verdad para cada tipo de gráfica, 403, 401, 404, 422 y 503;
+  el servicio dibuja una vez por corrida); app: el repositorio API (bytes y errores en bytes), el *fake*, el
+  ViewModel, 4 de widget (los 8 indicadores con su PNG, ampliar, sin analítica, una PNG que no llega) y la golden
+  `admin_indicadores_escritorio`.
 
 ## Cambios respecto a los bosquejos
 
@@ -66,6 +92,7 @@ usuarios se omite: k ≥ 5).
 | 10: I1 "Cumplimiento semanal" | Diario y promedio de 7 días | Es lo que calcula el ETL |
 | 10: I5 por días de la semana | Por categoría: ánimo y energía | Es lo que calcula el Laboratorio (asociaciones por categoría) |
 | 10: seis indicadores | Ocho (I7 e I8) | Se agregaron con el respaldo científico y los logros (contrato v1.7) |
+| 10: "Dashboard de indicadores" | "Indicadores" | Decisión de Jael (30-nov), con las gráficas de Matplotlib del servidor |
 | — | En web, con Admin, "Nuevo hábito" va solo con su ícono | Con 9 secciones no cabían a 1440 px y la pestaña Admin quedaba tapada |
 
 ## Datos
@@ -101,7 +128,6 @@ usuarios se omite: k ≥ 5).
 | `ui/admin/widgets/pantalla_panel_admin.dart` | El panel (bosquejo 09) |
 | `ui/admin/widgets/dialogos_admin.dart` | Suspender (motivo) y crear o editar una categoría con sus subcategorías |
 | `ui/admin/widgets/pantalla_indicadores.dart` | Los indicadores (bosquejo 10) |
-| `ui/admin/widgets/graficas_indicadores.dart` | Las seis gráficas (líneas, boxplot, barras, agrupadas, mapa de calor, apiladas) |
 | `domain/models/analitica.dart`, `domain/models/admin.dart` (+ `.g.dart`) | Analítica, clúster y los nulos de las métricas |
 | `data/repositories/admin/*.dart`, `data/fake/analitica_demo.dart`, `data/fake/datos_demo.dart` | Repositorio y *fake* |
 | `routing/router.dart`, `ui/provisional/pantallas_provisionales.dart` | Las rutas reales; se borra la pantalla provisional (queda "No encontramos esa página") |

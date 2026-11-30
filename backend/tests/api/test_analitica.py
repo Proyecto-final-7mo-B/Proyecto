@@ -106,6 +106,176 @@ def test_analitica_503(
     assert r.json()["type"].endswith("/analitica-no-disponible")
 
 
+# ---------------------------------------------------------------- /admin/analitica/graficas (v1.11)
+
+GRAFICA = "/api/v1/admin/analitica/graficas"
+
+
+def panel_con_los_ocho() -> dict[str, object]:
+    """Un indicador de cada tipo, con las formas que deja el ETL (contrato §6.10)."""
+    base = panel_del_etl()
+    periodo = {
+        "desde": datetime(2026, 8, 30, tzinfo=UTC),
+        "hasta": datetime(2026, 11, 27, tzinfo=UTC),
+    }
+
+    def ind(
+        codigo: str, grafica: str, series: list[dict[str, object]], **extra: object
+    ) -> dict[str, object]:
+        return {
+            "codigo": codigo,
+            "titulo": f"Indicador {codigo}",
+            "pregunta": "¿Prueba?",
+            "grafica": grafica,
+            "origen": "pruebas",
+            "datos_sinteticos": True,
+            "periodo": periodo,
+            "ejes": {"x": "x", "y": "y"},
+            "series": series,
+            "nota": None,
+            "generado_en": GENERADO,
+        } | extra
+
+    base["indicadores"] = [
+        ind(
+            "I1",
+            "lineas",
+            [
+                {
+                    "etiqueta": f"2026-11-{d:02d}",
+                    "valor": 50.0 + d,
+                    "semanal": 52.0 + d / 2,
+                    "n": 500,
+                }
+                for d in range(1, 28)
+            ],
+        ),
+        ind(
+            "I2",
+            "boxplot",
+            [
+                {
+                    "etiqueta": "Salud",
+                    "min": 0,
+                    "q1": 3,
+                    "mediana": 8,
+                    "q3": 17,
+                    "max": 71,
+                    "promedio": 11.4,
+                    "n": 688,
+                }
+            ],
+        ),
+        ind("I3", "barras", [{"etiqueta": "MX-NORTE", "valor": 265.6, "registrados": 322}]),
+        ind(
+            "I4",
+            "barras_agrupadas",
+            [
+                {
+                    "etiqueta": "Subir · constancia alta",
+                    "tipo": "subir",
+                    "motivo": "cumplimiento_alto",
+                    "antes": 61.2,
+                    "despues": 70.4,
+                    "n": 214,
+                }
+            ],
+        ),
+        ind(
+            "I5",
+            "mapa_calor",
+            [
+                {"etiqueta": "Ejercicio", "variable": "animo", "valor": 0.31, "n": 412},
+                {"etiqueta": "Ejercicio", "variable": "energia", "valor": 0.48, "n": 412},
+            ],
+        ),
+        ind(
+            "I6",
+            "barras_agrupadas",
+            [
+                {
+                    "etiqueta": "30 días",
+                    "con_capsula": 86.5,
+                    "sin_capsula": 87.9,
+                    "n_con_capsula": 203,
+                    "n_sin_capsula": 1544,
+                }
+            ],
+        ),
+        ind(
+            "I7",
+            "barras_apiladas",
+            [
+                {
+                    "etiqueta": "Sueño",
+                    "categoria": "Salud",
+                    "n": 189,
+                    "bajo": 31,
+                    "optimo": 140,
+                    "alto": 18,
+                    "excesivo": 0,
+                    "sin_referencia": 0,
+                }
+            ],
+        ),
+        ind("I8", "barras", [], nota="Todavía no hay usuarios con 30 días"),
+    ]
+    return base
+
+
+@pytest.mark.parametrize("codigo", [f"I{n}" for n in range(1, 9)])
+def test_grafica_de_matplotlib_como_png(
+    cliente: TestClient,
+    cabeceras_admin: dict[str, str],
+    fuente_analitica: FuenteAnaliticaFalsa,
+    codigo: str,
+) -> None:
+    fuente_analitica.panel_admin = panel_con_los_ocho()
+    r = cliente.get(f"{GRAFICA}/{codigo}", headers=cabeceras_admin)
+    assert r.status_code == 200, r.text
+    assert r.headers["content-type"] == "image/png"
+    assert r.headers["cache-control"] == "private, max-age=60"
+    assert r.content.startswith(b"\x89PNG\r\n\x1a\n")
+    assert len(r.content) > 5_000  # una gráfica de verdad, no una imagen vacía
+
+
+def test_grafica_usuario_normal_403_y_sin_token_401(
+    cliente: TestClient, cabeceras: dict[str, str], fuente_analitica: FuenteAnaliticaFalsa
+) -> None:
+    fuente_analitica.panel_admin = panel_con_los_ocho()
+    r = cliente.get(f"{GRAFICA}/I1", headers=cabeceras)
+    assert r.status_code == 403
+    assert r.json()["type"].endswith("/rol-insuficiente")
+    assert cliente.get(f"{GRAFICA}/I1").status_code == 401
+
+
+@pytest.mark.parametrize("codigo", ["I0", "I10", "i1", "X1", "I1.png", "..%2F..%2Fetc"])
+def test_grafica_codigo_invalido_422_o_404(
+    cliente: TestClient,
+    cabeceras_admin: dict[str, str],
+    fuente_analitica: FuenteAnaliticaFalsa,
+    codigo: str,
+) -> None:
+    fuente_analitica.panel_admin = panel_con_los_ocho()
+    r = cliente.get(f"{GRAFICA}/{codigo}", headers=cabeceras_admin)
+    assert r.status_code in (404, 422)
+
+
+def test_grafica_de_un_indicador_que_el_etl_no_dejo_404(
+    cliente: TestClient, cabeceras_admin: dict[str, str], fuente_analitica: FuenteAnaliticaFalsa
+) -> None:
+    fuente_analitica.panel_admin = panel_del_etl()  # solo trae I1
+    r = cliente.get(f"{GRAFICA}/I7", headers=cabeceras_admin)
+    assert r.status_code == 404
+    assert r.json()["type"].endswith("/no-encontrado")
+
+
+def test_grafica_sin_analitica_503(cliente: TestClient, cabeceras_admin: dict[str, str]) -> None:
+    r = cliente.get(f"{GRAFICA}/I1", headers=cabeceras_admin)
+    assert r.status_code == 503
+    assert r.json()["type"].endswith("/analitica-no-disponible")
+
+
 # ---------------------------------------------------------------- /laboratorio/perspectivas
 
 

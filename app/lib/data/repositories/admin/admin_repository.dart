@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../domain/models/admin.dart';
 import '../../../domain/models/analitica.dart';
 import '../../../domain/models/categoria.dart';
@@ -33,4 +35,8 @@ abstract interface class AdminRepository {
   /// `GET /admin/cluster` (v1.10): el estado de Patroni, sin IPs. 503 `servicio-no-disponible` mientras no se pueda
   /// consultar: el panel oculta la tarjeta.
   Future<Result<EstadoCluster>> cluster();
+
+  /// `GET /admin/analitica/graficas/{codigo}` (v1.11): la gráfica de Matplotlib del indicador (I1–I8) como PNG, dibujada
+  /// en el servidor con las mismas clases del ETL. 404 si no hay ese indicador; 503 sin analítica.
+  Future<Result<Uint8List>> grafica(String codigo);
 }

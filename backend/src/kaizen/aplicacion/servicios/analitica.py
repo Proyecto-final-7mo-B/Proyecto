@@ -1,10 +1,12 @@
 """Casos de uso que leen la analítica del HomeLab (contrato v1.8).
 
 - GET /admin/analitica: el documento `panel_admin` tal cual, con las fechas en texto.
+- GET /admin/analitica/graficas/{codigo}: la gráfica de Matplotlib de un indicador (PNG, v1.11).
 - GET /laboratorio/perspectivas: las perspectivas del usuario más sus hábitos y los textos.
 
-La API no calcula nada de analítica: eso lo hace el ETL cada 3 horas. Aquí solo se lee,
-se da formato y se completa con PostgreSQL (con la RLS del usuario).
+La API no calcula nada de analítica: eso lo hace el ETL cada 3 horas. Aquí solo se lee, se da
+formato y se completa con PostgreSQL (con la RLS del usuario). Las gráficas se dibujan con las
+mismas clases de Matplotlib del ETL (`kaizen.reportes.graficas`) y los datos del panel.
 """
 
 from collections.abc import Callable
@@ -19,7 +21,7 @@ from kaizen.aplicacion.puertos import (
     Seudonimizador,
     UsuarioActual,
 )
-from kaizen.dominio.excepciones import AnaliticaNoDisponible, RolInsuficiente
+from kaizen.dominio.excepciones import AnaliticaNoDisponible, NoEncontrado, RolInsuficiente
 from kaizen.dominio.reglas import laboratorio
 
 
@@ -77,6 +79,7 @@ class ServicioAnalitica:
         seudonimos: Seudonimizador,
         reloj: Callable[[], datetime] = lambda: datetime.now(UTC),
         cache_segundos: int = 60,
+        graficador: Callable[[Objeto], bytes] | None = None,
     ) -> None:
         self._fuente = fuente
         self._repo = repo
@@ -84,6 +87,9 @@ class ServicioAnalitica:
         self._reloj = reloj
         self._cache = timedelta(seconds=cache_segundos)
         self._panel: tuple[datetime, Objeto] | None = None
+        self._graficador = graficador
+        # PNG por (código, generado_en): se dibuja una vez por corrida del ETL.
+        self._graficas: dict[tuple[str, str], bytes] = {}
 
     def panel(self, usuario: UsuarioActual) -> Objeto:
         """Todo el panel de administración. Se guarda en memoria hasta 60 s."""
@@ -98,6 +104,35 @@ class ServicioAnalitica:
         respuesta = formato_panel(doc)
         self._panel = (ahora, respuesta)
         return respuesta
+
+    def grafica(self, usuario: UsuarioActual, codigo: str) -> bytes:
+        """La gráfica de Matplotlib del indicador `codigo` (I1-I8) como PNG.
+
+        Sale del mismo panel que GET /admin/analitica (rol admin, caché de 60 s, 503 si no hay ETL).
+        La PNG se guarda mientras el ETL no deje un panel nuevo.
+        """
+        panel = self.panel(usuario)
+        indicador = next(
+            (
+                i
+                for i in panel.get("indicadores") or []
+                if isinstance(i, dict) and i.get("codigo") == codigo
+            ),
+            None,
+        )
+        if indicador is None:
+            raise NoEncontrado(f"No hay indicador {codigo}")
+        clave = (codigo, str(panel.get("generado_en")))
+        if clave not in self._graficas:
+            dibujar = self._graficador or _graficar
+            try:
+                imagen = dibujar(indicador)
+            except KeyError as e:  # una `grafica` que no conocemos
+                raise NoEncontrado(f"No hay gráfica para {codigo}") from e
+            # Solo las de la corrida actual: al llegar un panel nuevo, las anteriores sobran.
+            self._graficas = {k: v for k, v in self._graficas.items() if k[1] == clave[1]}
+            self._graficas[clave] = imagen
+        return self._graficas[clave]
 
     def perspectivas(self, usuario: UsuarioActual, zona: str, semana: str | None) -> Objeto:
         """Perspectivas de una semana ISO; sin semana, la última completa en la zona del usuario."""
@@ -120,3 +155,10 @@ class ServicioAnalitica:
             "generado_en": instante(doc.get("generado_en")),
             "perspectivas": _texto_fechas(laboratorio.completar_todas(crudas, habitos)),
         }
+
+
+def _graficar(indicador: Objeto) -> bytes:
+    """Matplotlib se importa hasta que se pide la primera gráfica (la API arranca más rápido)."""
+    from kaizen.reportes.graficas import png
+
+    return png(indicador)

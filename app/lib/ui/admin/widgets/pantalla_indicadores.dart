@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,19 +9,21 @@ import '../../../domain/models/analitica.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../routing/rutas.dart';
 import '../../../utils/fechas.dart';
+import '../../../utils/result.dart';
 import '../../core/mensajes.dart';
 import '../../core/tema/colores.dart';
 import '../../core/tema/medidas.dart';
-import '../../core/widgets/aviso_kaizen.dart';
 import '../../core/widgets/boton_volver.dart';
 import '../../core/widgets/estados.dart';
+import '../../core/widgets/mensaje_error.dart';
 import '../../core/widgets/tarjeta_kaizen.dart';
 import '../view_models/indicadores_viewmodel.dart';
-import 'graficas_indicadores.dart';
 import 'pantalla_panel_admin.dart';
 
-/// `/admin/indicadores` (Paso 17, bosquejo 10; solo escritorio y web): los indicadores I1–I8 del ETL, cada uno con
-/// su pregunta, su gráfica, el periodo y, si hace falta, la nota de por qué falta un grupo (k ≥ 5).
+/// `/admin/indicadores` (Paso 17, bosquejo 10; solo escritorio y web): los indicadores I1–I8 del ETL con **las
+/// gráficas de Matplotlib** que dibuja el servidor (`GET /admin/analitica/graficas/{I…}`, v1.11), las mismas del
+/// reporte técnico. Cada PNG ya trae su título, pregunta, ejes, fuente, periodo, la nota de k ≥ 5 y "datos
+/// sintéticos"; tocarla la abre en grande con zoom.
 class PantallaIndicadores extends StatefulWidget {
   const PantallaIndicadores({super.key});
 
@@ -51,7 +55,8 @@ class _PantallaIndicadoresState extends State<PantallaIndicadores> {
     final t = AppLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, limites) {
-        final columnas = limites.maxWidth >= 1150 ? 3 : (limites.maxWidth >= 760 ? 2 : 1);
+        // Las PNG traen texto chico: a lo más dos por fila.
+        final columnas = limites.maxWidth >= 900 ? 2 : 1;
         return ListenableBuilder(
           listenable: Listenable.merge([_vm, _vm.cargar]),
           builder: (context, _) {
@@ -103,7 +108,7 @@ class _PantallaIndicadoresState extends State<PantallaIndicadores> {
                             for (final i in _vm.indicadores)
                               SizedBox(
                                 width: ancho,
-                                child: _TarjetaIndicador(indicador: i),
+                                child: _TarjetaIndicador(indicador: i, imagen: _vm.imagen(i.codigo)),
                               ),
                           ],
                         );
@@ -153,38 +158,89 @@ class _Meta extends StatelessWidget {
   }
 }
 
+/// La PNG de Matplotlib del servidor (ya trae título, pregunta, ejes, fuente, periodo y "datos sintéticos").
+/// Tocarla la abre en grande, con zoom.
 class _TarjetaIndicador extends StatelessWidget {
-  const _TarjetaIndicador({required this.indicador});
+  const _TarjetaIndicador({required this.indicador, required this.imagen});
 
   final IndicadorAnalitica indicador;
+  final Future<Result<Uint8List>> imagen;
+
+  void _ampliar(BuildContext context, Uint8List png) {
+    final t = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        key: ValueKey('ampliada-${indicador.codigo}'),
+        insetPadding: const EdgeInsets.all(KaizenMedidas.e24),
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              maxScale: 5,
+              child: Image.memory(png, fit: BoxFit.contain, semanticLabel: '${indicador.codigo} · ${indicador.titulo}'),
+            ),
+            Positioned(
+              top: KaizenMedidas.e8,
+              right: KaizenMedidas.e8,
+              child: IconButton.filledTonal(
+                tooltip: t.cerrar,
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final texto = Theme.of(context).textTheme;
-    final secundario = texto.bodySmall?.copyWith(color: KaizenColores.textoSecundario);
-    final (desde, hasta) = (indicador.desde, indicador.hasta);
     return TarjetaKaizen(
       key: ValueKey('indicador-${indicador.codigo}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('${indicador.codigo} · ${indicador.titulo}', style: texto.titleMedium),
-          if (indicador.pregunta case final p?) ...[const SizedBox(height: 2), Text(p, style: secundario)],
           const SizedBox(height: KaizenMedidas.e12),
-          GraficaIndicador(indicador: indicador),
-          if (indicador.codigo == 'I5') ...[
-            const SizedBox(height: KaizenMedidas.e8),
-            Text(t.indicadoresAsociacion, style: secundario?.copyWith(fontStyle: FontStyle.italic)),
-          ],
-          if (indicador.nota case final n?) ...[const SizedBox(height: KaizenMedidas.e8), AvisoKaizen(texto: n)],
-          if (desde != null && hasta != null) ...[
-            const SizedBox(height: KaizenMedidas.e8),
-            Text(
-              desde == hasta ? Fechas.corta(hasta) : t.indicadoresPeriodo(Fechas.corta(desde), Fechas.corta(hasta)),
-              style: secundario,
-            ),
-          ],
+          FutureBuilder<Result<Uint8List>>(
+            future: imagen,
+            builder: (context, foto) => switch (foto.data) {
+              Exito(valor: final png) => Semantics(
+                button: true,
+                label: t.indicadoresMatplotlibDescripcion(indicador.titulo),
+                child: InkWell(
+                  onTap: () => _ampliar(context, png),
+                  borderRadius: BorderRadius.circular(KaizenMedidas.radioCelda),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ExcludeSemantics(child: Image.memory(png, fit: BoxFit.contain, gaplessPlayback: true)),
+                      const SizedBox(height: KaizenMedidas.e4),
+                      ExcludeSemantics(
+                        child: Text(
+                          t.indicadoresAmpliar,
+                          textAlign: TextAlign.end,
+                          style: texto.labelSmall?.copyWith(color: KaizenColores.textoSecundario),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Fallo(:final error) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: KaizenMedidas.e16),
+                child: MensajeError(
+                  error.tipo == TipoError.analiticaNoDisponible
+                      ? t.indicadoresNoDisponible
+                      : t.indicadoresMatplotlibError,
+                ),
+              ),
+              null => const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
+            },
+          ),
         ],
       ),
     );
