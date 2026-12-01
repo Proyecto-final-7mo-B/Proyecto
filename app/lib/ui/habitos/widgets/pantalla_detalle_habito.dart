@@ -55,7 +55,7 @@ class _PantallaDetalleHabitoState extends State<PantallaDetalleHabito> with Reca
       habitoId: widget.habitoId,
       reloj: context.read<Reloj>(),
     );
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

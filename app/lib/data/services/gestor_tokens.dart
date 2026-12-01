@@ -62,8 +62,12 @@ class GestorTokens {
     await _almacen.escribir(claveUsuario, jsonEncode(nuevo.toJson()));
   }
 
+  /// Se llama al cerrar la sesión: el cliente de la API olvida las respuestas que tenía en memoria.
+  void Function()? alBorrar;
+
   Future<void> borrar() async {
     _acceso = null;
+    alBorrar?.call();
     await _almacen.borrar(claveRenovacion);
     await _almacen.borrar(claveUsuario);
   }

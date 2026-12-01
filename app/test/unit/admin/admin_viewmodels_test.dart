@@ -194,9 +194,11 @@ void main() {
       expect((await repo.grafica('I1')).errorONulo!.tipo, TipoError.rolInsuficiente);
     });
 
-    test('cada PNG se pide una vez; si falla, se vuelve a pedir; recargar la olvida', () async {
+    test('cada PNG se pide una vez; si falla, se vuelve a pedir; otra corrida del ETL la olvida', () async {
       var pedidas = 0;
       var falla = true;
+      var ahora = _ahora;
+      datos = DatosDemo(reloj: () => ahora)..usuarioActual = 'u-admin';
       final repo = AdminRepositoryFake(
         datos,
         cargarRecurso: (ruta) async {
@@ -214,6 +216,10 @@ void main() {
       expect((await vm.imagen('I1')).esExito, isTrue, reason: 'tras un error se vuelve a pedir');
       await vm.imagen('I1');
       expect(pedidas, 2, reason: 'la que sí llegó se guarda');
+      await vm.cargar.ejecutar();
+      await vm.imagen('I1');
+      expect(pedidas, 2, reason: 'recargar la misma corrida del ETL no vuelve a pedir las PNG');
+      ahora = ahora.add(const Duration(hours: 3));
       await vm.cargar.ejecutar();
       await vm.imagen('I1');
       expect(pedidas, 3, reason: 'otra corrida del ETL: se vuelve a pedir');

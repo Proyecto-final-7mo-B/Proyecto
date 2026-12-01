@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/services/api/errores_api.dart';
+import 'copia_previa.dart';
 import 'result.dart';
 
 /// Una acción de la interfaz (entrar, guardar, marcar un hábito) con su estado: ejecutando, completado o con error.
@@ -10,6 +11,20 @@ import 'result.dart';
 abstract class Command<T> extends ChangeNotifier {
   bool _ejecutando = false;
   Result<T>? _resultado;
+  bool _desechado = false;
+
+  /// La pantalla se cerró mientras se ejecutaba (por ejemplo, al cambiar rápido de pestaña): ya no se avisa a nadie.
+  @override
+  void dispose() {
+    _desechado = true;
+    super.dispose();
+  }
+
+  void _avisar() {
+    if (!_desechado) {
+      notifyListeners();
+    }
+  }
 
   bool get ejecutando => _ejecutando;
   Result<T>? get resultado => _resultado;
@@ -23,21 +38,21 @@ abstract class Command<T> extends ChangeNotifier {
       return;
     }
     _resultado = null;
-    notifyListeners();
+    _avisar();
   }
 
   Future<void> _ejecutar(Future<Result<T>> Function() accion) async {
-    if (_ejecutando) {
+    if (_ejecutando || _desechado) {
       return;
     }
     _ejecutando = true;
     _resultado = null;
-    notifyListeners();
+    _avisar();
     try {
       _resultado = await accion();
     } finally {
       _ejecutando = false;
-      notifyListeners();
+      _avisar();
     }
   }
 }
@@ -49,6 +64,38 @@ class Command0<T> extends Command<T> {
   final Future<Result<T>> Function() _accion;
 
   Future<void> ejecutar() => _ejecutar(_accion);
+
+  /// Carga instantánea ([desdeLaCopia]): primero corre la acción **sin red**, con lo guardado, para que la pantalla
+  /// se vea al momento; luego la corre normal contra el servidor y la pantalla se actualiza sola.
+  ///
+  /// El resultado del primer paso no se guarda: si no había copia, la pantalla sigue "cargando" y solo cuenta el del
+  /// servidor (un error ahí se muestra como siempre). Un error de programación en el primer paso se reporta, pero
+  /// no impide el segundo.
+  Future<void> ejecutarConCopia() async {
+    if (_ejecutando || _desechado) {
+      return;
+    }
+    _ejecutando = true;
+    _resultado = null;
+    _avisar();
+    try {
+      await desdeLaCopia(_accion);
+    } on Object catch (e, pila) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: e,
+          stack: pila,
+          library: 'kaizen',
+          context: ErrorDescription('al mostrar la copia'),
+        ),
+      );
+    } finally {
+      _ejecutando = false;
+    }
+    if (!_desechado) {
+      await ejecutar();
+    }
+  }
 }
 
 /// Comando con un argumento.

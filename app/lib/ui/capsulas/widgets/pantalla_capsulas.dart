@@ -56,7 +56,7 @@ class _PantallaCapsulasState extends State<PantallaCapsulas> {
       habitoFijo: widget.habitoId,
       objetivoInicial: widget.objetivo,
     );
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override
@@ -154,9 +154,9 @@ class _PantallaCapsulasState extends State<PantallaCapsulas> {
                     respaldo: Rutas.habito(fijo),
                   );
             final List<Widget> cuerpo;
-            if (_vm.cargar.error case final error?) {
+            if (_vm.cargar.error case final error? when !_vm.cargado) {
               cuerpo = [EstadoError(mensaje: mensajeDeError(error, t), onReintentar: _vm.cargar.ejecutar)];
-            } else if (_vm.cargar.resultado == null) {
+            } else if (!_vm.cargado) {
               cuerpo = [const EstadoCargando()];
             } else {
               final formulario = FormularioCapsula(

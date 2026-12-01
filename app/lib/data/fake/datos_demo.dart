@@ -14,6 +14,7 @@ import '../../domain/models/problema.dart';
 import '../../domain/models/recomendacion.dart';
 import '../../domain/models/registro.dart';
 import '../../domain/models/usuario.dart';
+import '../../utils/copia_previa.dart';
 import '../../utils/evidencia.dart';
 import '../../utils/fechas.dart';
 import '../../utils/paises_estados.dart';
@@ -109,7 +110,13 @@ class DatosDemo {
 
   /// Ejecuta una operación con la latencia y el error simulados. Las reglas lanzan [ErrorApp] y aquí se vuelven
   /// un `Fallo`, igual que hace el cliente de la API.
+  ///
+  /// En la carga instantánea ([enCopiaPrevia]) este "servidor" no se alcanza: responde `sinConexion` al momento y
+  /// sin gastar el error preparado con [fallarSiguiente], igual que la red real en ese paso.
   Future<Result<T>> ejecutar<T>(T Function() operacion) async {
+    if (enCopiaPrevia) {
+      return const Result.fallo(ErrorApp(TipoError.sinConexion));
+    }
     if (latencia > Duration.zero) {
       await Future<void>.delayed(latencia);
     }

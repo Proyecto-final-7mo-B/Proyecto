@@ -47,7 +47,7 @@ class _PantallaRecomendadosState extends State<PantallaRecomendados> {
   void initState() {
     super.initState();
     _vm = RecomendadosViewModel(habitos: context.read<HabitosRepository>());
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

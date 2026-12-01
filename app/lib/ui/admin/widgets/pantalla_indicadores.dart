@@ -38,7 +38,7 @@ class _PantallaIndicadoresState extends State<PantallaIndicadores> {
   void initState() {
     super.initState();
     _vm = IndicadoresViewModel(admin: context.read<AdminRepository>());
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

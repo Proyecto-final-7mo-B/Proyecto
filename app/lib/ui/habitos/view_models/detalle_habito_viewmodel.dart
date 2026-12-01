@@ -7,6 +7,7 @@ import '../../../domain/models/categoria.dart';
 import '../../../domain/models/evidencia.dart';
 import '../../../domain/models/habito.dart';
 import '../../../domain/models/registro.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/fechas.dart';
 import '../../../utils/reloj.dart';
@@ -18,7 +19,7 @@ import 'estadisticas_habito.dart';
 ///
 /// Trae el último año de check-ins de una vez (`GET /habitos/{id}/registros`, máximo 366 días), así cambiar de mes
 /// no vuelve a llamar a la API. La Escalera es opcional: si falla, no se muestra su tarjeta.
-class DetalleHabitoViewModel extends ChangeNotifier {
+class DetalleHabitoViewModel extends ChangeNotifier with AvisosSeguros {
   DetalleHabitoViewModel({required HabitosRepository habitos, required this.habitoId, Reloj reloj = relojDelSistema})
     : _repoHabitos = habitos,
       _relojDetalle = reloj {

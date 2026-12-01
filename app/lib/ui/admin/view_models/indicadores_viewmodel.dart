@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/admin/admin_repository.dart';
 import '../../../domain/models/analitica.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
@@ -11,7 +12,7 @@ import '../../../utils/result.dart';
 ///
 /// Cada indicador se ve con la **gráfica de Matplotlib** que dibuja el servidor con las mismas clases del ETL
 /// (`GET /admin/analitica/graficas/{I…}`, v1.11). Las PNG se piden una sola vez por carga.
-class IndicadoresViewModel extends ChangeNotifier {
+class IndicadoresViewModel extends ChangeNotifier with AvisosSeguros {
   IndicadoresViewModel({required AdminRepository admin}) : _repo = admin {
     cargar = Command0<PanelAnalitica>(_cargar);
   }
@@ -40,8 +41,10 @@ class IndicadoresViewModel extends ChangeNotifier {
   Future<Result<PanelAnalitica>> _cargar() async {
     final r = await _repo.analitica();
     if (r case Exito(:final valor)) {
+      if (_analitica?.generadoEn != valor.generadoEn) {
+        _imagenes.clear(); // son de otra corrida del ETL
+      }
       _analitica = valor;
-      _imagenes.clear(); // pueden ser de otra corrida del ETL
       notifyListeners();
     }
     return r;

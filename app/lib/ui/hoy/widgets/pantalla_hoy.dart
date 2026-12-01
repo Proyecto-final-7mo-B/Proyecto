@@ -79,7 +79,7 @@ class _PantallaHoyState extends State<PantallaHoy> with RecargaAlVolver {
       reloj: context.read<Reloj>(),
     );
     _vm.addListener(_avisarLogrosNuevos);
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

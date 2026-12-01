@@ -18,6 +18,7 @@ import '../../../domain/models/habito.dart';
 import '../../../domain/models/logro.dart';
 import '../../../domain/models/progreso.dart';
 import '../../../domain/models/registro.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/fechas.dart';
 import '../../../utils/hitos.dart';
@@ -38,7 +39,7 @@ typedef Celebracion = ({String habito, int hito});
 ///
 /// Solo los hábitos son indispensables: si falla la semana, el mes, el año, la sugerencia o las cápsulas, la pantalla
 /// se muestra igual sin esa parte.
-class HoyViewModel extends ChangeNotifier {
+class HoyViewModel extends ChangeNotifier with AvisosSeguros {
   HoyViewModel({
     required HabitosRepository habitos,
     required RegistrosRepository registros,

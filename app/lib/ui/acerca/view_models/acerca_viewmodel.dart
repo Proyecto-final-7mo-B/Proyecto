@@ -3,12 +3,13 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/categorias/categorias_repository.dart';
 import '../../../domain/models/categoria.dart';
 import '../../../domain/models/recomendacion.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
 /// "Acerca de Kaizen" (decisión del 27-nov): los textos fijos están en la pantalla; aquí se cargan los rangos del
 /// catálogo (`GET /categorias`) y las fuentes (`GET /fuentes`). Si fallan, la pantalla muestra igual los textos.
-class AcercaViewModel extends ChangeNotifier {
+class AcercaViewModel extends ChangeNotifier with AvisosSeguros {
   AcercaViewModel({required CategoriasRepository categorias}) : _repo = categorias {
     cargar = Command0<void>(_cargar);
   }

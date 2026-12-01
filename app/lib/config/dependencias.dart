@@ -53,6 +53,7 @@ import '../data/services/fotos/servicio_fotos.dart';
 import '../data/services/api/cliente_api.dart';
 import '../data/services/api/interceptor_zona_horaria.dart';
 import '../data/services/gestor_tokens.dart';
+import '../utils/copia_previa.dart';
 import '../utils/paises_estados.dart';
 import '../utils/reloj.dart';
 import '../data/services/recordatorios/servicio_recordatorios.dart';
@@ -231,7 +232,14 @@ class Dependencias {
       monitor: monitor,
       reintento: reintento,
     );
-    void reportar(bool llego) => llego ? sincronizador.marcarEnLinea() : sincronizador.marcarSinConexion();
+    // En la carga instantánea no se pidió nada a la red: no dice nada de la conexión.
+    void reportar(bool llego) {
+      if (enCopiaPrevia) {
+        return;
+      }
+      llego ? sincronizador.marcarEnLinea() : sincronizador.marcarSinConexion();
+    }
+
     final habitosLocal = HabitosRepositoryLocal(remoto: habitos, almacen: almacenLocal, reportar: reportar);
     // Avisos (Paso 10): se arman con los hábitos de la copia local (sin red también) y cada check-in los ajusta.
     final avisos = GestorAvisos(

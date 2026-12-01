@@ -4,6 +4,7 @@ import '../../../data/repositories/capsulas/capsulas_repository.dart';
 import '../../../data/repositories/habitos/habitos_repository.dart';
 import '../../../domain/models/capsula.dart';
 import '../../../domain/models/habito.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/fechas.dart';
 import '../../../utils/reloj.dart';
@@ -11,7 +12,7 @@ import '../../../utils/result.dart';
 
 /// `/habitos`: los hábitos activos, por prioridad y después por nombre. Desde la v1.9 la app ya no archiva (elimina),
 /// así que no hay vista de archivados.
-class HabitosViewModel extends ChangeNotifier {
+class HabitosViewModel extends ChangeNotifier with AvisosSeguros {
   HabitosViewModel({
     required HabitosRepository habitos,
     required CapsulasRepository capsulas,
