@@ -288,6 +288,12 @@ class FuenteAnalitica(Protocol):
     def perspectivas(self, usuario_sdn: str, semana: str) -> Objeto | None: ...
 
 
+class FuenteCluster(Protocol):
+    """El estado del clúster: el JSON de `GET /cluster` de Patroni; None si ningún nodo responde."""
+
+    def estado(self) -> Objeto | None: ...
+
+
 class RepositorioLaboratorio(Protocol):
     def habitos_activos(self, usuario: UsuarioActual, zona: str) -> list[HabitoLaboratorio]: ...
 

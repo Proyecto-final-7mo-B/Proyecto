@@ -42,3 +42,9 @@ class Configuracion(BaseSettings):
     mongo_url: str = "mongodb://localhost:27017/"
     mongo_api_password: SecretStr | None = None
     analitica_hmac_key: SecretStr | None = None  # la misma del ETL: si cambia, no se encuentra nada
+    # API REST de Patroni (GET /admin/cluster), con certificado de cliente (mTLS). En local no hay
+    # Patroni: con patroni_urls vacío, /admin/cluster responde 503 directo.
+    patroni_urls: str = ""  # "https://10.10.0.1:8008,https://10.10.0.2:8008,…"
+    patroni_ca: str = ""
+    patroni_cert: str = ""
+    patroni_key: str = ""
