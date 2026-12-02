@@ -22,9 +22,12 @@ SELECT f.clave, f.nombre, f.descripcion, f.icono, f.tipo, f.objetivo, f.progreso
 
 
 def logro(fila: dict[str, Any]) -> Objeto:
+    """`habito` es null si el logro no es de un hábito o si ese hábito ya se eliminó: los logros
+    ganados se quedan (contrato v1.9, §6.4), pero el hábito ya no existe para mostrar su nombre."""
     habito_id = fila.pop("habito_id")
     nombre = fila.pop("habito_nombre")
-    return fila | {"habito": None if habito_id is None else {"id": habito_id, "nombre": nombre}}
+    sin_habito = habito_id is None or nombre is None
+    return fila | {"habito": None if sin_habito else {"id": habito_id, "nombre": nombre}}
 
 
 class RepositorioLogrosPg:

@@ -48,3 +48,12 @@ def test_error_desconocido_no_se_traduce() -> None:
 
 def test_sin_mensaje_usa_uno_generico() -> None:
     assert str(traducir(error_pg("KZ011", None))) == "Dato inválido"  # type: ignore[arg-type]
+
+
+def test_un_dato_que_psycopg_no_puede_mandar_es_422() -> None:
+    """Hallazgo de OWASP ZAP (1-dic): un nombre con el carácter NUL daba 500."""
+    import psycopg
+
+    error = psycopg.DataError("PostgreSQL text fields cannot contain NUL (0x00) bytes")
+    assert error.sqlstate is None
+    assert isinstance(traducir(error), ValidacionError)
