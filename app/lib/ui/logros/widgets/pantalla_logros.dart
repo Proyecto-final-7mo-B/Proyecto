@@ -39,7 +39,7 @@ class _PantallaLogrosState extends State<PantallaLogros> {
   void initState() {
     super.initState();
     _vm = LogrosViewModel(logros: context.read<LogrosRepository>());
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

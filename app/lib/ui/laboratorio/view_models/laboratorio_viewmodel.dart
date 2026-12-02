@@ -6,6 +6,7 @@ import '../../../data/repositories/senales/senales_repository.dart';
 import '../../../data/services/api/errores_api.dart';
 import '../../../domain/models/laboratorio.dart';
 import '../../../domain/models/usuario.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/fechas.dart';
 import '../../../utils/reloj.dart';
@@ -19,7 +20,7 @@ import '../../../utils/validadores.dart';
 ///   `consentimiento-requerido`), [pideConsentimiento] se enciende y la pantalla abre el diálogo.
 /// - **Perspectivas:** por semana ISO, de la última completa hacia atrás ([semanasAtras] como mucho). Con la analítica
 ///   caída (503) se muestra la copia guardada ([desdeCopia]); sin copia, el error.
-class LaboratorioViewModel extends ChangeNotifier {
+class LaboratorioViewModel extends ChangeNotifier with AvisosSeguros {
   LaboratorioViewModel({
     required SenalesRepository senales,
     required LaboratorioRepository laboratorio,
@@ -58,6 +59,10 @@ class LaboratorioViewModel extends ChangeNotifier {
   int? _animo;
   int? _energia;
   bool _pideConsentimiento = false;
+  bool _cargado = false;
+
+  /// Ya hay datos que mostrar (de la copia o del servidor): recargar ya no oculta la tarjeta de la señal.
+  bool get cargado => _cargado;
 
   /// `null` si no se supo (sin conexión): se deja intentar y, si hace falta, la API responde 403.
   bool? get consiente => _consiente;
@@ -217,6 +222,7 @@ class LaboratorioViewModel extends ChangeNotifier {
         }
         _recientes = const [];
     }
+    _cargado = true;
     notifyListeners();
     return const Result.exito(null);
   }

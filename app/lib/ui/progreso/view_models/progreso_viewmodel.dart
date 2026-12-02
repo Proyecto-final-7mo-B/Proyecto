@@ -6,6 +6,7 @@ import '../../../data/services/api/errores_api.dart';
 import '../../../domain/models/evidencia.dart';
 import '../../../domain/models/habito.dart';
 import '../../../domain/models/progreso.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/fechas.dart';
 import '../../../utils/reloj.dart';
@@ -23,7 +24,7 @@ typedef HabitoEnPeriodo = ({String habitoId, String nombre, double? cumplimiento
 ///   mientras la pantalla está abierta.
 /// - Los días que todavía no llegan vienen con `cumplimiento: null` y la gráfica no los dibuja; la variación y el
 ///   crecimiento de metas pueden ser `null` (sin con qué comparar) y entonces no se muestran.
-class ProgresoViewModel extends ChangeNotifier {
+class ProgresoViewModel extends ChangeNotifier with AvisosSeguros {
   ProgresoViewModel({
     required ProgresoRepository progreso,
     required HabitosRepository habitos,

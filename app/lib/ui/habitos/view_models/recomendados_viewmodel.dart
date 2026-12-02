@@ -4,6 +4,7 @@ import '../../../data/repositories/habitos/habitos_repository.dart';
 import '../../../domain/models/categoria.dart';
 import '../../../domain/models/habito.dart';
 import '../../../domain/models/recomendacion.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
@@ -13,7 +14,7 @@ typedef GrupoRecomendados = ({Subcategoria subcategoria, List<HabitoRecomendado>
 /// Pantalla "Nuevo hábito" (decisión del 27-nov): 100 hábitos saludables (20 por categoría) con nombre, meta,
 /// frecuencia y momento ya definidos por la evidencia. El usuario elige uno y solo decide la prioridad y la cápsula;
 /// para todo lo demás está "Hábito personalizado" (el formulario del Paso 7).
-class RecomendadosViewModel extends ChangeNotifier {
+class RecomendadosViewModel extends ChangeNotifier with AvisosSeguros {
   RecomendadosViewModel({required HabitosRepository habitos}) : _repo = habitos {
     cargar = Command0<void>(_cargar);
     crear = Command0<Habito>(_crear);

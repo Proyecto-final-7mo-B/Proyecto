@@ -55,7 +55,7 @@ class _PantallaEscaleraState extends State<PantallaEscalera> {
       habitoFijo: widget.habitoId,
       reloj: context.read<Reloj>(),
     );
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

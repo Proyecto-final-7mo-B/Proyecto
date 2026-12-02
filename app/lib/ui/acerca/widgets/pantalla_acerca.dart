@@ -47,7 +47,7 @@ class _PantallaAcercaState extends State<PantallaAcerca> {
   void initState() {
     super.initState();
     _vm = AcercaViewModel(categorias: context.read<CategoriasRepository>());
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

@@ -92,3 +92,4 @@ flutter build windows                             # en la máquina Windows
 | 16 · Cuenta: Perfil y Privacidad (derechos ARCO) | [16_cuenta.md](modulos/16_cuenta.md) |
 | 17 · Panel de administración e indicadores I1–I8 | [17_admin.md](modulos/17_admin.md) |
 | 18 · La app contra la API real (contrato endpoint por endpoint y la app en modo API) | [18_api_real.md](modulos/18_api_real.md) |
+| 18a · Carga instantánea al cambiar de pestaña (muestra lo guardado y actualiza por detrás) | [18a_carga_instantanea.md](modulos/18a_carga_instantanea.md) |

@@ -7,6 +7,7 @@ import '../../../data/services/api/errores_api.dart';
 import '../../../data/services/fotos/servicio_fotos.dart';
 import '../../../domain/models/capsula.dart';
 import '../../../domain/models/habito.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/fechas.dart';
 import '../../../utils/reloj.dart';
@@ -37,7 +38,7 @@ typedef CapsulaLeida = ({Capsula capsula, String mensaje, DateTime abiertaEn, Ui
 ///   a 500 caracteres, objetivo y una foto opcional (solo en el teléfono; nunca se sube).
 /// - **Mis cápsulas:** primero las listas para abrir, luego las selladas (la que menos le falta primero) y al final
 ///   las abiertas. Abrir antes de tiempo da 409 "Racha X de Y".
-class CapsulasViewModel extends ChangeNotifier {
+class CapsulasViewModel extends ChangeNotifier with AvisosSeguros {
   CapsulasViewModel({
     required CapsulasRepository capsulas,
     required HabitosRepository habitos,
@@ -88,6 +89,11 @@ class CapsulasViewModel extends ChangeNotifier {
   Habito? get habito => _habito;
 
   /// Con [habitoFijo]: el hábito no está entre los activos (se borró o no es de esta cuenta).
+  bool _cargado = false;
+
+  /// Ya hay datos que mostrar (de la copia o del servidor): recargar ya no oculta la pantalla.
+  bool get cargado => _cargado;
+
   bool get habitoNoEncontrado => habitoFijo != null && _habito == null && cargar.resultado is Exito;
 
   String get mensaje => _mensaje;
@@ -133,6 +139,7 @@ class CapsulasViewModel extends ChangeNotifier {
       });
     final elegido = habitoFijo ?? _habito?.id;
     _habito = _habitos.where((h) => h.id == elegido).firstOrNull ?? (habitoFijo == null ? _habitos.firstOrNull : null);
+    _cargado = true;
     notifyListeners();
     return const Result.exito(null);
   }

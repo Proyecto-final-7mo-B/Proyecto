@@ -7,6 +7,7 @@ import '../../../domain/models/categoria.dart';
 import '../../../domain/models/escalera.dart';
 import '../../../domain/models/evidencia.dart';
 import '../../../domain/models/habito.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/fechas.dart';
 import '../../../utils/reloj.dart';
@@ -47,7 +48,7 @@ enum SituacionEscalera {
 /// micro-paso pendiente con su motivo (Aceptar / Mantener) y el historial.
 ///
 /// Sin [habitoFijo] es la sección del riel: se elige el hábito (primero el que tiene un micro-paso pendiente).
-class EscaleraViewModel extends ChangeNotifier {
+class EscaleraViewModel extends ChangeNotifier with AvisosSeguros {
   EscaleraViewModel({
     required HabitosRepository habitos,
     required EscaleraRepository escalera,
@@ -236,17 +237,19 @@ class EscaleraViewModel extends ChangeNotifier {
         final q = a.prioridad.compareTo(b.prioridad);
         return q != 0 ? q : a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase());
       });
-    _habitos = activos;
     final elegido = activos.where((h) => h.id == _habito?.id).firstOrNull ?? activos.firstOrNull;
-    _habito = elegido;
-    _escalera = null;
+    EscaleraHabito? escalera;
     if (elegido != null) {
       final r = await _repoHabitos.escalera(elegido.id);
       if (r case Fallo(:final error)) {
+        // Sin cambiar lo que se ve: si esto era la copia (carga instantánea), el servidor elige después.
         return Result.fallo(error);
       }
-      _escalera = r.valorONulo;
+      escalera = r.valorONulo;
     }
+    _habitos = activos;
+    _habito = elegido;
+    _escalera = escalera;
     notifyListeners();
     return const Result.exito(null);
   }

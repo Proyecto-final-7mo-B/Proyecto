@@ -50,7 +50,7 @@ class _PantallaLaboratorioState extends State<PantallaLaboratorio> {
       cuenta: context.read<CuentaRepository>(),
       reloj: context.read<Reloj>(),
     )..addListener(_revisarConsentimiento);
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override
@@ -133,9 +133,9 @@ class _PantallaLaboratorioState extends State<PantallaLaboratorio> {
           listenable: Listenable.merge([_vm, _vm.cargar, _vm.guardarSenal, _vm.activarSenales]),
           builder: (context, _) {
             final List<Widget> senal;
-            if (_vm.cargar.error case final error?) {
+            if (_vm.cargar.error case final error? when !_vm.cargado) {
               senal = [EstadoError(mensaje: mensajeDeError(error, t), onReintentar: _vm.cargar.ejecutar)];
-            } else if (_vm.cargar.resultado == null) {
+            } else if (!_vm.cargado) {
               senal = [const EstadoCargando()];
             } else {
               senal = [

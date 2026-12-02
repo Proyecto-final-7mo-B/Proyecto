@@ -2,13 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/logros/logros_repository.dart';
 import '../../../domain/models/logro.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
 enum FiltroLogros { todos, obtenidos, porObtener }
 
 /// `/logros` (Paso 11): las 10 insignias, obtenidas o no, con su progreso.
-class LogrosViewModel extends ChangeNotifier {
+class LogrosViewModel extends ChangeNotifier with AvisosSeguros {
   LogrosViewModel({required LogrosRepository logros}) : _repo = logros {
     cargar = Command0<void>(_cargar);
   }

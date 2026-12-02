@@ -48,7 +48,7 @@ class _PantallaProgresoState extends State<PantallaProgreso> {
       habitos: context.read<HabitosRepository>(),
       reloj: context.read<Reloj>(),
     );
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override
@@ -68,7 +68,7 @@ class _PantallaProgresoState extends State<PantallaProgreso> {
           builder: (context, _) {
             final p = _vm.progreso;
             final List<Widget> cuerpo;
-            if (_vm.cargar.error case final error?) {
+            if (_vm.cargar.error case final error? when p == null) {
               cuerpo = [EstadoError(mensaje: mensajeDeError(error, t), onReintentar: _vm.cargar.ejecutar)];
             } else if (_vm.errorPeriodo case final error?) {
               cuerpo = [EstadoError(mensaje: mensajeDeError(error, t), onReintentar: _vm.reintentarPeriodo)];

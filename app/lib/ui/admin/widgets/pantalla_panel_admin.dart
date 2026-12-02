@@ -65,7 +65,7 @@ class _PantallaPanelAdminState extends State<PantallaPanelAdmin> {
   void initState() {
     super.initState();
     _vm = PanelAdminViewModel(admin: context.read<AdminRepository>());
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

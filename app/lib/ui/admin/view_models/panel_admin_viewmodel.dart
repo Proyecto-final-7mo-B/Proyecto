@@ -5,6 +5,7 @@ import '../../../data/services/api/errores_api.dart';
 import '../../../domain/models/admin.dart';
 import '../../../domain/models/analitica.dart';
 import '../../../domain/models/categoria.dart';
+import '../../../utils/avisos_seguros.dart';
 import '../../../utils/command.dart';
 import '../../../utils/result.dart';
 
@@ -16,7 +17,7 @@ enum EstadoUsuarios { todos, activos, suspendidos }
 ///
 /// Las partes que dependen de otro sistema no tumban la pantalla: si la analítica (MongoDB) no responde, las cifras
 /// que salen de ella quedan en "—"; si el clúster no responde (503), su tarjeta y su indicador se ocultan.
-class PanelAdminViewModel extends ChangeNotifier {
+class PanelAdminViewModel extends ChangeNotifier with AvisosSeguros {
   PanelAdminViewModel({required AdminRepository admin, this.porPagina = 8}) : _repo = admin {
     cargar = Command0<void>(_cargar);
     buscarUsuarios = Command0<Pagina<UsuarioAdmin>>(_buscarUsuarios);

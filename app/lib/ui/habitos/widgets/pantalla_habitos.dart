@@ -48,7 +48,7 @@ class _PantallaHabitosState extends State<PantallaHabitos> with RecargaAlVolver 
       capsulas: context.read<CapsulasRepository>(),
       reloj: context.read<Reloj>(),
     );
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override

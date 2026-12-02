@@ -41,7 +41,7 @@ class _PantallaMiSemanaState extends State<PantallaMiSemana> {
       habitos: context.read<HabitosRepository>(),
       reloj: context.read<Reloj>(),
     );
-    _vm.cargar.ejecutar();
+    _vm.cargar.ejecutarConCopia();
   }
 
   @override
