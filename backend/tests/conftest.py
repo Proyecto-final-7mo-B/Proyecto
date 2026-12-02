@@ -591,6 +591,18 @@ class FuenteAnaliticaFalsa:
         return self.semanales.get((usuario_sdn, semana))
 
 
+class FuenteClusterFalsa:
+    """FuenteCluster en memoria: `respuesta` es lo que "Patroni" devuelve (None = ningún nodo)."""
+
+    def __init__(self) -> None:
+        self.respuesta: Objeto | None = None
+        self.consultas = 0
+
+    def estado(self) -> Objeto | None:
+        self.consultas += 1
+        return self.respuesta
+
+
 class RepoLaboratorioFalso:
     """Implementa RepositorioLaboratorio: los hábitos activos de cada usuario (como la RLS)."""
 
@@ -1105,6 +1117,11 @@ def servicio_progreso(repo_progreso: RepoProgresoFalso) -> ServicioProgreso:
 
 
 @pytest.fixture
+def fuente_cluster() -> FuenteClusterFalsa:
+    return FuenteClusterFalsa()
+
+
+@pytest.fixture
 def fuente_analitica() -> FuenteAnaliticaFalsa:
     return FuenteAnaliticaFalsa()
 
@@ -1164,6 +1181,7 @@ def servicios(
     repo_logros: RepoLogrosFalso,
     repo_cuenta: RepoCuentaFalso,
     repo_admin: RepoAdminFalso,
+    fuente_cluster: FuenteClusterFalsa,
     reloj: Reloj,
 ) -> Servicios:
     return Servicios(
@@ -1177,7 +1195,9 @@ def servicios(
         capsulas=ServicioCapsulas(repo_capsulas, CifradorCapsulas(bytes(range(32)))),
         logros=ServicioLogros(repo_logros),
         cuenta=ServicioCuenta(repo_cuenta, _hasher, CifradorCapsulas(bytes(range(32))), reloj),
-        admin=ServicioAdmin(repo_admin, GeneradorHmac(HMAC_HEX), servicio_analitica),
+        admin=ServicioAdmin(
+            repo_admin, GeneradorHmac(HMAC_HEX), servicio_analitica, fuente_cluster, reloj
+        ),
     )
 
 

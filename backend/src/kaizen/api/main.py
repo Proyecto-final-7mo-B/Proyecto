@@ -70,7 +70,7 @@ def construir_app(
     revisar_primario: Callable[[], bool] | None = None,
 ) -> FastAPI:
     """Crea la app con las piezas que se le pasen (las pruebas pasan piezas falsas)."""
-    app = FastAPI(title="Kaizen API", version="1.16.0")
+    app = FastAPI(title="Kaizen API", version="1.17.0")
     for campo in fields(servicios):  # app.state.servicio_auth, app.state.servicio_habitos, …
         setattr(app.state, f"servicio_{campo.name}", getattr(servicios, campo.name))
     app.state.emisor = emisor  # verifica los tokens de acceso de cada petición
@@ -100,7 +100,7 @@ def construir_app(
 
 def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con la base real
     """Fábrica para uvicorn: conecta PostgreSQL, MongoDB y la criptografía."""
-    from kaizen.aplicacion.puertos import FuenteAnalitica
+    from kaizen.aplicacion.puertos import FuenteAnalitica, FuenteCluster
     from kaizen.infraestructura.correo.smtp import EnviadorSmtp
     from kaizen.infraestructura.mongo.analitica import (
         BASE,
@@ -108,6 +108,7 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         FuenteApagada,
         crear_cliente,
     )
+    from kaizen.infraestructura.patroni import ClusterApagado, FuenteClusterPatroni, separar_urls
     from kaizen.infraestructura.postgres.conexion import UnidadDeTrabajo, crear_pool
     from kaizen.infraestructura.postgres.repositorio_admin import RepositorioAdminPg
     from kaizen.infraestructura.postgres.repositorio_auth import RepositorioAuthPg
@@ -152,6 +153,13 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         cliente_mongo = crear_cliente(cfg.mongo_url, cfg.mongo_api_password.get_secret_value())
         fuente = FuenteAnaliticaMongo(cliente_mongo[BASE])
         seudonimos = GeneradorHmac(cfg.analitica_hmac_key.get_secret_value())
+    fuente_cluster: FuenteCluster = ClusterApagado()
+    if urls_patroni := separar_urls(cfg.patroni_urls):
+        fuente_cluster = FuenteClusterPatroni(
+            urls_patroni, cfg.patroni_ca, cfg.patroni_cert, cfg.patroni_key
+        )
+    else:
+        log.warning("Falta KAIZEN_PATRONI_URLS: /admin/cluster en 503")
     cifrador = CifradorCapsulas.desde_hex(cfg.capsula_key_v1.get_secret_value())
     analitica = ServicioAnalitica(fuente, RepositorioLaboratorioPg(uow), seudonimos)
     servicios = Servicios(
@@ -166,7 +174,10 @@ def crear_app() -> FastAPI:  # pragma: no cover - se prueba en integración con 
         logros=ServicioLogros(RepositorioLogrosPg(uow)),
         cuenta=ServicioCuenta(RepositorioCuentaPg(uow), HasherContrasenas(), cifrador),
         admin=ServicioAdmin(
-            RepositorioAdminPg(uow), GeneradorHmac(cfg.email_hmac_key.get_secret_value()), analitica
+            RepositorioAdminPg(uow),
+            GeneradorHmac(cfg.email_hmac_key.get_secret_value()),
+            analitica,
+            cluster=fuente_cluster,
         ),
     )
     app = construir_app(

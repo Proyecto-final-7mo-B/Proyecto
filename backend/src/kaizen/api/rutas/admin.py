@@ -130,7 +130,7 @@ def guardar_referencia(
 
 @router.get("/cluster")
 def cluster(usuario: Usuario, servicio: Admin) -> Objeto:
-    """Pendiente (B7): responde 503 servicio-no-disponible y el panel oculta la tarjeta."""
+    """Estado del clúster de Patroni (v1.10). 503 servicio-no-disponible si ningún nodo responde."""
     return servicio.cluster(usuario)
 
 

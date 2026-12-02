@@ -1,4 +1,5 @@
-"""Administración: usuarios, métricas, clúster (contrato v1.9, §6.10) y /salud/listo."""
+"""Administración: usuarios y métricas (contrato v1.9, §6.10) y /salud/listo. El clúster, en
+test_admin_cluster.py."""
 
 import uuid
 
@@ -148,11 +149,6 @@ def test_metricas_sin_mongodb_no_fallan(
         "cumplimiento_global": None,
         "categorias_activas": 5,
     }
-
-
-def test_cluster_pendiente_es_503(cliente: TestClient, cabeceras_admin: dict[str, str]) -> None:
-    r = cliente.get("/api/v1/admin/cluster", headers=cabeceras_admin)
-    assert r.status_code == 503 and r.json()["type"].endswith("/servicio-no-disponible")
 
 
 @pytest.mark.parametrize(

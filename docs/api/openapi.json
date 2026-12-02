@@ -1,0 +1,7080 @@
+{
+  "components": {
+    "schemas": {
+      "ActividadSemanal": {
+        "properties": {
+          "cita": {
+            "title": "Cita",
+            "type": "string"
+          },
+          "equivalente_moderado": {
+            "title": "Equivalente Moderado",
+            "type": "number"
+          },
+          "minutos_moderados": {
+            "title": "Minutos Moderados",
+            "type": "number"
+          },
+          "minutos_vigorosos": {
+            "title": "Minutos Vigorosos",
+            "type": "number"
+          },
+          "recomendado_desde": {
+            "title": "Recomendado Desde",
+            "type": "number"
+          },
+          "recomendado_hasta": {
+            "title": "Recomendado Hasta",
+            "type": "number"
+          },
+          "semana": {
+            "title": "Semana",
+            "type": "string"
+          }
+        },
+        "required": [
+          "semana",
+          "minutos_moderados",
+          "minutos_vigorosos",
+          "equivalente_moderado",
+          "recomendado_desde",
+          "recomendado_hasta",
+          "cita"
+        ],
+        "title": "ActividadSemanal",
+        "type": "object"
+      },
+      "Cambio": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "number"
+          },
+          "de": {
+            "title": "De",
+            "type": "number"
+          },
+          "estado": {
+            "enum": [
+              "pendiente",
+              "aceptada",
+              "rechazada",
+              "expirada"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          },
+          "motivo": {
+            "enum": [
+              "cumplimiento_alto",
+              "cumplimiento_bajo",
+              "excede_maximo",
+              "cumplimiento"
+            ],
+            "title": "Motivo",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "subir",
+              "bajar"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fecha",
+          "tipo",
+          "motivo",
+          "de",
+          "a",
+          "estado"
+        ],
+        "title": "Cambio",
+        "type": "object"
+      },
+      "CambioCatalogo": {
+        "additionalProperties": false,
+        "description": "PATCH de categoría o subcategoría: el nombre, activa, o los dos.",
+        "properties": {
+          "activa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activa"
+          },
+          "nombre": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          }
+        },
+        "title": "CambioCatalogo",
+        "type": "object"
+      },
+      "CambiosHabito": {
+        "additionalProperties": false,
+        "description": "PATCH: cualquiera de estos campos (v1.9: también meta y frecuencia). categoria_id da 422.",
+        "properties": {
+          "activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activo"
+          },
+          "escalera_activa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalera Activa"
+          },
+          "frecuencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Frecuencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intencion": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intencion"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          },
+          "nombre": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "prioridad": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prioridad"
+          },
+          "subcategoria_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subcategoria Id"
+          },
+          "unidad": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad"
+          }
+        },
+        "title": "CambiosHabito",
+        "type": "object"
+      },
+      "Capsula": {
+        "description": "Nunca lleva el mensaje: solo se ve al abrirla.",
+        "properties": {
+          "abierta_en": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abierta En"
+          },
+          "creada_en": {
+            "format": "date-time",
+            "title": "Creada En",
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "sellada",
+              "abierta"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "habito_id": {
+            "format": "uuid",
+            "title": "Habito Id",
+            "type": "string"
+          },
+          "habito_nombre": {
+            "title": "Habito Nombre",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "progreso": {
+            "title": "Progreso",
+            "type": "integer"
+          },
+          "racha_objetivo": {
+            "title": "Racha Objetivo",
+            "type": "integer"
+          },
+          "se_puede_abrir": {
+            "title": "Se Puede Abrir",
+            "type": "boolean"
+          },
+          "tiene_foto": {
+            "title": "Tiene Foto",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "habito_id",
+          "habito_nombre",
+          "racha_objetivo",
+          "progreso",
+          "se_puede_abrir",
+          "estado",
+          "tiene_foto",
+          "creada_en",
+          "abierta_en"
+        ],
+        "title": "Capsula",
+        "type": "object"
+      },
+      "CapsulaAbierta": {
+        "properties": {
+          "abierta_en": {
+            "format": "date-time",
+            "title": "Abierta En",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mensaje": {
+            "title": "Mensaje",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mensaje",
+          "abierta_en"
+        ],
+        "title": "CapsulaAbierta",
+        "type": "object"
+      },
+      "Categoria": {
+        "properties": {
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "icono": {
+            "title": "Icono",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "subcategorias": {
+            "items": {
+              "$ref": "#/components/schemas/Subcategoria"
+            },
+            "title": "Subcategorias",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "clave",
+          "nombre",
+          "color",
+          "icono",
+          "subcategorias"
+        ],
+        "title": "Categoria",
+        "type": "object"
+      },
+      "CategoriaAdmin": {
+        "properties": {
+          "activa": {
+            "title": "Activa",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "activa"
+        ],
+        "title": "CategoriaAdmin",
+        "type": "object"
+      },
+      "CategoriaArbolAdmin": {
+        "properties": {
+          "activa": {
+            "title": "Activa",
+            "type": "boolean"
+          },
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "icono": {
+            "title": "Icono",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "subcategorias": {
+            "items": {
+              "$ref": "#/components/schemas/SubcategoriaAdmin"
+            },
+            "title": "Subcategorias",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "clave",
+          "nombre",
+          "color",
+          "icono",
+          "activa",
+          "subcategorias"
+        ],
+        "title": "CategoriaArbolAdmin",
+        "type": "object"
+      },
+      "CategoriaResumen": {
+        "properties": {
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "icono": {
+            "title": "Icono",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clave",
+          "nombre",
+          "color",
+          "icono"
+        ],
+        "title": "CategoriaResumen",
+        "type": "object"
+      },
+      "Consentimientos": {
+        "properties": {
+          "senales": {
+            "title": "Senales",
+            "type": "boolean"
+          },
+          "senales_borradas": {
+            "title": "Senales Borradas",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "senales",
+          "senales_borradas"
+        ],
+        "title": "Consentimientos",
+        "type": "object"
+      },
+      "Cuenta": {
+        "properties": {
+          "consentimiento_senales": {
+            "title": "Consentimiento Senales",
+            "type": "boolean"
+          },
+          "consentimiento_senales_en": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consentimiento Senales En"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "fecha_registro": {
+            "format": "date-time",
+            "title": "Fecha Registro",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "pais": {
+            "title": "Pais",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "rol": {
+            "title": "Rol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "email",
+          "pais",
+          "region",
+          "rol",
+          "fecha_registro",
+          "consentimiento_senales",
+          "consentimiento_senales_en"
+        ],
+        "title": "Cuenta",
+        "type": "object"
+      },
+      "CumplimientoHabito": {
+        "properties": {
+          "cumplimiento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplimiento"
+          },
+          "habito_id": {
+            "format": "uuid",
+            "title": "Habito Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "habito_id",
+          "nombre",
+          "cumplimiento"
+        ],
+        "title": "CumplimientoHabito",
+        "type": "object"
+      },
+      "Dia": {
+        "properties": {
+          "cumplidos": {
+            "title": "Cumplidos",
+            "type": "integer"
+          },
+          "cumplimiento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplimiento"
+          },
+          "fecha": {
+            "format": "date",
+            "title": "Fecha",
+            "type": "string"
+          },
+          "programados": {
+            "title": "Programados",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fecha",
+          "programados",
+          "cumplidos",
+          "cumplimiento"
+        ],
+        "title": "Dia",
+        "type": "object"
+      },
+      "DiasProtegidos": {
+        "properties": {
+          "fechas": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Fechas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fechas"
+        ],
+        "title": "DiasProtegidos",
+        "type": "object"
+      },
+      "ElementoLote": {
+        "additionalProperties": false,
+        "description": "Un elemento de la cola: un check-in, o (v1.9) \"deshacer\": true para desmarcar.",
+        "properties": {
+          "cumplido": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplido"
+          },
+          "deshacer": {
+            "default": false,
+            "title": "Deshacer",
+            "type": "boolean"
+          },
+          "fecha": {
+            "format": "date",
+            "title": "Fecha",
+            "type": "string"
+          },
+          "habito_id": {
+            "format": "uuid",
+            "title": "Habito Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "origen": {
+            "default": "manual",
+            "enum": [
+              "manual",
+              "rapido",
+              "offline"
+            ],
+            "title": "Origen",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "id",
+          "habito_id",
+          "fecha"
+        ],
+        "title": "ElementoLote",
+        "type": "object"
+      },
+      "ErrorElemento": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "title"
+        ],
+        "title": "ErrorElemento",
+        "type": "object"
+      },
+      "EscaleraHabito": {
+        "properties": {
+          "escalera_activa": {
+            "title": "Escalera Activa",
+            "type": "boolean"
+          },
+          "evaluacion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Evaluacion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "habito_id": {
+            "format": "uuid",
+            "title": "Habito Id",
+            "type": "string"
+          },
+          "historial": {
+            "items": {
+              "$ref": "#/components/schemas/Cambio"
+            },
+            "title": "Historial",
+            "type": "array"
+          },
+          "meta_actual": {
+            "title": "Meta Actual",
+            "type": "number"
+          },
+          "nivel_actual": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel Actual"
+          },
+          "niveles": {
+            "items": {
+              "$ref": "#/components/schemas/Nivel"
+            },
+            "title": "Niveles",
+            "type": "array"
+          },
+          "sugerencia_pendiente": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SugerenciaPendiente"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unidad": {
+            "title": "Unidad",
+            "type": "string"
+          }
+        },
+        "required": [
+          "habito_id",
+          "escalera_activa",
+          "nivel_actual",
+          "meta_actual",
+          "unidad",
+          "niveles",
+          "sugerencia_pendiente",
+          "evaluacion",
+          "historial"
+        ],
+        "title": "EscaleraHabito",
+        "type": "object"
+      },
+      "Evaluacion": {
+        "properties": {
+          "cita": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cita"
+          },
+          "confianza": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confianza"
+          },
+          "fuentes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuentes"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "meta_sugerida": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta Sugerida"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          },
+          "optimo_desde": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimo Desde"
+          },
+          "optimo_hasta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimo Hasta"
+          },
+          "paso": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paso"
+          },
+          "periodo": {
+            "anyOf": [
+              {
+                "enum": [
+                  "dia",
+                  "semana"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo"
+          },
+          "sentido": {
+            "anyOf": [
+              {
+                "enum": [
+                  "aumentar",
+                  "reducir"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentido"
+          },
+          "unidad_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad Base"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "volumen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volumen"
+          },
+          "zona": {
+            "enum": [
+              "bajo",
+              "optimo",
+              "alto",
+              "excesivo",
+              "sin_referencia"
+            ],
+            "title": "Zona",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zona"
+        ],
+        "title": "Evaluacion",
+        "type": "object"
+      },
+      "Frecuencia": {
+        "additionalProperties": false,
+        "properties": {
+          "dias_semana": {
+            "anyOf": [
+              {
+                "maximum": 127.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Semana"
+          },
+          "tipo": {
+            "enum": [
+              "diaria",
+              "dias_semana",
+              "n_por_semana"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "veces_semana": {
+            "anyOf": [
+              {
+                "maximum": 7.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Veces Semana"
+          }
+        },
+        "required": [
+          "tipo"
+        ],
+        "title": "Frecuencia",
+        "type": "object"
+      },
+      "FrecuenciaSalida": {
+        "properties": {
+          "dias_semana": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Semana"
+          },
+          "tipo": {
+            "enum": [
+              "diaria",
+              "dias_semana",
+              "n_por_semana"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "veces_semana": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Veces Semana"
+          }
+        },
+        "required": [
+          "tipo",
+          "dias_semana",
+          "veces_semana"
+        ],
+        "title": "FrecuenciaSalida",
+        "type": "object"
+      },
+      "Fuente": {
+        "properties": {
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "confianza": {
+            "title": "Confianza",
+            "type": "string"
+          },
+          "dato": {
+            "title": "Dato",
+            "type": "string"
+          },
+          "enlace": {
+            "title": "Enlace",
+            "type": "string"
+          },
+          "referencia": {
+            "title": "Referencia",
+            "type": "string"
+          },
+          "tema": {
+            "title": "Tema",
+            "type": "string"
+          },
+          "verificada": {
+            "title": "Verificada",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clave",
+          "tema",
+          "referencia",
+          "enlace",
+          "dato",
+          "verificada",
+          "confianza"
+        ],
+        "title": "Fuente",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Habito": {
+        "properties": {
+          "activo": {
+            "title": "Activo",
+            "type": "boolean"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaResumen"
+          },
+          "escalera_activa": {
+            "title": "Escalera Activa",
+            "type": "boolean"
+          },
+          "evaluacion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Evaluacion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fecha_creacion": {
+            "format": "date-time",
+            "title": "Fecha Creacion",
+            "type": "string"
+          },
+          "frecuencia": {
+            "$ref": "#/components/schemas/FrecuenciaSalida"
+          },
+          "hoy": {
+            "$ref": "#/components/schemas/Hoy"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "intencion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intencion"
+          },
+          "meta": {
+            "title": "Meta",
+            "type": "number"
+          },
+          "nivel": {
+            "title": "Nivel",
+            "type": "integer"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "prioridad": {
+            "title": "Prioridad",
+            "type": "integer"
+          },
+          "racha": {
+            "$ref": "#/components/schemas/Racha"
+          },
+          "recomendacion_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recomendacion Id"
+          },
+          "subcategoria": {
+            "$ref": "#/components/schemas/SubcategoriaResumen"
+          },
+          "unidad": {
+            "title": "Unidad",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "unidad",
+          "meta",
+          "nivel",
+          "categoria",
+          "subcategoria",
+          "prioridad",
+          "intencion",
+          "frecuencia",
+          "escalera_activa",
+          "activo",
+          "fecha_creacion",
+          "racha",
+          "evaluacion",
+          "hoy"
+        ],
+        "title": "Habito",
+        "type": "object"
+      },
+      "HabitoDelLogro": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "title": "HabitoDelLogro",
+        "type": "object"
+      },
+      "HabitoRecomendado": {
+        "properties": {
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaResumen"
+          },
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "frecuencia": {
+            "$ref": "#/components/schemas/FrecuenciaSalida"
+          },
+          "fuentes": {
+            "title": "Fuentes",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meta": {
+            "title": "Meta",
+            "type": "number"
+          },
+          "momento": {
+            "title": "Momento",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "optimo_desde": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimo Desde"
+          },
+          "optimo_hasta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimo Hasta"
+          },
+          "porque": {
+            "title": "Porque",
+            "type": "string"
+          },
+          "subcategoria": {
+            "$ref": "#/components/schemas/SubcategoriaResumen"
+          },
+          "unidad": {
+            "title": "Unidad",
+            "type": "string"
+          },
+          "zona": {
+            "enum": [
+              "bajo",
+              "optimo",
+              "alto",
+              "excesivo",
+              "sin_referencia"
+            ],
+            "title": "Zona",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clave",
+          "nombre",
+          "categoria",
+          "subcategoria",
+          "unidad",
+          "meta",
+          "frecuencia",
+          "momento",
+          "porque",
+          "fuentes",
+          "zona",
+          "optimo_desde",
+          "optimo_hasta"
+        ],
+        "title": "HabitoRecomendado",
+        "type": "object"
+      },
+      "HabitoRelacionado": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "title": "HabitoRelacionado",
+        "type": "object"
+      },
+      "Hoy": {
+        "properties": {
+          "fecha": {
+            "format": "date",
+            "title": "Fecha",
+            "type": "string"
+          },
+          "programado": {
+            "title": "Programado",
+            "type": "boolean"
+          },
+          "registro": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegistroHoy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fecha",
+          "programado",
+          "registro"
+        ],
+        "title": "Hoy",
+        "type": "object"
+      },
+      "Logro": {
+        "properties": {
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "descripcion": {
+            "title": "Descripcion",
+            "type": "string"
+          },
+          "fuentes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuentes"
+          },
+          "habito": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HabitoDelLogro"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "icono": {
+            "title": "Icono",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "objetivo": {
+            "title": "Objetivo",
+            "type": "integer"
+          },
+          "obtenido": {
+            "title": "Obtenido",
+            "type": "boolean"
+          },
+          "obtenido_en": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obtenido En"
+          },
+          "porque": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Porque"
+          },
+          "progreso": {
+            "title": "Progreso",
+            "type": "integer"
+          },
+          "tipo": {
+            "enum": [
+              "racha",
+              "evento",
+              "semanal"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clave",
+          "nombre",
+          "descripcion",
+          "icono",
+          "tipo",
+          "objetivo",
+          "progreso",
+          "obtenido",
+          "obtenido_en",
+          "habito",
+          "porque",
+          "fuentes"
+        ],
+        "title": "Logro",
+        "type": "object"
+      },
+      "MejorRacha": {
+        "properties": {
+          "categoria": {
+            "title": "Categoria",
+            "type": "string"
+          },
+          "categoria_clave": {
+            "title": "Categoria Clave",
+            "type": "string"
+          },
+          "racha_maxima": {
+            "title": "Racha Maxima",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "categoria",
+          "categoria_clave",
+          "racha_maxima"
+        ],
+        "title": "MejorRacha",
+        "type": "object"
+      },
+      "MetricaRegion": {
+        "properties": {
+          "categoria": {
+            "title": "Categoria",
+            "type": "string"
+          },
+          "habitos": {
+            "title": "Habitos",
+            "type": "integer"
+          },
+          "racha_promedio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Racha Promedio"
+          },
+          "region": {
+            "enum": [
+              "MX-NORTE",
+              "MX-CENTRO-SUR",
+              "LATAM"
+            ],
+            "title": "Region",
+            "type": "string"
+          },
+          "usuarios": {
+            "title": "Usuarios",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "region",
+          "categoria",
+          "usuarios",
+          "habitos",
+          "racha_promedio"
+        ],
+        "title": "MetricaRegion",
+        "type": "object"
+      },
+      "Metricas": {
+        "properties": {
+          "por_region": {
+            "items": {
+              "$ref": "#/components/schemas/MetricaRegion"
+            },
+            "title": "Por Region",
+            "type": "array"
+          },
+          "resumen": {
+            "$ref": "#/components/schemas/ResumenMetricas"
+          }
+        },
+        "required": [
+          "resumen",
+          "por_region"
+        ],
+        "title": "Metricas",
+        "type": "object"
+      },
+      "Nivel": {
+        "properties": {
+          "desde": {
+            "format": "date",
+            "title": "Desde",
+            "type": "string"
+          },
+          "hasta": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hasta"
+          },
+          "meta": {
+            "title": "Meta",
+            "type": "number"
+          },
+          "nivel": {
+            "title": "Nivel",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nivel",
+          "meta",
+          "desde",
+          "hasta"
+        ],
+        "title": "Nivel",
+        "type": "object"
+      },
+      "PaginaUsuarios": {
+        "properties": {
+          "elementos": {
+            "items": {
+              "$ref": "#/components/schemas/UsuarioAdmin"
+            },
+            "title": "Elementos",
+            "type": "array"
+          },
+          "pagina": {
+            "title": "Pagina",
+            "type": "integer"
+          },
+          "por_pagina": {
+            "title": "Por Pagina",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elementos",
+          "pagina",
+          "por_pagina",
+          "total"
+        ],
+        "title": "PaginaUsuarios",
+        "type": "object"
+      },
+      "PanelAnalitica": {
+        "additionalProperties": true,
+        "description": "El documento panel_admin del ETL: resumen, indicadores I1-I8 y estado del ETL.",
+        "properties": {
+          "datos_sinteticos": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datos Sinteticos"
+          },
+          "etl": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etl"
+          },
+          "generado_en": {
+            "title": "Generado En",
+            "type": "string"
+          },
+          "indicadores": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Indicadores",
+            "type": "array"
+          },
+          "proxima_corrida": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Corrida"
+          },
+          "resumen": {
+            "additionalProperties": true,
+            "title": "Resumen",
+            "type": "object"
+          }
+        },
+        "required": [
+          "generado_en",
+          "resumen",
+          "indicadores"
+        ],
+        "title": "PanelAnalitica",
+        "type": "object"
+      },
+      "Perspectiva": {
+        "additionalProperties": true,
+        "description": "Los campos de cada tipo vienen del ETL (ver la tabla del contrato); se pasan tal cual.",
+        "properties": {
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "habitos": {
+            "items": {
+              "$ref": "#/components/schemas/HabitoRelacionado"
+            },
+            "title": "Habitos",
+            "type": "array"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "habitos",
+          "texto"
+        ],
+        "title": "Perspectiva",
+        "type": "object"
+      },
+      "Perspectivas": {
+        "properties": {
+          "datos_suficientes": {
+            "title": "Datos Suficientes",
+            "type": "boolean"
+          },
+          "generado_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generado En"
+          },
+          "perspectivas": {
+            "items": {
+              "$ref": "#/components/schemas/Perspectiva"
+            },
+            "title": "Perspectivas",
+            "type": "array"
+          },
+          "semana": {
+            "title": "Semana",
+            "type": "string"
+          }
+        },
+        "required": [
+          "semana",
+          "datos_suficientes",
+          "generado_en",
+          "perspectivas"
+        ],
+        "title": "Perspectivas",
+        "type": "object"
+      },
+      "Progreso": {
+        "properties": {
+          "actividad_semanal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActividadSemanal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "crecimiento_metas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crecimiento Metas"
+          },
+          "cumplimiento": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplimiento"
+          },
+          "desde": {
+            "format": "date",
+            "title": "Desde",
+            "type": "string"
+          },
+          "habitos_activos": {
+            "title": "Habitos Activos",
+            "type": "integer"
+          },
+          "hasta": {
+            "format": "date",
+            "title": "Hasta",
+            "type": "string"
+          },
+          "mejores_rachas": {
+            "items": {
+              "$ref": "#/components/schemas/MejorRacha"
+            },
+            "title": "Mejores Rachas",
+            "type": "array"
+          },
+          "periodo": {
+            "enum": [
+              "semana",
+              "mes",
+              "anio"
+            ],
+            "title": "Periodo",
+            "type": "string"
+          },
+          "por_dia": {
+            "items": {
+              "$ref": "#/components/schemas/Dia"
+            },
+            "title": "Por Dia",
+            "type": "array"
+          },
+          "por_habito": {
+            "items": {
+              "$ref": "#/components/schemas/CumplimientoHabito"
+            },
+            "title": "Por Habito",
+            "type": "array"
+          },
+          "variacion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variacion"
+          }
+        },
+        "required": [
+          "periodo",
+          "desde",
+          "hasta",
+          "cumplimiento",
+          "variacion",
+          "habitos_activos",
+          "por_dia",
+          "por_habito",
+          "mejores_rachas",
+          "crecimiento_metas",
+          "actividad_semanal"
+        ],
+        "title": "Progreso",
+        "type": "object"
+      },
+      "Racha": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "integer"
+          },
+          "maxima": {
+            "title": "Maxima",
+            "type": "integer"
+          },
+          "protegida_esta_semana": {
+            "title": "Protegida Esta Semana",
+            "type": "boolean"
+          },
+          "ultima_fecha": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Fecha"
+          }
+        },
+        "required": [
+          "actual",
+          "maxima",
+          "ultima_fecha",
+          "protegida_esta_semana"
+        ],
+        "title": "Racha",
+        "type": "object"
+      },
+      "RecomendacionAdmin": {
+        "description": "La misma forma, más activo y orden (administración ve también las inactivas).",
+        "properties": {
+          "activo": {
+            "title": "Activo",
+            "type": "boolean"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CategoriaResumen"
+          },
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "frecuencia": {
+            "$ref": "#/components/schemas/FrecuenciaSalida"
+          },
+          "fuentes": {
+            "title": "Fuentes",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meta": {
+            "title": "Meta",
+            "type": "number"
+          },
+          "momento": {
+            "title": "Momento",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "optimo_desde": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimo Desde"
+          },
+          "optimo_hasta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimo Hasta"
+          },
+          "orden": {
+            "title": "Orden",
+            "type": "integer"
+          },
+          "porque": {
+            "title": "Porque",
+            "type": "string"
+          },
+          "subcategoria": {
+            "$ref": "#/components/schemas/SubcategoriaResumen"
+          },
+          "unidad": {
+            "title": "Unidad",
+            "type": "string"
+          },
+          "zona": {
+            "enum": [
+              "bajo",
+              "optimo",
+              "alto",
+              "excesivo",
+              "sin_referencia"
+            ],
+            "title": "Zona",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clave",
+          "nombre",
+          "categoria",
+          "subcategoria",
+          "unidad",
+          "meta",
+          "frecuencia",
+          "momento",
+          "porque",
+          "fuentes",
+          "zona",
+          "optimo_desde",
+          "optimo_hasta",
+          "activo",
+          "orden"
+        ],
+        "title": "RecomendacionAdmin",
+        "type": "object"
+      },
+      "Referencia": {
+        "properties": {
+          "cita": {
+            "title": "Cita",
+            "type": "string"
+          },
+          "confianza": {
+            "title": "Confianza",
+            "type": "string"
+          },
+          "fuentes": {
+            "title": "Fuentes",
+            "type": "string"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          },
+          "optimo_desde": {
+            "title": "Optimo Desde",
+            "type": "number"
+          },
+          "optimo_hasta": {
+            "title": "Optimo Hasta",
+            "type": "number"
+          },
+          "periodo": {
+            "enum": [
+              "dia",
+              "semana"
+            ],
+            "title": "Periodo",
+            "type": "string"
+          },
+          "piso_bajada": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Piso Bajada"
+          },
+          "unidad_base": {
+            "title": "Unidad Base",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periodo",
+          "unidad_base",
+          "optimo_desde",
+          "optimo_hasta",
+          "maximo",
+          "piso_bajada",
+          "cita",
+          "fuentes",
+          "url",
+          "confianza",
+          "nota"
+        ],
+        "title": "Referencia",
+        "type": "object"
+      },
+      "Registro": {
+        "properties": {
+          "cumplido": {
+            "title": "Cumplido",
+            "type": "boolean"
+          },
+          "fecha": {
+            "format": "date",
+            "title": "Fecha",
+            "type": "string"
+          },
+          "habito_id": {
+            "format": "uuid",
+            "title": "Habito Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "origen": {
+            "enum": [
+              "manual",
+              "rapido",
+              "offline"
+            ],
+            "title": "Origen",
+            "type": "string"
+          },
+          "registrado_en": {
+            "format": "date-time",
+            "title": "Registrado En",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "id",
+          "habito_id",
+          "fecha",
+          "cumplido",
+          "valor",
+          "origen",
+          "registrado_en"
+        ],
+        "title": "Registro",
+        "type": "object"
+      },
+      "RegistroGuardado": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "racha_actual": {
+            "title": "Racha Actual",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "racha_actual"
+        ],
+        "title": "RegistroGuardado",
+        "type": "object"
+      },
+      "RegistroHoy": {
+        "properties": {
+          "cumplido": {
+            "title": "Cumplido",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "id",
+          "cumplido",
+          "valor"
+        ],
+        "title": "RegistroHoy",
+        "type": "object"
+      },
+      "RespuestaLote": {
+        "properties": {
+          "resultados": {
+            "items": {
+              "$ref": "#/components/schemas/ResultadoElemento"
+            },
+            "title": "Resultados",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resultados"
+        ],
+        "title": "RespuestaLote",
+        "type": "object"
+      },
+      "RespuestaRecuperacion": {
+        "additionalProperties": false,
+        "properties": {
+          "detalle": {
+            "title": "Detalle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detalle"
+        ],
+        "title": "RespuestaRecuperacion",
+        "type": "object"
+      },
+      "RespuestaSugerencia": {
+        "properties": {
+          "estado": {
+            "enum": [
+              "aceptada",
+              "rechazada"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "meta_nueva": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta Nueva"
+          },
+          "nivel": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel"
+          }
+        },
+        "required": [
+          "estado",
+          "nivel",
+          "meta_nueva"
+        ],
+        "title": "RespuestaSugerencia",
+        "type": "object"
+      },
+      "RespuestaTokens": {
+        "additionalProperties": false,
+        "properties": {
+          "expira_en": {
+            "title": "Expira En",
+            "type": "integer"
+          },
+          "tipo": {
+            "const": "Bearer",
+            "default": "Bearer",
+            "title": "Tipo",
+            "type": "string"
+          },
+          "token_acceso": {
+            "title": "Token Acceso",
+            "type": "string"
+          },
+          "token_renovacion": {
+            "title": "Token Renovacion",
+            "type": "string"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioResumen"
+          }
+        },
+        "required": [
+          "token_acceso",
+          "token_renovacion",
+          "expira_en",
+          "usuario"
+        ],
+        "title": "RespuestaTokens",
+        "type": "object"
+      },
+      "ResultadoElemento": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorElemento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estado": {
+            "enum": [
+              "aceptado",
+              "rechazado"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "racha_actual": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Racha Actual"
+          }
+        },
+        "required": [
+          "id",
+          "estado"
+        ],
+        "title": "ResultadoElemento",
+        "type": "object"
+      },
+      "ResumenMetricas": {
+        "properties": {
+          "categorias_activas": {
+            "title": "Categorias Activas",
+            "type": "integer"
+          },
+          "cumplimiento_global": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplimiento Global"
+          },
+          "usuarios_activos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usuarios Activos"
+          },
+          "variacion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variacion"
+          }
+        },
+        "required": [
+          "usuarios_activos",
+          "variacion",
+          "cumplimiento_global",
+          "categorias_activas"
+        ],
+        "title": "ResumenMetricas",
+        "type": "object"
+      },
+      "Senal": {
+        "properties": {
+          "animo": {
+            "title": "Animo",
+            "type": "integer"
+          },
+          "energia": {
+            "title": "Energia",
+            "type": "integer"
+          },
+          "fecha": {
+            "format": "date",
+            "title": "Fecha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fecha",
+          "animo",
+          "energia"
+        ],
+        "title": "Senal",
+        "type": "object"
+      },
+      "SolicitudCapsula": {
+        "additionalProperties": false,
+        "properties": {
+          "habito_id": {
+            "format": "uuid",
+            "title": "Habito Id",
+            "type": "string"
+          },
+          "mensaje": {
+            "minLength": 1,
+            "title": "Mensaje",
+            "type": "string"
+          },
+          "racha_objetivo": {
+            "enum": [
+              7,
+              30,
+              66
+            ],
+            "title": "Racha Objetivo",
+            "type": "integer"
+          },
+          "tiene_foto": {
+            "default": false,
+            "title": "Tiene Foto",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "habito_id",
+          "mensaje",
+          "racha_objetivo"
+        ],
+        "title": "SolicitudCapsula",
+        "type": "object"
+      },
+      "SolicitudCategoria": {
+        "additionalProperties": false,
+        "properties": {
+          "nombre": {
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Nombre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nombre"
+        ],
+        "title": "SolicitudCategoria",
+        "type": "object"
+      },
+      "SolicitudConsentimientos": {
+        "additionalProperties": false,
+        "properties": {
+          "senales": {
+            "title": "Senales",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "senales"
+        ],
+        "title": "SolicitudConsentimientos",
+        "type": "object"
+      },
+      "SolicitudContrasena": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Actual",
+            "type": "string"
+          },
+          "nueva": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Nueva",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actual",
+          "nueva"
+        ],
+        "title": "SolicitudContrasena",
+        "type": "object"
+      },
+      "SolicitudEliminar": {
+        "additionalProperties": false,
+        "properties": {
+          "contrasena": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Contrasena",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contrasena"
+        ],
+        "title": "SolicitudEliminar",
+        "type": "object"
+      },
+      "SolicitudEvaluacion": {
+        "additionalProperties": false,
+        "properties": {
+          "frecuencia": {
+            "$ref": "#/components/schemas/Frecuencia"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Meta"
+          },
+          "subcategoria_id": {
+            "format": "uuid",
+            "title": "Subcategoria Id",
+            "type": "string"
+          },
+          "unidad": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Unidad",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subcategoria_id",
+          "unidad",
+          "meta",
+          "frecuencia"
+        ],
+        "title": "SolicitudEvaluacion",
+        "type": "object"
+      },
+      "SolicitudHabito": {
+        "additionalProperties": false,
+        "description": "POST /habitos en sus dos formas: personalizado o desde una recomendación.",
+        "examples": [
+          {
+            "frecuencia": {
+              "tipo": "diaria"
+            },
+            "intencion": "Después de comer",
+            "meta": 30,
+            "nombre": "Caminar",
+            "prioridad": 1,
+            "subcategoria_id": "…",
+            "unidad": "min"
+          },
+          {
+            "prioridad": 2,
+            "recomendacion_id": "e34965d9-e9ee-9413-31db-81d7be7fef64"
+          }
+        ],
+        "properties": {
+          "escalera_activa": {
+            "default": true,
+            "title": "Escalera Activa",
+            "type": "boolean"
+          },
+          "frecuencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Frecuencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intencion": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intencion"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          },
+          "nombre": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre"
+          },
+          "prioridad": {
+            "default": 2,
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Prioridad",
+            "type": "integer"
+          },
+          "recomendacion_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recomendacion Id"
+          },
+          "subcategoria_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subcategoria Id"
+          },
+          "unidad": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidad"
+          }
+        },
+        "title": "SolicitudHabito",
+        "type": "object"
+      },
+      "SolicitudLogin": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "contrasena": "…",
+            "email": "demo@kaizen.test"
+          }
+        ],
+        "properties": {
+          "contrasena": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Contrasena",
+            "type": "string"
+          },
+          "email": {
+            "examples": [
+              "demo@kaizen.test"
+            ],
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "contrasena"
+        ],
+        "title": "SolicitudLogin",
+        "type": "object"
+      },
+      "SolicitudLote": {
+        "additionalProperties": false,
+        "properties": {
+          "registros": {
+            "items": {
+              "$ref": "#/components/schemas/ElementoLote"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Registros",
+            "type": "array"
+          }
+        },
+        "required": [
+          "registros"
+        ],
+        "title": "SolicitudLote",
+        "type": "object"
+      },
+      "SolicitudNombre": {
+        "additionalProperties": false,
+        "description": "Solo el nombre: el correo y el país no se cambian desde la app.",
+        "properties": {
+          "nombre": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Nombre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nombre"
+        ],
+        "title": "SolicitudNombre",
+        "type": "object"
+      },
+      "SolicitudRecomendacion": {
+        "additionalProperties": false,
+        "description": "PUT /admin/recomendaciones/{clave}: alta o cambio (la clave va en la ruta).",
+        "properties": {
+          "activo": {
+            "default": true,
+            "title": "Activo",
+            "type": "boolean"
+          },
+          "frecuencia": {
+            "$ref": "#/components/schemas/Frecuencia"
+          },
+          "fuentes": {
+            "maxLength": 200,
+            "minLength": 3,
+            "pattern": "^F\\d{2}(, F\\d{2})*$",
+            "title": "Fuentes",
+            "type": "string"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Meta"
+          },
+          "momento": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Momento",
+            "type": "string"
+          },
+          "nombre": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Nombre",
+            "type": "string"
+          },
+          "orden": {
+            "default": 99,
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Orden",
+            "type": "integer"
+          },
+          "porque": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Porque",
+            "type": "string"
+          },
+          "subcategoria_id": {
+            "format": "uuid",
+            "title": "Subcategoria Id",
+            "type": "string"
+          },
+          "unidad": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Unidad",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subcategoria_id",
+          "nombre",
+          "unidad",
+          "meta",
+          "frecuencia",
+          "momento",
+          "porque",
+          "fuentes"
+        ],
+        "title": "SolicitudRecomendacion",
+        "type": "object"
+      },
+      "SolicitudRecuperacion": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "examples": [
+              "demo@kaizen.test"
+            ],
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "SolicitudRecuperacion",
+        "type": "object"
+      },
+      "SolicitudReferencia": {
+        "additionalProperties": false,
+        "description": "El rango científico, en la unidad base y el periodo de la referencia.",
+        "properties": {
+          "cita": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Cita",
+            "type": "string"
+          },
+          "confianza": {
+            "enum": [
+              "alta",
+              "media",
+              "baja"
+            ],
+            "title": "Confianza",
+            "type": "string"
+          },
+          "fuentes": {
+            "examples": [
+              "F11, F12"
+            ],
+            "pattern": "^F[0-9]{2}(, F[0-9]{2})*$",
+            "title": "Fuentes",
+            "type": "string"
+          },
+          "maximo": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximo"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          },
+          "optimo_desde": {
+            "minimum": 0.0,
+            "title": "Optimo Desde",
+            "type": "number"
+          },
+          "optimo_hasta": {
+            "minimum": 0.0,
+            "title": "Optimo Hasta",
+            "type": "number"
+          },
+          "periodo": {
+            "enum": [
+              "dia",
+              "semana"
+            ],
+            "title": "Periodo",
+            "type": "string"
+          },
+          "piso_bajada": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Piso Bajada"
+          },
+          "unidad_base": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Unidad Base",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 500,
+            "pattern": "^https://",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periodo",
+          "unidad_base",
+          "optimo_desde",
+          "optimo_hasta",
+          "cita",
+          "fuentes",
+          "url",
+          "confianza"
+        ],
+        "title": "SolicitudReferencia",
+        "type": "object"
+      },
+      "SolicitudRenovacion": {
+        "additionalProperties": false,
+        "description": "Cuerpo de /auth/renovar y /auth/salir.",
+        "properties": {
+          "token_renovacion": {
+            "maxLength": 2048,
+            "minLength": 20,
+            "title": "Token Renovacion",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token_renovacion"
+        ],
+        "title": "SolicitudRenovacion",
+        "type": "object"
+      },
+      "SolicitudRespuesta": {
+        "additionalProperties": false,
+        "description": "\"Mantener\" en la app = {\"aceptar\": false}.",
+        "properties": {
+          "aceptar": {
+            "title": "Aceptar",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "aceptar"
+        ],
+        "title": "SolicitudRespuesta",
+        "type": "object"
+      },
+      "SolicitudRestablecer": {
+        "additionalProperties": false,
+        "properties": {
+          "nueva": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Nueva",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "nueva"
+        ],
+        "title": "SolicitudRestablecer",
+        "type": "object"
+      },
+      "SolicitudSenal": {
+        "additionalProperties": false,
+        "properties": {
+          "animo": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Animo",
+            "type": "integer"
+          },
+          "energia": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Energia",
+            "type": "integer"
+          },
+          "fecha": {
+            "format": "date",
+            "title": "Fecha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fecha",
+          "animo",
+          "energia"
+        ],
+        "title": "SolicitudSenal",
+        "type": "object"
+      },
+      "SolicitudSubcategoria": {
+        "additionalProperties": false,
+        "properties": {
+          "nombre": {
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Nombre",
+            "type": "string"
+          },
+          "sentido": {
+            "enum": [
+              "aumentar",
+              "reducir"
+            ],
+            "title": "Sentido",
+            "type": "string"
+          },
+          "unidades": {
+            "items": {
+              "maxLength": 20,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Unidades",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nombre",
+          "sentido",
+          "unidades"
+        ],
+        "title": "SolicitudSubcategoria",
+        "type": "object"
+      },
+      "SolicitudSuspension": {
+        "additionalProperties": false,
+        "description": "{\"suspendido\": true, \"motivo\": \"…\"} o {\"suspendido\": false}.",
+        "properties": {
+          "motivo": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "suspendido": {
+            "title": "Suspendido",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "suspendido"
+        ],
+        "title": "SolicitudSuspension",
+        "type": "object"
+      },
+      "Subcategoria": {
+        "properties": {
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "icono": {
+            "title": "Icono",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "referencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Referencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentido": {
+            "enum": [
+              "aumentar",
+              "reducir"
+            ],
+            "title": "Sentido",
+            "type": "string"
+          },
+          "unidades": {
+            "items": {
+              "$ref": "#/components/schemas/Unidad"
+            },
+            "title": "Unidades",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "clave",
+          "nombre",
+          "icono",
+          "sentido",
+          "unidades",
+          "referencia"
+        ],
+        "title": "Subcategoria",
+        "type": "object"
+      },
+      "SubcategoriaAdmin": {
+        "properties": {
+          "activa": {
+            "title": "Activa",
+            "type": "boolean"
+          },
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "icono": {
+            "title": "Icono",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "referencia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Referencia"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentido": {
+            "enum": [
+              "aumentar",
+              "reducir"
+            ],
+            "title": "Sentido",
+            "type": "string"
+          },
+          "unidades": {
+            "items": {
+              "$ref": "#/components/schemas/Unidad"
+            },
+            "title": "Unidades",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "clave",
+          "nombre",
+          "icono",
+          "sentido",
+          "unidades",
+          "referencia",
+          "activa"
+        ],
+        "title": "SubcategoriaAdmin",
+        "type": "object"
+      },
+      "SubcategoriaResumen": {
+        "properties": {
+          "clave": {
+            "title": "Clave",
+            "type": "string"
+          },
+          "icono": {
+            "title": "Icono",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "sentido": {
+            "enum": [
+              "aumentar",
+              "reducir"
+            ],
+            "title": "Sentido",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clave",
+          "nombre",
+          "icono",
+          "sentido"
+        ],
+        "title": "SubcategoriaResumen",
+        "type": "object"
+      },
+      "Sugerencia": {
+        "properties": {
+          "cita": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cita"
+          },
+          "creada_en": {
+            "format": "date-time",
+            "title": "Creada En",
+            "type": "string"
+          },
+          "cumplimiento_14d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplimiento 14D"
+          },
+          "estado": {
+            "enum": [
+              "pendiente",
+              "aceptada",
+              "rechazada",
+              "expirada"
+            ],
+            "title": "Estado",
+            "type": "string"
+          },
+          "habito_id": {
+            "format": "uuid",
+            "title": "Habito Id",
+            "type": "string"
+          },
+          "habito_nombre": {
+            "title": "Habito Nombre",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meta_actual": {
+            "title": "Meta Actual",
+            "type": "number"
+          },
+          "meta_propuesta": {
+            "title": "Meta Propuesta",
+            "type": "number"
+          },
+          "motivo": {
+            "enum": [
+              "cumplimiento_alto",
+              "cumplimiento_bajo",
+              "excede_maximo",
+              "cumplimiento"
+            ],
+            "title": "Motivo",
+            "type": "string"
+          },
+          "resuelta_en": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resuelta En"
+          },
+          "tipo": {
+            "enum": [
+              "subir",
+              "bajar"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "habito_id",
+          "habito_nombre",
+          "tipo",
+          "motivo",
+          "meta_actual",
+          "meta_propuesta",
+          "cumplimiento_14d",
+          "cita",
+          "estado",
+          "creada_en",
+          "resuelta_en"
+        ],
+        "title": "Sugerencia",
+        "type": "object"
+      },
+      "SugerenciaPendiente": {
+        "properties": {
+          "cumplimiento_14d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumplimiento 14D"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meta_propuesta": {
+            "title": "Meta Propuesta",
+            "type": "number"
+          },
+          "motivo": {
+            "enum": [
+              "cumplimiento_alto",
+              "cumplimiento_bajo",
+              "excede_maximo",
+              "cumplimiento"
+            ],
+            "title": "Motivo",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "subir",
+              "bajar"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "motivo",
+          "meta_propuesta",
+          "cumplimiento_14d"
+        ],
+        "title": "SugerenciaPendiente",
+        "type": "object"
+      },
+      "Unidad": {
+        "properties": {
+          "factor_a_base": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor A Base"
+          },
+          "maximo": {
+            "title": "Maximo",
+            "type": "number"
+          },
+          "minimo": {
+            "title": "Minimo",
+            "type": "number"
+          },
+          "paso": {
+            "title": "Paso",
+            "type": "number"
+          },
+          "unidad": {
+            "title": "Unidad",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unidad",
+          "factor_a_base",
+          "paso",
+          "minimo",
+          "maximo"
+        ],
+        "title": "Unidad",
+        "type": "object"
+      },
+      "UsuarioAdmin": {
+        "description": "Lo que ve el admin de un usuario: nombre y correo enmascarados (v_usuario_admin).",
+        "properties": {
+          "bloqueado": {
+            "title": "Bloqueado",
+            "type": "boolean"
+          },
+          "consiente_senales": {
+            "title": "Consiente Senales",
+            "type": "boolean"
+          },
+          "email_mascara": {
+            "title": "Email Mascara",
+            "type": "string"
+          },
+          "fecha_registro": {
+            "format": "date-time",
+            "title": "Fecha Registro",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre_mascara": {
+            "title": "Nombre Mascara",
+            "type": "string"
+          },
+          "pais": {
+            "title": "Pais",
+            "type": "string"
+          },
+          "region": {
+            "enum": [
+              "MX-NORTE",
+              "MX-CENTRO-SUR",
+              "LATAM"
+            ],
+            "title": "Region",
+            "type": "string"
+          },
+          "rol": {
+            "enum": [
+              "usuario",
+              "admin"
+            ],
+            "title": "Rol",
+            "type": "string"
+          },
+          "suspendido": {
+            "title": "Suspendido",
+            "type": "boolean"
+          },
+          "suspendido_en": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspendido En"
+          },
+          "suspension_motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspension Motivo"
+          }
+        },
+        "required": [
+          "id",
+          "region",
+          "pais",
+          "rol",
+          "fecha_registro",
+          "nombre_mascara",
+          "email_mascara",
+          "bloqueado",
+          "consiente_senales",
+          "suspendido",
+          "suspendido_en",
+          "suspension_motivo"
+        ],
+        "title": "UsuarioAdmin",
+        "type": "object"
+      },
+      "UsuarioResumen": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nombre": {
+            "title": "Nombre",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "rol": {
+            "enum": [
+              "usuario",
+              "admin"
+            ],
+            "title": "Rol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "rol",
+          "region"
+        ],
+        "title": "UsuarioResumen",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "kaizen__api__esquemas__auth__SolicitudRegistro": {
+        "additionalProperties": false,
+        "description": "Cuerpo de /auth/registro. La política completa de la contraseña la revisa el servicio.",
+        "examples": [
+          {
+            "acepta_aviso": true,
+            "consiente_senales": false,
+            "contrasena": "…",
+            "email": "dani@correo.com",
+            "estado": "JAL",
+            "nombre": "Daniela",
+            "pais": "MX"
+          }
+        ],
+        "properties": {
+          "acepta_aviso": {
+            "title": "Acepta Aviso",
+            "type": "boolean"
+          },
+          "consiente_senales": {
+            "default": false,
+            "title": "Consiente Senales",
+            "type": "boolean"
+          },
+          "contrasena": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Contrasena",
+            "type": "string"
+          },
+          "email": {
+            "examples": [
+              "demo@kaizen.test"
+            ],
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "estado": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "JAL"
+            ],
+            "title": "Estado"
+          },
+          "nombre": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Nombre",
+            "type": "string"
+          },
+          "pais": {
+            "examples": [
+              "MX"
+            ],
+            "pattern": "^[A-Z]{2}$",
+            "title": "Pais",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nombre",
+          "email",
+          "contrasena",
+          "pais",
+          "acepta_aviso"
+        ],
+        "title": "SolicitudRegistro",
+        "type": "object"
+      },
+      "kaizen__api__esquemas__registros__SolicitudRegistro": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "cumplido": true,
+            "fecha": "2026-11-23",
+            "habito_id": "…",
+            "id": "0b6f8c1e-5d2a-4f3b-9a7e-1c2d3e4f5a6b",
+            "origen": "manual",
+            "valor": 18
+          }
+        ],
+        "properties": {
+          "cumplido": {
+            "title": "Cumplido",
+            "type": "boolean"
+          },
+          "fecha": {
+            "format": "date",
+            "title": "Fecha",
+            "type": "string"
+          },
+          "habito_id": {
+            "format": "uuid",
+            "title": "Habito Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "origen": {
+            "default": "manual",
+            "enum": [
+              "manual",
+              "rapido",
+              "offline"
+            ],
+            "title": "Origen",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "id",
+          "habito_id",
+          "fecha",
+          "cumplido"
+        ],
+        "title": "SolicitudRegistro",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "Token de acceso del login",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Kaizen API",
+    "version": "1.17.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/admin/analitica": {
+      "get": {
+        "description": "Todo el panel (resumen, I1-I8 y estado del ETL) tal como lo deja el ETL en MongoDB.",
+        "operationId": "analitica_api_v1_admin_analitica_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelAnalitica"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Analitica",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/analitica/graficas/{codigo}": {
+      "get": {
+        "description": "La gráfica de Matplotlib de un indicador (v1.11): las mismas clases del ETL, con los datos\ndel panel. 404 si no hay ese indicador; 503 si la analítica no responde.",
+        "operationId": "grafica_api_v1_admin_analitica_graficas__codigo__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "pattern": "^I[1-9]$",
+              "title": "Codigo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {}
+            },
+            "description": "La gráfica como PNG"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Grafica",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/categorias": {
+      "get": {
+        "description": "El árbol de /categorias con `activa`, también las categorías y subcategorías inactivas.",
+        "operationId": "catalogo_api_v1_admin_categorias_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaArbolAdmin"
+                  },
+                  "title": "Response Catalogo Api V1 Admin Categorias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Catalogo",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "crear_categoria_api_v1_admin_categorias_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudCategoria"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crear Categoria",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/categorias/{categoria_id}": {
+      "patch": {
+        "description": "Cambiar el nombre o desactivarla (activa=false la esconde de /categorias).",
+        "operationId": "actualizar_categoria_api_v1_admin_categorias__categoria_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "categoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Categoria Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioCatalogo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Actualizar Categoria",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/categorias/{categoria_id}/subcategorias": {
+      "post": {
+        "description": "Nace sin referencia científica y con unidades sin conversión.",
+        "operationId": "crear_subcategoria_api_v1_admin_categorias__categoria_id__subcategorias_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "categoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Categoria Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudSubcategoria"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubcategoriaAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crear Subcategoria",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/cluster": {
+      "get": {
+        "description": "Estado del clúster de Patroni (v1.10). 503 servicio-no-disponible si ningún nodo responde.",
+        "operationId": "cluster_api_v1_admin_cluster_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Cluster Api V1 Admin Cluster Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cluster",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/metricas": {
+      "get": {
+        "description": "Resumen general y, por región y categoría, solo grupos de 5 usuarios o más.",
+        "operationId": "metricas_api_v1_admin_metricas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metricas"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Metricas",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/recomendaciones": {
+      "get": {
+        "description": "Todas las recomendaciones, también las inactivas.",
+        "operationId": "recomendaciones_api_v1_admin_recomendaciones_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecomendacionAdmin"
+                  },
+                  "title": "Response Recomendaciones Api V1 Admin Recomendaciones Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recomendaciones",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/recomendaciones/{clave}": {
+      "put": {
+        "description": "Alta o cambio por clave. activo=false la oculta de /habitos/recomendados.",
+        "operationId": "guardar_recomendacion_api_v1_admin_recomendaciones__clave__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clave",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z_0-9]{3,40}$",
+              "title": "Clave",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRecomendacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecomendacionAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Guardar Recomendacion",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/subcategorias/{subcategoria_id}": {
+      "patch": {
+        "operationId": "actualizar_subcategoria_api_v1_admin_subcategorias__subcategoria_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subcategoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subcategoria Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioCatalogo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubcategoriaAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Actualizar Subcategoria",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/subcategorias/{subcategoria_id}/referencia": {
+      "put": {
+        "description": "Alta o cambio del rango científico. La cita obliga a capturar la fuente (F##).",
+        "operationId": "guardar_referencia_api_v1_admin_subcategorias__subcategoria_id__referencia_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subcategoria_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subcategoria Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudReferencia"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Referencia"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Guardar Referencia",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/usuarios": {
+      "get": {
+        "description": "Usuarios con nombre y correo enmascarados. `email` busca solo la coincidencia exacta.",
+        "operationId": "usuarios_api_v1_admin_usuarios_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "MX-NORTE",
+                    "MX-CENTRO-SUR",
+                    "LATAM"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rol",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "usuario",
+                    "admin"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rol"
+            }
+          },
+          {
+            "in": "query",
+            "name": "suspendido",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Suspendido"
+            }
+          },
+          {
+            "in": "query",
+            "name": "email",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 254,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Email"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Pagina",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "por_pagina",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Por Pagina",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaUsuarios"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Usuarios",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/usuarios/{usuario_id}": {
+      "patch": {
+        "description": "Suspender (con motivo) cierra todas sus sesiones. A sí mismo o a otro admin: 403.",
+        "operationId": "suspender_api_v1_admin_usuarios__usuario_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "usuario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Usuario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudSuspension"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suspender",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login_api_v1_auth_login_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/recuperar": {
+      "post": {
+        "description": "Siempre 202 y el mismo texto, exista o no la cuenta. El correo sale en segundo plano.",
+        "operationId": "recuperar_api_v1_auth_recuperar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRecuperacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaRecuperacion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recuperar",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/registro": {
+      "post": {
+        "description": "Crea la cuenta y deja la sesión iniciada. Si el correo ya existe: 409 genérico.",
+        "operationId": "registro_api_v1_auth_registro_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/kaizen__api__esquemas__auth__SolicitudRegistro"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registro",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/renovar": {
+      "post": {
+        "description": "Par nuevo de tokens. El de renovación usado queda revocado (rotación).",
+        "operationId": "renovar_api_v1_auth_renovar_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRenovacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaTokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Renovar",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/restablecer": {
+      "post": {
+        "description": "Contraseña nueva con el enlace del correo. Cierra todas las sesiones de la cuenta.",
+        "operationId": "restablecer_api_v1_auth_restablecer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRestablecer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restablecer",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/salir": {
+      "post": {
+        "description": "Cierra la sesión: el token de renovación ya no sirve para renovar.",
+        "operationId": "salir_api_v1_auth_salir_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRenovacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Salir",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/capsulas": {
+      "get": {
+        "description": "Las cápsulas del usuario, de la más nueva a la más vieja (nunca con el mensaje).",
+        "operationId": "listar_api_v1_capsulas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "estado",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "sellada",
+                    "abierta"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Capsula"
+                  },
+                  "title": "Response Listar Api V1 Capsulas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "capsulas"
+        ]
+      },
+      "post": {
+        "description": "Sella un mensaje que se abre al llegar a la racha objetivo (7, 30 o 66 días).",
+        "operationId": "crear_api_v1_capsulas_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudCapsula"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capsula"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crear",
+        "tags": [
+          "capsulas"
+        ]
+      }
+    },
+    "/api/v1/capsulas/{capsula_id}/abrir": {
+      "post": {
+        "description": "Devuelve el mensaje si la racha ya llegó; si no, 409 capsula-sellada con la racha.",
+        "operationId": "abrir_api_v1_capsulas__capsula_id__abrir_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capsula_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Capsula Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapsulaAbierta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abrir",
+        "tags": [
+          "capsulas"
+        ]
+      }
+    },
+    "/api/v1/categorias": {
+      "get": {
+        "operationId": "categorias_api_v1_categorias_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Categoria"
+                  },
+                  "title": "Response Categorias Api V1 Categorias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Categorias",
+        "tags": [
+          "categorias"
+        ]
+      }
+    },
+    "/api/v1/cuenta": {
+      "delete": {
+        "description": "Cancelación: borra la cuenta y todo lo suyo. No se puede deshacer.",
+        "operationId": "eliminar_api_v1_cuenta_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudEliminar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Eliminar",
+        "tags": [
+          "cuenta"
+        ]
+      },
+      "get": {
+        "operationId": "ver_api_v1_cuenta_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cuenta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ver",
+        "tags": [
+          "cuenta"
+        ]
+      },
+      "patch": {
+        "description": "Rectificación: solo el nombre.",
+        "operationId": "cambiar_nombre_api_v1_cuenta_patch",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudNombre"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cuenta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cambiar Nombre",
+        "tags": [
+          "cuenta"
+        ]
+      }
+    },
+    "/api/v1/cuenta/consentimientos": {
+      "put": {
+        "description": "`false` es la oposición: borra las señales guardadas y ya no se pueden registrar.",
+        "operationId": "consentimientos_api_v1_cuenta_consentimientos_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudConsentimientos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consentimientos"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Consentimientos",
+        "tags": [
+          "cuenta"
+        ]
+      }
+    },
+    "/api/v1/cuenta/contrasena": {
+      "put": {
+        "description": "Pide la actual. Cierra las demás sesiones; la de este dispositivo sigue abierta.",
+        "operationId": "cambiar_contrasena_api_v1_cuenta_contrasena_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudContrasena"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cambiar Contrasena",
+        "tags": [
+          "cuenta"
+        ]
+      }
+    },
+    "/api/v1/cuenta/datos": {
+      "get": {
+        "description": "Acceso y portabilidad: un JSON con todo lo del usuario, para guardarlo como archivo.",
+        "operationId": "descargar_datos_api_v1_cuenta_datos_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Descargar Datos",
+        "tags": [
+          "cuenta"
+        ]
+      }
+    },
+    "/api/v1/escalera/sugerencias": {
+      "get": {
+        "description": "Las sugerencias pendientes (subir, bajar o bajar al máximo).",
+        "operationId": "sugerencias_api_v1_escalera_sugerencias_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Sugerencia"
+                  },
+                  "title": "Response Sugerencias Api V1 Escalera Sugerencias Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sugerencias",
+        "tags": [
+          "escalera"
+        ]
+      }
+    },
+    "/api/v1/escalera/sugerencias/{sugerencia_id}/respuesta": {
+      "post": {
+        "description": "Aceptar abre el nivel siguiente; rechazar (\"Mantener\") no cambia la meta.",
+        "operationId": "responder_api_v1_escalera_sugerencias__sugerencia_id__respuesta_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sugerencia_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sugerencia Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRespuesta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaSugerencia"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Responder",
+        "tags": [
+          "escalera"
+        ]
+      }
+    },
+    "/api/v1/fuentes": {
+      "get": {
+        "operationId": "fuentes_api_v1_fuentes_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Fuente"
+                  },
+                  "title": "Response Fuentes Api V1 Fuentes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fuentes",
+        "tags": [
+          "fuentes"
+        ]
+      }
+    },
+    "/api/v1/habitos": {
+      "get": {
+        "description": "Hábitos del usuario, ordenados por prioridad y después por nombre.",
+        "operationId": "listar_api_v1_habitos_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fecha"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archivados",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archivados",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Habito"
+                  },
+                  "title": "Response Listar Api V1 Habitos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar",
+        "tags": [
+          "habitos"
+        ]
+      },
+      "post": {
+        "description": "Crea el hábito, personalizado o desde una recomendación (solo recomendacion_id).",
+        "operationId": "crear_api_v1_habitos_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudHabito"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habito"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Crear",
+        "tags": [
+          "habitos"
+        ]
+      }
+    },
+    "/api/v1/habitos/evaluar": {
+      "post": {
+        "description": "Evalúa una meta contra la evidencia científica, sin guardar nada.",
+        "operationId": "evaluar_api_v1_habitos_evaluar_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudEvaluacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evaluacion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evaluar",
+        "tags": [
+          "habitos"
+        ]
+      }
+    },
+    "/api/v1/habitos/recomendados": {
+      "get": {
+        "description": "Los 100 hábitos recomendados activos, en el orden de categoría y subcategoría.",
+        "operationId": "recomendados_api_v1_habitos_recomendados_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HabitoRecomendado"
+                  },
+                  "title": "Response Recomendados Api V1 Habitos Recomendados Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recomendados",
+        "tags": [
+          "habitos"
+        ]
+      }
+    },
+    "/api/v1/habitos/{habito_id}": {
+      "delete": {
+        "description": "Elimina el hábito con su historial (v1.9). Los logros ganados se quedan.",
+        "operationId": "eliminar_api_v1_habitos__habito_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "habito_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Habito Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Eliminar",
+        "tags": [
+          "habitos"
+        ]
+      },
+      "get": {
+        "operationId": "obtener_api_v1_habitos__habito_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "habito_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Habito Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fecha"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habito"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obtener",
+        "tags": [
+          "habitos"
+        ]
+      },
+      "patch": {
+        "description": "Cambia nombre, meta, frecuencia, subcategoría (con unidad), prioridad, intención, etc.\n\nEn un hábito recomendado, la subcategoría y la unidad no cambian (409 habito-recomendado).",
+        "operationId": "actualizar_api_v1_habitos__habito_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "habito_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Habito Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiosHabito"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habito"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Actualizar",
+        "tags": [
+          "habitos"
+        ]
+      }
+    },
+    "/api/v1/habitos/{habito_id}/escalera": {
+      "get": {
+        "description": "Pantalla 06: niveles, sugerencia pendiente, zona científica e historial.",
+        "operationId": "escalera_de_habito_api_v1_habitos__habito_id__escalera_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "habito_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Habito Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscaleraHabito"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Escalera De Habito",
+        "tags": [
+          "escalera"
+        ]
+      }
+    },
+    "/api/v1/habitos/{habito_id}/protegidos": {
+      "get": {
+        "description": "Días fallados que perdonó el protector de racha (escudo del calendario).",
+        "operationId": "protegidos_api_v1_habitos__habito_id__protegidos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "habito_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Habito Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Desde",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasta",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Hasta",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiasProtegidos"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Protegidos",
+        "tags": [
+          "habitos"
+        ]
+      }
+    },
+    "/api/v1/habitos/{habito_id}/registros": {
+      "get": {
+        "description": "Check-ins del hábito entre dos fechas (máximo 366 días), ordenados por fecha.",
+        "operationId": "historial_api_v1_habitos__habito_id__registros_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "habito_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Habito Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Desde",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasta",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Hasta",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Registro"
+                  },
+                  "title": "Response Historial Api V1 Habitos  Habito Id  Registros Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Historial",
+        "tags": [
+          "registros"
+        ]
+      }
+    },
+    "/api/v1/habitos/{habito_id}/registros/{registro_id}": {
+      "delete": {
+        "description": "Desmarca: borra el check-in (cualquier día) y responde la racha vigente. Idempotente.",
+        "operationId": "deshacer_api_v1_habitos__habito_id__registros__registro_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "habito_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Habito Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "registro_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Registro Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroGuardado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Deshacer",
+        "tags": [
+          "registros"
+        ]
+      }
+    },
+    "/api/v1/laboratorio/perspectivas": {
+      "get": {
+        "description": "Asociaciones (no causas) de la semana ISO; sin semana, la última completa.",
+        "operationId": "perspectivas_api_v1_laboratorio_perspectivas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "semana",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-W\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "2026-W47"
+              ],
+              "title": "Semana"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Perspectivas"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Perspectivas",
+        "tags": [
+          "laboratorio"
+        ]
+      }
+    },
+    "/api/v1/logros": {
+      "get": {
+        "description": "Los 10 logros en su orden, obtenidos o no.",
+        "operationId": "logros_api_v1_logros_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Logro"
+                  },
+                  "title": "Response Logros Api V1 Logros Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Logros",
+        "tags": [
+          "logros"
+        ]
+      }
+    },
+    "/api/v1/progreso": {
+      "get": {
+        "description": "Cumplimiento del periodo que contiene `fecha` (el \"hoy\" del usuario: de ayer a mañana).",
+        "operationId": "progreso_api_v1_progreso_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "periodo",
+            "required": false,
+            "schema": {
+              "default": "semana",
+              "enum": [
+                "semana",
+                "mes",
+                "anio"
+              ],
+              "title": "Periodo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fecha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fecha"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progreso"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Progreso",
+        "tags": [
+          "progreso"
+        ]
+      }
+    },
+    "/api/v1/registros": {
+      "post": {
+        "description": "Check-in del día. Reenviarlo no duplica; con otro valor, reemplaza (gana el último).",
+        "operationId": "registrar_api_v1_registros_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/kaizen__api__esquemas__registros__SolicitudRegistro"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroGuardado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Registrar",
+        "tags": [
+          "registros"
+        ]
+      }
+    },
+    "/api/v1/registros/lote": {
+      "post": {
+        "description": "Cola sin conexión: hasta 100 check-ins; cada uno se acepta o se rechaza aparte.",
+        "operationId": "registrar_lote_api_v1_registros_lote_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudLote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaLote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Registrar Lote",
+        "tags": [
+          "registros"
+        ]
+      }
+    },
+    "/api/v1/salud": {
+      "get": {
+        "operationId": "salud_api_v1_salud_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Salud Api V1 Salud Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Salud",
+        "tags": [
+          "salud"
+        ]
+      }
+    },
+    "/api/v1/salud/listo": {
+      "get": {
+        "description": "200 si hay conexión al primario de PostgreSQL; 503 si no (Prometheus y el despliegue).",
+        "operationId": "listo_api_v1_salud_listo_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Listo Api V1 Salud Listo Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listo",
+        "tags": [
+          "salud"
+        ]
+      }
+    },
+    "/api/v1/senales": {
+      "get": {
+        "description": "Las señales de un rango de días (máximo 366), de la más antigua a la más nueva.",
+        "operationId": "consultar_api_v1_senales_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "desde",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Desde",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasta",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Hasta",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Senal"
+                  },
+                  "title": "Response Consultar Api V1 Senales Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Consultar",
+        "tags": [
+          "senales"
+        ]
+      },
+      "post": {
+        "description": "Guarda el ánimo y la energía de un día. Si ya había una señal ese día, la reemplaza.",
+        "operationId": "guardar_api_v1_senales_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-zona-horaria",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Zona-Horaria"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudSenal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Senal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Guardar",
+        "tags": [
+          "senales"
+        ]
+      }
+    }
+  }
+}
