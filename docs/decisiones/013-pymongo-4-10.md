@@ -1,4 +1,4 @@
-# ADR-013 · Mantener pymongo 4.10.1 aunque pip-audit reporte avisos
+# Decisión 013 · Mantener pymongo 4.10.1 aunque pip-audit reporte avisos
 
 - **Estado:** aceptada (24-nov-2026) · **Responsable:** Jesús Ángel Vázquez · **Revisa:** Jael Contreras
 
