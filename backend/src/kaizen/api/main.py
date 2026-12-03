@@ -4,11 +4,11 @@ Arranque local (desde backend/, con .env):  uvicorn kaizen.api.main:crear_app --
 """
 
 import logging
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, fields
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 
 from kaizen.api.errores import registrar_manejadores
 from kaizen.api.rutas import (
@@ -42,6 +42,7 @@ from kaizen.config import Configuracion
 from kaizen.infraestructura.seguridad.tokens import EmisorTokens
 
 PREFIJO = "/api/v1"
+SiguienteMiddleware = Callable[[Request], Awaitable[Response]]
 log = logging.getLogger("kaizen.api")
 
 
@@ -78,6 +79,15 @@ def construir_app(
     app.state.revisar_primario = revisar_primario or revisar_base
     app.state.zona_defecto = zona_defecto
     registrar_manejadores(app)
+
+    @app.middleware("http")
+    async def cabeceras_seguridad(peticion: Request, siguiente: SiguienteMiddleware) -> Response:
+        """nosniff en todas las respuestas, también si la API se usa sin Nginx delante
+        (hallazgo de OWASP ZAP, 1-dic)."""
+        respuesta = await siguiente(peticion)
+        respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
+        return respuesta
+
     for modulo in (
         salud,
         auth,

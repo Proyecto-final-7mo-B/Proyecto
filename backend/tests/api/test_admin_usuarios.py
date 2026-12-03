@@ -178,3 +178,13 @@ def test_salud_listo(servicios: Servicios, emisor: EmisorTokens) -> None:
     assert r.status_code == 200 and r.json() == {"estado": "listo"}
     r = app(False).get("/api/v1/salud/listo")
     assert r.status_code == 503 and r.json() == {"estado": "no-listo"}
+
+
+def test_nosniff_en_todas_las_respuestas(cliente: TestClient) -> None:
+    """Hallazgo de OWASP ZAP (1-dic): faltaba X-Content-Type-Options sin Nginx delante."""
+    for r in (
+        cliente.get("/api/v1/salud"),
+        cliente.get(USUARIOS),
+        cliente.get("/api/v1/no-existe"),
+    ):
+        assert r.headers["X-Content-Type-Options"] == "nosniff"

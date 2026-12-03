@@ -5,7 +5,7 @@ Aquí se convierten en excepciones del dominio, y la API las vuelve problem+json
 El texto de la base (message_primary) es en español y sin datos internos: sirve como detalle.
 """
 
-from psycopg import Error
+from psycopg import DataError, Error
 
 from kaizen.dominio.excepciones import (
     CategoriaInactiva,
@@ -51,6 +51,10 @@ VALIDACION = frozenset({"KZ011", "23514"})
 def traducir(error: Error) -> KaizenError | None:
     """Regresa el error de Kaizen que corresponde, o None si es un error inesperado."""
     codigo = error.sqlstate or ""
+    if isinstance(error, DataError) and not codigo:
+        # psycopg no puede mandar el dato (p. ej. un texto con el carácter NUL, \x00): es un
+        # dato inválido del cliente, no un error interno (hallazgo de OWASP ZAP, 1-dic).
+        return ValidacionError("Un texto trae caracteres no permitidos")
     mensaje = error.diag.message_primary or "Dato inválido"
     if codigo in VALIDACION:
         if codigo == "23514":  # el texto de un CHECK nombra la restricción: no se muestra
