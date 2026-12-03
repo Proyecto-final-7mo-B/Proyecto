@@ -2,6 +2,9 @@
 
 ```
 docs/
-├── api/   contrato de la API (lo siguen la app y el backend) y, cuando exista, openapi.json generado por FastAPI
-└── adr/   registro de decisiones de arquitectura: un archivo por decisión (NNN-titulo.md)
+├── api/                  openapi.json: el esquema OpenAPI que genera FastAPI
+├── decisiones/           registro de decisiones de diseño: un archivo por decisión (NNN-titulo.md) y su índice
+└── bitacora_uso_IA.pdf   bitácora de uso de IA de todo el equipo (59 registros)
 ```
+
+Con la API corriendo en local, la misma documentación se ve de forma interactiva en `http://localhost:8000/docs`.

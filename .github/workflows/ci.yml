@@ -50,7 +50,7 @@ jobs:
       - name: bandit (analisis de seguridad del codigo)
         run: bandit -c backend/pyproject.toml -r backend/src
       - name: pip-audit (vulnerabilidades conocidas en las dependencias)
-        # pymongo 4.10.1 se mantiene por compatibilidad con MongoDB 4.4 (ver docs/adr/013-pymongo-4-10.md).
+        # pymongo 4.10.1 se mantiene por compatibilidad con MongoDB 4.4 (ver docs/decisiones/013-pymongo-4-10.md).
         # Sus 5 avisos no aplican a nuestro uso (no usamos KMS, GridFS ni URIs con datos del usuario).
         run: >
           pip-audit --strict -r backend/requirements/base.txt
