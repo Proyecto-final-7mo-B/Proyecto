@@ -3,8 +3,8 @@
 - **Versión probada:** release [`entrega-final`](https://github.com/Proyecto-final-7mo-B/Proyecto/releases/tag/entrega-final)
   (commit `5909ad4`), contra la API de producción
 - **Windows:** probó Jesus Angel Vazquez Sanchez el 3-dic-2026, con el `kaizen.exe` del release, en Windows 11 x64
-- **Android, Linux y web:** las capturas están al final del **reporte técnico final** y en la **página de presentación**
-  del proyecto
+- **Android, Linux y web:** las capturas están al final del **reporte técnico final** y en la
+  [página de presentación](https://https-contreras.github.io/Entrega_Kaizen/) del proyecto, donde también se descarga el reporte
 
 Estas pruebas son **manuales**, con la app instalada como la usaría una persona. Complementan las automáticas (unitarias,
 de widgets, *goldens* y de integración en `integration_test/`), que corren en cada PR.
@@ -30,4 +30,4 @@ de widgets, *goldens* y de integración en `integration_test/`), que corren en c
 | Hallazgo | Qué se hizo |
 |---|---|
 | Al compilar faltaba el componente **ATL** de Visual Studio Build Tools (lo usan `flutter_local_notifications` y `flutter_secure_storage`) | Se instaló "C++ ATL for latest v143 build tools (x86 & x64)". Queda anotado para quien compile después |
-| **Smart App Control** bloquea `kaizen.exe` y sus `.dll` porque no están firmados con un certificado comercial (error `0xc0e90002`) | En equipos con Smart App Control activo hay que desactivarlo para usar la app. Firmar el ejecutable requiere un certificado de pago; queda como mejora (ver `docs/seguridad/analisis_riesgos_cia.md`) |
+| **Smart App Control** bloquea `kaizen.exe` y sus `.dll` porque no están firmados con un certificado comercial (error `0xc0e90002`) | En equipos con Smart App Control activo hay que desactivarlo para usar la app. Firmar el ejecutable requiere un certificado de pago; queda como mejora |
