@@ -1,6 +1,7 @@
 """CSV y JSON del ETL con administradores de contexto: escritura atómica, importados y exportes."""
 
 import json
+import logging
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -70,6 +71,7 @@ def test_json_y_csv_de_ida_y_vuelta(tmp_path: Path) -> None:
 def test_lector_de_importados(tmp_path: Path) -> None:
     lector = LectorArchivos(tmp_path / "no-existe")
     assert lector.registros({}).empty and lector.senales().empty and lector.leidos == []
+    assert lector.ilegibles == []
 
     entrada = tmp_path / "entrada"
     escribir_csv(
@@ -163,6 +165,7 @@ def test_corrida_con_importados_y_exportes(origen: DatosOrigen, tmp_path: Path) 
     etl = ProcesoEtl(lambda: origen, base, LLAVE, tmp_path, HOY, AHORA).correr()
     assert etl["importados"] == {
         "archivos": ["registros.csv", "senales.json"],
+        "ilegibles": [],
         "registros": 4,
         "senales": 3,
     }
@@ -196,3 +199,26 @@ def test_corrida_con_importados_y_exportes(origen: DatosOrigen, tmp_path: Path) 
     assert "usuario_id" not in cuarentena[0] and "habito_id" not in cuarentena[0]
     calidad = leer_json(tmp_path / "calidad" / "ultima_corrida.json")
     assert calidad["importados"]["registros"] == 4
+
+
+def test_lector_omite_archivos_ilegibles(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    """try-except-else-finally: los dañados se omiten (except), el bueno entra (else) y todos
+    quedan en la bitácora (finally)."""
+    entrada = tmp_path / "entrada"
+    escribir_json(
+        entrada / "senales_a.json",
+        [{"usuario_id": uid(1), "fecha": "2026-11-20", "animo": 4, "energia": 5}],
+    )
+    (entrada / "senales_b.json").write_text("[{no es json", encoding="utf-8")
+    (entrada / "senales_c.json").write_text("[1, 2]", encoding="utf-8")
+    (entrada / "registros_d.csv").write_bytes(b"habito_id,fecha\n\xff\xfe,2026-11-20\n")
+    lector = LectorArchivos(entrada)
+    with caplog.at_level(logging.INFO, logger="kaizen.etl"):
+        senales = lector.senales()
+        registros = lector.registros({})
+    assert len(senales) == 1 and registros.empty
+    assert lector.leidos == ["senales_a.json"]
+    assert lector.ilegibles == ["senales_b.json", "senales_c.json", "registros_d.csv"]
+    revisados = [r for r in caplog.records if "revisada en" in r.getMessage()]
+    assert len(revisados) == 4
+    assert sum("ilegible" in r.getMessage() for r in caplog.records) == 3

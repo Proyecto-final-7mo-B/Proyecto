@@ -120,6 +120,7 @@ class ProcesoEtl:
         imp_registros, imp_senales = lector.registros(dueno), lector.senales()
         importados = {
             "archivos": lector.leidos,
+            "ilegibles": lector.ilegibles,
             "registros": len(imp_registros),
             "senales": len(imp_senales),
         }
