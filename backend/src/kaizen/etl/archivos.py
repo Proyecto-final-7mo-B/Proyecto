@@ -11,8 +11,10 @@
 
 import csv
 import json
+import logging
 import os
 import tempfile
+import time
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -21,6 +23,8 @@ from types import TracebackType
 from typing import IO, Any, Literal
 
 import pandas as pd
+
+log = logging.getLogger("kaizen.etl")
 
 EPOCA = datetime(
     1970, 1, 1, tzinfo=UTC
@@ -140,20 +144,37 @@ class LectorArchivos:
     def __init__(self, carpeta: Path) -> None:
         self.carpeta = carpeta
         self.leidos: list[str] = []
+        self.ilegibles: list[str] = []  # los que no se pudieron leer (se omiten y se reportan)
+
+    @staticmethod
+    def _leer(ruta: Path) -> list[dict[str, Any]]:
+        if ruta.suffix == ".csv":
+            return [dict(f) for f in leer_csv(ruta)]
+        datos = leer_json(ruta)
+        return [dict(f) for f in (datos if isinstance(datos, list) else [])]
 
     def _filas(self, prefijo: str) -> list[dict[str, Any]]:
         filas: list[dict[str, Any]] = []
         if not self.carpeta.is_dir():
             return filas
         for ruta in sorted(self.carpeta.glob(f"{prefijo}*")):
-            if ruta.suffix == ".csv":
-                filas += leer_csv(ruta)
-            elif ruta.suffix == ".json":
-                datos = leer_json(ruta)
-                filas += [dict(f) for f in (datos if isinstance(datos, list) else [])]
-            else:
+            if ruta.suffix not in (".csv", ".json"):
                 continue
-            self.leidos.append(ruta.name)
+            inicio = time.monotonic()
+            try:
+                nuevas = self._leer(ruta)
+            except (OSError, ValueError, TypeError, csv.Error) as error:
+                # Archivo dañado (JSON mal formado, codificación rara, una fila que no es objeto):
+                # se anota y se sigue con los demás; un archivo malo no detiene todo el ETL
+                self.ilegibles.append(ruta.name)
+                log.warning("Archivo de entrada ilegible, se omite: %s (%s)", ruta.name, error)
+            else:
+                # Solo si se leyó completo: sus filas pasan a la limpieza
+                filas += nuevas
+                self.leidos.append(ruta.name)
+            finally:
+                # Siempre, se haya leído o no: queda en la bitácora cuánto tardó
+                log.info("Entrada %s revisada en %.3f s", ruta.name, time.monotonic() - inicio)
         return filas
 
     def registros(self, usuario_de_habito: Mapping[str, str]) -> pd.DataFrame:
